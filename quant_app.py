@@ -391,8 +391,12 @@ def _new_screen_session():
 def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
     """yf.screen 래퍼 — 401(Invalid Crumb) 대응 재시도 + query2 전환.
     성공 시 yf.screen과 같은 dict를, 끝까지 실패하면 마지막 예외를 올린다."""
-    import yfinance.screener.screener as _scr_mod  # 호스트 전환용 (없으면 건너뜀)
-    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None)
+    try:
+        import yfinance.screener.screener as _scr_mod  # 호스트 전환용
+    except Exception as _ie:                            # 버전에 따라 모듈 구조가 다르면 호스트 전환만 건너뛴다
+        _scr_mod = None
+        _log_err("_yf_screen:import_screener_module", _ie)
+    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None) if _scr_mod is not None else None
     _q2 = _q1.replace("query1", "query2") if _q1 and "query1" in _q1 else None
     _delays = (0.0, 1.0, 2.5)                 # 1차 즉시, 이후 지터 백오프(초)
     _hosts = ("query1", "query1", "query2")    # 3차에서만 호스트 전환
@@ -405,7 +409,7 @@ def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
             _session = None if _i == 0 else _new_screen_session()
             _switched = False
             try:
-                if _host == "query2" and _q2:
+                if _host == "query2" and _q2 and _scr_mod is not None:
                     _scr_mod._SCREENER_URL_ = _q2
                     _switched = True
                 try:
@@ -422,7 +426,7 @@ def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
                 if not _is_screen_auth_error(_e):
                     raise
             finally:
-                if _switched and _q1:
+                if _switched and _q1 and _scr_mod is not None:
                     _scr_mod._SCREENER_URL_ = _q1
     raise _last_exc
 
@@ -452,6 +456,25 @@ _NASDAQ_HEADERS = {
     "Origin": "https://www.nasdaq.com",
     "Referer": "https://www.nasdaq.com/market-activity/stocks/screener",
 }
+
+
+@st.cache_resource
+def _fallback_store() -> dict:
+    return {"t": 0.0}
+
+
+def _mark_nasdaq_fallback() -> None:
+    """야후 대신 Nasdaq 데이터로 후보를 만든 시각을 기록한다(캐시된 결과가 쓰이는 동안에도 안내가 뜨도록)."""
+    _fallback_store()["t"] = time.time()
+
+
+def data_source_notice() -> str:
+    """최근 5분 안에 Nasdaq 폴백으로 만든 후보가 쓰였으면 화면에 보여 줄 안내문, 아니면 빈 문자열."""
+    if time.time() - _fallback_store()["t"] > 300:
+        return ""
+    return ("야후 스크리너가 응답하지 않아 Nasdaq 공개 데이터로 후보를 대체했습니다. "
+            "나스닥 상장 종목만 포함되고(NYSE·아멕스 제외), 지연 시세이며, 시총 상한은 적용되지 않습니다. "
+            "프리마켓은 거래량 상위 종목 기준이라 평소 거래가 적던 갭 종목은 빠질 수 있습니다.")
 
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -503,7 +526,12 @@ def fetch_top_gainers(min_pct: float, min_price: float, max_price: float,
         except Exception as _se:
             # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
             _log_err("fetch_top_gainers:yahoo_failed_nasdaq_fallback", _se)
-            _nq = [q for q in _nasdaq_screener_rows()
+            try:
+                _nrows = _nasdaq_screener_rows()
+            except Exception as _ne:
+                raise RuntimeError(f"야후·Nasdaq 모두 실패 — 야후: {_redact(_se)} / Nasdaq: {_redact(_ne)}") from _ne
+            _mark_nasdaq_fallback()
+            _nq = [q for q in _nrows
                    if (q.get("regularMarketChangePercent") or 0) > min_pct
                    and min_price <= (q.get("regularMarketPrice") or 0) <= max_price
                    and (q.get("regularMarketVolume") or 0) > min_volume]
@@ -617,6 +645,8 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
                     sym = q.get('symbol')
                     if sym and sym not in cand:
                         cand[sym] = q
+                if cand:
+                    _mark_nasdaq_fallback()
             except Exception as _ne:
                 _log_err("fetch_premarket_gappers:nasdaq_fallback", _ne)
         if not cand:
@@ -694,7 +724,12 @@ def fetch_volume_surge_candidates(min_price: float, max_price: float,
         except Exception as _se:
             # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
             _log_err("fetch_volume_surge_candidates:yahoo_failed_nasdaq_fallback", _se)
-            _nq = [q for q in _nasdaq_screener_rows()
+            try:
+                _nrows = _nasdaq_screener_rows()
+            except Exception as _ne:
+                raise RuntimeError(f"야후·Nasdaq 모두 실패 — 야후: {_redact(_se)} / Nasdaq: {_redact(_ne)}") from _ne
+            _mark_nasdaq_fallback()
+            _nq = [q for q in _nrows
                    if min_price <= (q.get("regularMarketPrice") or 0) <= max_price
                    and (q.get("regularMarketVolume") or 0) > min_day_volume]
             _nq.sort(key=lambda q: q.get("regularMarketVolume") or 0, reverse=True)
@@ -7302,6 +7337,9 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
         st.error("프리마켓 후보 조회 실패: " + _safe_error_text(_e))
         base = []
     base = [dict(r) for r in base if r.get("pm_gap", 0) <= max_gap]
+    _dsn = data_source_notice()
+    if _dsn:
+        st.caption("ℹ️ " + _dsn)
     mins_seen = [r["pm_last_min"] for r in base if r.get("pm_last_min") is not None]
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx_pm": idx_pm,
               "n_base": len(base), "data_min": (max(mins_seen) if mins_seen else None)}
@@ -8018,6 +8056,9 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                     continue
                 _add(x, "vsurge")
     base = list(pool.values())
+    _dsn = data_source_notice()
+    if _dsn:
+        notices.append(_dsn)
     funnel.append(("후보 풀(중복 제거 후)" if session != "pre" else "프리마켓 갭 후보(갭·거래량 통과)", len(base)))
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx": idx,
               "n_base": len(base), "session": session, "data_min": None, "errors": errors, "funnel": funnel, "notices": notices}
