@@ -156,19 +156,8 @@ LIGHT_MODE_OVERRIDE_CSS = """
 
     /* 인라인 style="color:..." 로 하드코딩된 구 팔레트 색상을 3색으로 매핑 */
     [style*="color:#FF3B30"],  [style*="color: #FF3B30"]  { color: #DC2626 !important; }
-    [style*="color:#FF3B30"],  [style*="color: #FF3B30"]  { color: #DC2626 !important; }
-    [style*="color:#FF3B30"],  [style*="color: #FF3B30"]  { color: #DC2626 !important; }
-    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
-    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
-    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
     [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
     [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
-    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
-    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
-    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
-    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
-    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
-    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
 """
 
 # ════════════════════════════════════════════════════════════════
@@ -285,6 +274,14 @@ SECTOR_ETFS = [
     ("XLC",  "커뮤니케이션"),
 ]
 
+# yfinance info["sector"](영문) → SECTOR_ETFS의 섹터명(한글). 통합점수 섹터 모멘텀용.
+YF_SECTOR_KR = {
+    "Technology": "기술", "Financial Services": "금융", "Healthcare": "헬스케어",
+    "Consumer Cyclical": "임의소비재", "Consumer Defensive": "필수소비재", "Energy": "에너지",
+    "Industrials": "산업재", "Basic Materials": "소재", "Real Estate": "부동산",
+    "Utilities": "유틸리티", "Communication Services": "커뮤니케이션",
+}
+
 # ════════════════════════════════════════════════════════════════
 # 즐겨찾기 영구 저장 헬퍼
 # ════════════════════════════════════════════════════════════════
@@ -391,12 +388,8 @@ def _new_screen_session():
 def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
     """yf.screen 래퍼 — 401(Invalid Crumb) 대응 재시도 + query2 전환.
     성공 시 yf.screen과 같은 dict를, 끝까지 실패하면 마지막 예외를 올린다."""
-    try:
-        import yfinance.screener.screener as _scr_mod  # 호스트 전환용
-    except Exception as _ie:                            # 버전에 따라 모듈 구조가 다르면 호스트 전환만 건너뛴다
-        _scr_mod = None
-        _log_err("_yf_screen:import_screener_module", _ie)
-    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None) if _scr_mod is not None else None
+    import yfinance.screener.screener as _scr_mod  # 호스트 전환용 (없으면 건너뜀)
+    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None)
     _q2 = _q1.replace("query1", "query2") if _q1 and "query1" in _q1 else None
     _delays = (0.0, 1.0, 2.5)                 # 1차 즉시, 이후 지터 백오프(초)
     _hosts = ("query1", "query1", "query2")    # 3차에서만 호스트 전환
@@ -409,7 +402,7 @@ def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
             _session = None if _i == 0 else _new_screen_session()
             _switched = False
             try:
-                if _host == "query2" and _q2 and _scr_mod is not None:
+                if _host == "query2" and _q2:
                     _scr_mod._SCREENER_URL_ = _q2
                     _switched = True
                 try:
@@ -426,7 +419,7 @@ def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
                 if not _is_screen_auth_error(_e):
                     raise
             finally:
-                if _switched and _q1 and _scr_mod is not None:
+                if _switched and _q1:
                     _scr_mod._SCREENER_URL_ = _q1
     raise _last_exc
 
@@ -456,25 +449,6 @@ _NASDAQ_HEADERS = {
     "Origin": "https://www.nasdaq.com",
     "Referer": "https://www.nasdaq.com/market-activity/stocks/screener",
 }
-
-
-@st.cache_resource
-def _fallback_store() -> dict:
-    return {"t": 0.0}
-
-
-def _mark_nasdaq_fallback() -> None:
-    """야후 대신 Nasdaq 데이터로 후보를 만든 시각을 기록한다(캐시된 결과가 쓰이는 동안에도 안내가 뜨도록)."""
-    _fallback_store()["t"] = time.time()
-
-
-def data_source_notice() -> str:
-    """최근 5분 안에 Nasdaq 폴백으로 만든 후보가 쓰였으면 화면에 보여 줄 안내문, 아니면 빈 문자열."""
-    if time.time() - _fallback_store()["t"] > 300:
-        return ""
-    return ("야후 스크리너가 응답하지 않아 Nasdaq 공개 데이터로 후보를 대체했습니다. "
-            "나스닥 상장 종목만 포함되고(NYSE·아멕스 제외), 지연 시세이며, 시총 상한은 적용되지 않습니다. "
-            "프리마켓은 거래량 상위 종목 기준이라 평소 거래가 적던 갭 종목은 빠질 수 있습니다.")
 
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -526,12 +500,7 @@ def fetch_top_gainers(min_pct: float, min_price: float, max_price: float,
         except Exception as _se:
             # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
             _log_err("fetch_top_gainers:yahoo_failed_nasdaq_fallback", _se)
-            try:
-                _nrows = _nasdaq_screener_rows()
-            except Exception as _ne:
-                raise RuntimeError(f"야후·Nasdaq 모두 실패 — 야후: {_redact(_se)} / Nasdaq: {_redact(_ne)}") from _ne
-            _mark_nasdaq_fallback()
-            _nq = [q for q in _nrows
+            _nq = [q for q in _nasdaq_screener_rows()
                    if (q.get("regularMarketChangePercent") or 0) > min_pct
                    and min_price <= (q.get("regularMarketPrice") or 0) <= max_price
                    and (q.get("regularMarketVolume") or 0) > min_volume]
@@ -645,8 +614,6 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
                     sym = q.get('symbol')
                     if sym and sym not in cand:
                         cand[sym] = q
-                if cand:
-                    _mark_nasdaq_fallback()
             except Exception as _ne:
                 _log_err("fetch_premarket_gappers:nasdaq_fallback", _ne)
         if not cand:
@@ -724,12 +691,7 @@ def fetch_volume_surge_candidates(min_price: float, max_price: float,
         except Exception as _se:
             # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
             _log_err("fetch_volume_surge_candidates:yahoo_failed_nasdaq_fallback", _se)
-            try:
-                _nrows = _nasdaq_screener_rows()
-            except Exception as _ne:
-                raise RuntimeError(f"야후·Nasdaq 모두 실패 — 야후: {_redact(_se)} / Nasdaq: {_redact(_ne)}") from _ne
-            _mark_nasdaq_fallback()
-            _nq = [q for q in _nrows
+            _nq = [q for q in _nasdaq_screener_rows()
                    if min_price <= (q.get("regularMarketPrice") or 0) <= max_price
                    and (q.get("regularMarketVolume") or 0) > min_day_volume]
             _nq.sort(key=lambda q: q.get("regularMarketVolume") or 0, reverse=True)
@@ -752,6 +714,35 @@ def fetch_volume_surge_candidates(min_price: float, max_price: float,
     except Exception as _e:
         _log_err("fetch_volume_surge_candidates", _e)
         raise
+
+def _vol_ma20_prev(df: pd.DataFrame) -> float:
+    """전일 기준 20일 평균 거래량(당일 제외). 당일 거래량이 폭발하면 당일을 포함한
+    평균(VOL_MA20 당일값)도 같이 커져 비율이 축소되므로, 전일 행의 VOL_MA20을 쓴다.
+    전일값이 없거나 0이면 당일값, 그것도 없으면 1로 폴백한다."""
+    try:
+        if df is not None and len(df) >= 2 and "VOL_MA20" in df.columns:
+            v = float(df["VOL_MA20"].iloc[-2])
+            if pd.notna(v) and v > 0:
+                return v
+        if df is not None and len(df) >= 1 and "VOL_MA20" in df.columns:
+            v = float(df["VOL_MA20"].iloc[-1])
+            if pd.notna(v) and v > 0:
+                return v
+    except Exception:
+        pass
+    return 1.0
+
+
+def _fmt_vol_ratio(ratio: float) -> str:
+    """거래량 MA20 대비 비율 표시. 100배(10,000%) 이상이면 배율로, 그 미만이면 %로 표시한다."""
+    try:
+        r = float(ratio)
+    except Exception:
+        return "—"
+    if r >= 10000:
+        return f"{r / 100:,.0f}배"
+    return f"{r:,.0f}%"
+
 
 @st.cache_data(ttl=120, show_spinner=False)
 def enrich_screener_results(tickers: tuple) -> dict:
@@ -779,7 +770,7 @@ def enrich_screener_results(tickers: tuple) -> dict:
             rsi     = round(float(rsi_val), 1) if pd.notna(rsi_val) else None
 
             vol_ratio = (today['Volume'] / yesterday['Volume'] * 100) if yesterday['Volume'] else 0
-            vol_ma20  = today['VOL_MA20'] if today['VOL_MA20'] > 0 else 1
+            vol_ma20  = _vol_ma20_prev(hist)
             vol_ma20_ratio = (today['Volume'] / vol_ma20) * 100
 
             # #신규 최근 3일 평균 거래량 vs 최근 3개월(약 63거래일) 평균 거래량 비율
@@ -823,6 +814,7 @@ def enrich_screener_results(tickers: tuple) -> dict:
                 "trading_value_eok": round(trading_value_krw_eok, 1),
                 "is_china":          is_china,
                 "country":           country,
+                "sector":            info.get("sector") or "",
                 "nasdaq_risk":       nasdaq_risk,
                 "float_shares":      float_shares,
                 "market_cap_info":   market_cap,
@@ -850,8 +842,9 @@ def enrich_screener_results(tickers: tuple) -> dict:
     return {r["ticker"]: r for r in results}
 
 @st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=900, show_spinner=False)
 def fetch_sector_data() -> list:
-    """11개 섹터 ETF의 당일/1주/1개월 수익률을 병렬로 수집"""
+    """11개 섹터 ETF의 당일/1주/1개월 수익률을 병렬로 수집 (15분 캐시 — 히트맵·통합 스캔 공용)"""
     def _fetch_one(etf_tuple):
         ticker_sym, sector_name = etf_tuple
         try:
@@ -2308,7 +2301,7 @@ def calc_breakout_probability(current_price: float, supply_data: dict,
         "factors": [
             ("저항까지 거리", proximity_score, 30.0, f"매물대 하단까지 +{gap_low_pct:.1f}%"),
             ("매물벽 두께",   strength_score, 25.0, f"강도: {zone['strength']} (평균 대비 {ratio:.1f}배)"),
-            ("수급 압력",     pressure_score, 30.0, f"거래량 MA20 대비 {vol_ma20_ratio:.0f}% · RSI {rsi_val:.0f}"),
+            ("수급 압력",     pressure_score, 30.0, f"거래량 MA20 대비 {_fmt_vol_ratio(vol_ma20_ratio)} · RSI {rsi_val:.0f}"),
             ("MACD 흐름",     macd_score,     15.0, "골든크로스" if macd_cross else ("상승 배열" if macd_val > macd_sig_val else "약세 배열")),
         ],
     }
@@ -2377,47 +2370,6 @@ def render_breakout_probability(calc: dict):
 # ════════════════════════════════════════════════════════════════
 # 급등주 검색기 / 즐겨찾기 스캔 공용 — 종합 점수(스코어 랭킹) 계산
 # ════════════════════════════════════════════════════════════════
-def calc_screener_score(r: dict) -> float:
-    """
-    검색 결과 여러 지표를 가중 합산해 0~100점 종합 점수를 산출합니다. (단타·소형 급등주 기준)
-    급등주 검색기와 즐겨찾기 일괄 스캔 양쪽에서 동일한 기준으로 사용합니다.
-    - 등락률               25% (50% 상승 시 만점)
-    - 상대거래량(20일MA비율) 30% (500% = 5배 도달 시 만점)  ← 소형주 단타의 핵심 지표
-    - 거래대금(억원)        15% (270억 ≈ $2천만 도달 시 만점)
-    - 플로트 회전율         15% (유통주식 대비 당일 거래량 100% 도달 시 만점, 값이 없으면 중립 점수)
-    - RSI 모멘텀            10% (50 이상이면 만점. 급등주는 RSI 70 이상이 정상이라 감점하지 않음)
-    - 거래량 전일비          5% (전일 거래량이 적은 날은 값이 과장되므로 비중을 낮춤)
-    단순 산식이며 절대적 매수·매도 신호가 아닌 상대 비교용 참고 지표입니다.
-    """
-    pct        = r.get("pct_change") or 0
-    vol_ma20_r = r.get("vol_ma20_ratio") or 0
-    trading_v  = r.get("trading_value_eok") or 0
-    vol_r      = r.get("vol_ratio") or 0
-    rsi        = r.get("rsi")
-    turnover   = r.get("float_turnover")   # 플로트 회전율(%) — 없으면 None
-
-    pct_score       = min(max(pct, 0) / 50, 1) * 25
-    vol_ma20_score  = min(max(vol_ma20_r, 0) / 500, 1) * 30
-    trading_score   = min(max(trading_v, 0) / 270, 1) * 15
-    vol_ratio_score = min(max(vol_r, 0) / 300, 1) * 5
-
-    # 플로트 회전율: 유통주식수를 모르면 감점도 가점도 하지 않도록 중간값(7.5점)을 준다
-    if turnover is None:
-        turnover_score = 7.5
-    else:
-        turnover_score = min(max(turnover, 0) / 100, 1) * 15
-
-    # RSI: 급등주는 일봉 RSI가 70 이상이어도 정상이므로 과매수 감점을 없앴다
-    if rsi is None:
-        rsi_score = 5.0
-    elif rsi >= 50:
-        rsi_score = 10.0
-    else:
-        rsi_score = max(0.0, rsi / 50 * 5.0)   # 50 미만이면 모멘텀 약함
-
-    total = (pct_score + vol_ma20_score + trading_score
-             + vol_ratio_score + turnover_score + rsi_score)
-    return round(min(total, 100.0), 1)
     # ════════════════════════════════════════════════════════════════
 # Part 5 / 스톡타이탄 크롤링 ~ 소셜 미디어 렌더링
 # ════════════════════════════════════════════════════════════════
@@ -4770,6 +4722,59 @@ html body .stApp [data-testid="stBaseButton-secondaryFormSubmit"] p{
 
 /* 포커스 상태 (접근성) */
 button:focus-visible,a:focus-visible,input:focus-visible{ outline:2px solid #FF3B30; outline-offset:2px; }
+
+/* ── Hero 검색 카드만 스타벅스 그린 (#00704A) ─────────────────────────
+ * 스코프: 종목 분석 화면에서만 렌더되는 st.container(key="hero_search")
+ * (.st-key-hero_search 클래스는 해당 컨테이너에만 붙음)
+ * 스캔 화면의 "스캔 실행", 점수 배지/프로그레스, 등락 색상은 건드리지 않음.
+ * 흰 글자 on #00704A = 6.15:1, 호버 #005C3D = 8.08:1 (둘 다 4.5:1 이상) */
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-secondaryFormSubmit"],
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-primaryFormSubmit"],
+html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button,
+html body .stApp .st-key-hero_search .stFormSubmitButton button{
+  background:#00704A !important;
+  background-color:#00704A !important;
+  background-image:none !important;
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  border:none !important;
+}
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-secondaryFormSubmit"] *,
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-primaryFormSubmit"] *,
+html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button *,
+html body .stApp .st-key-hero_search .stFormSubmitButton button *{
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  fill:#FFFFFF !important;
+}
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-secondaryFormSubmit"]:hover,
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-primaryFormSubmit"]:hover,
+html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button:hover,
+html body .stApp .st-key-hero_search .stFormSubmitButton button:hover{
+  background:#005C3D !important;
+  background-color:#005C3D !important;
+  border-color:#005C3D !important;
+  transform:none !important;
+  box-shadow:none !important;
+}
+/* 티커 입력창: 평상시 테두리 + 포커스 테두리/글로우를 청록으로 */
+.st-key-hero_search [data-testid="stTextInput"] input{
+  border:1px solid #00704A !important;
+}
+.st-key-hero_search [data-testid="stTextInput"] input:focus{
+  background:#101010 !important;
+  border-color:#00704A !important;
+  box-shadow:0 0 0 3px rgba(0,112,74,0.25) !important;
+}
+.st-key-hero_search [data-testid="stTextInputRootElement"]:focus-within{
+  border-color:#00704A !important;
+}
+/* 키보드 포커스 아웃라인도 같은 계열로 */
+.st-key-hero_search button:focus-visible,
+.st-key-hero_search input:focus-visible{
+  outline:2px solid #00704A !important;
+  outline-offset:2px !important;
+}
 """
 
 
@@ -5059,7 +5064,7 @@ def scan_ticker_for_excel(item: dict, usd_krw: float, with_events: bool = False)
         t, y = h.iloc[-1], h.iloc[-2]
         close, prev = float(t["Close"]), float(y["Close"])
         pct = (close - prev) / prev * 100 if prev else 0.0
-        vol_ma20 = t["VOL_MA20"] if pd.notna(t["VOL_MA20"]) and t["VOL_MA20"] > 0 else 1
+        vol_ma20 = _vol_ma20_prev(h)
         vol_r  = float(t["Volume"]) / float(vol_ma20) * 100
         vol_dd = (float(t["Volume"]) / float(y["Volume"]) * 100) if y["Volume"] else 0.0
         rsi = float(t["RSI"]) if pd.notna(t["RSI"]) else None
@@ -5263,7 +5268,7 @@ if st.session_state.favorites:
                     t          = fav_hist.iloc[-1]
                     y          = fav_hist.iloc[-2]
                     pct        = (t['Close'] - y['Close']) / y['Close'] * 100
-                    vol_ma20   = t['VOL_MA20'] if t['VOL_MA20'] > 0 else 1
+                    vol_ma20   = _vol_ma20_prev(fav_hist)
                     vol_r      = (t['Volume'] / vol_ma20) * 100
                     vol_ratio  = (t['Volume'] / y['Volume'] * 100) if y['Volume'] else 0
                     rsi        = t['RSI']
@@ -5297,7 +5302,7 @@ if st.session_state.favorites:
                         "현재가":    f"${t['Close']:.2f}",
                         "등락(%)":   f"{pct:+.2f}%",
                         "돌파임박":  f"{score:.0f} ({pb_stage})" if score is not None else "—",
-                        "거래량(MA비%)": f"{vol_r:.0f}%",
+                        "거래량(MA비)": _fmt_vol_ratio(vol_r),
                         "RSI":       f"{rsi:.1f}",
                         "플로트회전": f"{float_turn:.0f}%" if float_turn is not None else "—",
                         "재료":      catalyst_summary_text(fav_ticker),
@@ -5307,10 +5312,10 @@ if st.session_state.favorites:
             except Exception as _e:
                 _log_err("favorites_scan:" + fav_ticker, _e)
                 return {"티커": fav_ticker, "현재가": f"오류({_classify_error(_e)})", "등락(%)": "-",
-                        "돌파임박": "-", "거래량(MA비%)": "-", "RSI": "-", "신호": "-"}
+                        "돌파임박": "-", "거래량(MA비)": "-", "RSI": "-", "신호": "-"}
             return {"티커": fav_ticker, "현재가": "데이터 없음", "등락(%)": "-",
                     "돌파임박": "-",
-                    "거래량(MA비%)": "-", "RSI": "-", "신호": "-"}
+                    "거래량(MA비)": "-", "RSI": "-", "신호": "-"}
 
         with ThreadPoolExecutor(max_workers=6) as executor:
             futures = {executor.submit(_scan_one, t): t for t in st.session_state.favorites}
@@ -5485,7 +5490,7 @@ def build_top_summary_cards_html(today_data, yesterday_data, df_calculated, vol_
         f'</div>'
         f'<div class="metric-card mc-teal" style="grid-column: span 4;">'
         f'<div class="metric-label">거래량 (MA20 대비)</div>'
-        f'<div class="metric-value">{vol_ma20_ratio:.0f}%</div>'
+        f'<div class="metric-value">{_fmt_vol_ratio(vol_ma20_ratio)}</div>'
         f'<div class="metric-delta {"delta-up" if vol_ma20_ratio >= 200 else "delta-neu"}">'
         f'{"폭증" if vol_ma20_ratio >= 200 else ("보통" if vol_ma20_ratio >= 80 else "저조")}</div>'
         f'</div>'
@@ -5769,7 +5774,7 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
 
     # ── 급등 신호 배너 ────────────────────────────────────────
     alert_signals = []
-    if vol_ma20_ratio >= 200:    alert_signals.append(f"거래량 MA20 대비 {vol_ma20_ratio:.0f}%")
+    if vol_ma20_ratio >= 200:    alert_signals.append(f"거래량 MA20 대비 {_fmt_vol_ratio(vol_ma20_ratio)}")
     # 아래 4개는 스윙용(느린) 신호라 SHOW_SWING_SIGNALS=True일 때만 칩에 표시한다
     if SHOW_SWING_SIGNALS and macd_cross:
         alert_signals.append("MACD 골든크로스")
@@ -5948,10 +5953,10 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
         ui_section_header(mono_icon_badge("bulb", color="#9CA3AF"), "실시간 자금 유입 체크", "icon-amber", "title-amber")
 
         vol_dot  = "dot-up"  if vol_ma20_ratio >= 200 else "dot-yellow"
-        vol_text = (f"<strong>거래량 폭증!</strong> MA20 대비 <strong>{vol_ma20_ratio:.0f}%</strong> "
+        vol_text = (f"<strong>거래량 폭증!</strong> MA20 대비 <strong>{_fmt_vol_ratio(vol_ma20_ratio)}</strong> "
                     f"(전일 대비 {vol_ratio:.0f}%)"
                     if vol_ma20_ratio >= 200
-                    else f"거래량 MA20 대비 {vol_ma20_ratio:.0f}% (전일 대비 {vol_ratio:.0f}%)")
+                    else f"거래량 MA20 대비 {_fmt_vol_ratio(vol_ma20_ratio)} (전일 대비 {vol_ratio:.0f}%)")
         tv_dot   = "dot-up"  if trading_value_krw_eok >= threshold_eok else "dot-yellow"
         tv_text  = (f"<strong>거래대금 통과!</strong> 약 <strong>{trading_value_krw_eok:.0f}억 원</strong> 유입 "
                     f"<span style='color:rgba(156,163,175,0.5);font-size:0.75em;'>(₩{fetch_usd_to_krw():,.0f} 기준)</span>"
@@ -6903,7 +6908,7 @@ def calc_prebreakout_score(hist: pd.DataFrame) -> dict:
         r5 = (price / float(c.iloc[-6]) - 1) * 100
         if today_pct > 10 or r5 > 25:
             n_ext = 0.1
-            caps.append((30, "이미 급등"))
+            caps.append((45, "이미 급등"))
             warn.append(f"이미 급등(당일 {today_pct:+.0f}% · 5일 {r5:+.0f}%)")
         elif r5 > 12 or today_pct > 6:
             n_ext = 0.4
@@ -7337,9 +7342,6 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
         st.error("프리마켓 후보 조회 실패: " + _safe_error_text(_e))
         base = []
     base = [dict(r) for r in base if r.get("pm_gap", 0) <= max_gap]
-    _dsn = data_source_notice()
-    if _dsn:
-        st.caption("ℹ️ " + _dsn)
     mins_seen = [r["pm_last_min"] for r in base if r.get("pm_last_min") is not None]
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx_pm": idx_pm,
               "n_base": len(base), "data_min": (max(mins_seen) if mins_seen else None)}
@@ -7350,6 +7352,7 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
     def _info(r):
         info = fetch_ticker_info(r["ticker"]) or {}
         avg = info.get("averageVolume") or info.get("averageDailyVolume3Month") or info.get("averageVolume10days")
+        r["sector_yf"] = info.get("sector") or ""
         return r, (float(avg) if avg else None), (float(info["floatShares"]) if info.get("floatShares") else None)
 
     kept = []
@@ -7417,7 +7420,7 @@ GAPGO_LOG_COLUMNS = [
     "run_id", "logged_at_utc", "ticker", "mode", "session", "scan_bucket", "scan_et", "ref_date", "tags",
     "pm_price", "gap_pct", "pm_volume", "proj_ratio", "score", "grade", "why", "warn", "regime",
     "f_catalyst", "f_pm_volume", "f_strength", "f_gap", "f_float", "f_market", "f_daily",
-    "f_activity", "f_move", "f_accum", "f_struct",
+    "f_activity", "f_move", "f_accum", "f_struct", "f_sector",
     "out_status", "out_open", "out_open_to_high", "out_open_to_close", "out_hit5", "out_hit10", "out_green",
     "out_next_high_vs_close", "out_gap_open", "out_high_vs_prev_close",
 ]
@@ -7602,6 +7605,149 @@ def _summarize_gapgo(df: pd.DataFrame, by: str = "grade", dedupe: bool = True) -
     return out.sort_index(key=lambda ix: [rank(i) for i in ix]).round(1)
 
 
+# ── 돌파임박 점수 교정 로그 (prebreak_log.csv) ─────────────────────────────
+# 갭앤고 로그와 같은 패턴: 통합 스캔 때 후보의 단계·점수·요소를 기록하고, 5거래일 뒤 결과를 채워
+# 단계별 5일 내 +10% 적중률을 집계한다. 임계값 45/60/75의 실측 보정 근거로 쓴다.
+# Streamlit Cloud는 재시작 시 로컬 파일이 날아갈 수 있으니 정기적으로 CSV를 내려받아 백업한다.
+# (구글 시트/DB 연동은 범위 밖 — 이 로그는 갭앤고 로그와 같은 로컬 CSV 방식이다.)
+PREBREAK_LOG_PATH = os.environ.get("PREBREAK_LOG_PATH", "prebreak_log.csv")
+_PREBREAK_LOCK = threading.Lock()
+PREBREAK_LOG_COLUMNS = [
+    "run_id", "logged_at_utc", "ticker", "score", "raw_score", "stage", "cap_reason",
+    "f_contraction", "f_accumulation", "f_ma20", "f_notext",
+    "price", "today_pct", "r5", "bb_rank", "vr5", "ud", "obv_chg", "ma20_dist", "to_hi20", "rsi", "adv",
+    "ref_date", "session",
+    "out_status", "out_hit5", "out_hit10", "out_high5", "out_close5",
+]
+
+
+def _read_prebreak_log() -> pd.DataFrame:
+    try:
+        if os.path.exists(PREBREAK_LOG_PATH):
+            df = pd.read_csv(PREBREAK_LOG_PATH)
+            for c in PREBREAK_LOG_COLUMNS:
+                if c not in df.columns:
+                    df[c] = np.nan
+            df = df[PREBREAK_LOG_COLUMNS].copy()
+            df["out_status"] = df["out_status"].astype(object)
+            return df
+    except Exception as _e:
+        _log_err("_read_prebreak_log", _e)
+    return pd.DataFrame(columns=PREBREAK_LOG_COLUMNS)
+
+
+def _write_prebreak_log(df: pd.DataFrame) -> None:
+    tmp = PREBREAK_LOG_PATH + ".tmp"
+    df.to_csv(tmp, index=False, encoding="utf-8")
+    os.replace(tmp, PREBREAK_LOG_PATH)
+
+
+def log_prebreakout_results(rows: list, session: str, top_n: int = 60, now_et=None) -> int:
+    """돌파임박 점수 후보를 기록. rows 항목: {ticker, score, raw_score, stage, cap_reason,
+    factors{contraction, accumulation, ma20, notext}, metrics{...}, ref_date(기준 일봉 날짜)}.
+    같은 날·같은 종목은 중복 기록하지 않는다 (일봉 기준 점수는 하루에 한 번이면 충분하다)."""
+    try:
+        t = now_et if now_et is not None else _et_now()
+        now = t.tz_convert("UTC")
+        today_key = now.strftime("%Y-%m-%d")
+        with _PREBREAK_LOCK:
+            cur = _read_prebreak_log()
+            done_keys = set(zip(cur["logged_at_utc"].astype(str).str[:10], cur["ticker"]))
+            new = []
+            for r in rows[:top_n]:
+                if r.get("score") is None:
+                    continue
+                if (today_key, r["ticker"]) in done_keys:
+                    continue
+                f = r.get("factors") or {}
+                m = r.get("metrics") or {}
+                new.append({
+                    "run_id": now.strftime("%Y%m%d%H%M%S"), "logged_at_utc": now.isoformat(), "ticker": r["ticker"],
+                    "score": r.get("score"), "raw_score": r.get("raw_score"), "stage": r.get("stage"),
+                    "cap_reason": r.get("cap_reason") or "",
+                    "f_contraction": f.get("contraction"), "f_accumulation": f.get("accumulation"),
+                    "f_ma20": f.get("ma20"), "f_notext": f.get("notext"),
+                    "price": m.get("price"), "today_pct": m.get("today_pct"), "r5": m.get("r5"),
+                    "bb_rank": m.get("bb_rank"), "vr5": m.get("vr5"), "ud": m.get("ud"), "obv_chg": m.get("obv_chg"),
+                    "ma20_dist": m.get("ma20_dist"), "to_hi20": m.get("to_hi20"), "rsi": m.get("rsi"), "adv": m.get("adv"),
+                    "ref_date": r.get("ref_date") or today_key, "session": session, "out_status": "",
+                })
+            if new:
+                _write_prebreak_log(pd.concat([cur, pd.DataFrame(new)], ignore_index=True)[PREBREAK_LOG_COLUMNS])
+            return len(new)
+    except Exception as _e:
+        _log_err("log_prebreakout_results", _e)
+        return 0
+
+
+def update_prebreakout_outcomes(max_rows: int = 80) -> tuple:
+    """기록한 돌파임박 후보의 5거래일 결과를 일봉으로 채운다. 반환: (갱신 건수, 대기 건수)
+    · 기준일(ref_date): 점수 계산에 쓴 마지막 일봉 날짜. 그다음 5거래일의 고가·종가를 본다.
+    · out_high5: 기준가 대비 5거래일 내 최고가 등락(%). out_close5: 5거래일 후 종가 등락(%).
+    · out_hit5/out_hit10: 5거래일 내 고가 +5%/+10% 달성 여부(1/0).
+    · 5거래일이 아직 지나지 않았으면 대기한다. 10일이 지나도 5거래일치가 안 모이면(상장폐지 등) no_data로 닫는다."""
+    with _PREBREAK_LOCK:
+        df = _read_prebreak_log()
+    if df.empty:
+        return 0, 0
+    need = df[(df["out_status"].isna()) | (df["out_status"] == "")]
+    updated = waiting = 0
+    for i, row in need.head(max_rows).iterrows():
+        try:
+            ref = pd.Timestamp(row.get("ref_date")) if row.get("ref_date") else None
+            price = float(row.get("price") or 0)
+            if ref is None or not price:
+                continue
+            hist = fetch_history(str(row["ticker"]))
+            if hist.empty:
+                continue
+            hist = hist.dropna()
+            fut = hist[pd.to_datetime(hist.index).date > ref.date()]
+            if len(fut) < 5:
+                last_d = pd.to_datetime(hist.index[-1]).date()
+                if (last_d - ref.date()).days > 10:
+                    df.loc[i, "out_status"] = "no_data"
+                    updated += 1
+                else:
+                    waiting += 1
+                continue
+            fut5 = fut.head(5)
+            hi5 = float(fut5["High"].max())
+            cl5 = float(fut5["Close"].iloc[-1])
+            df.loc[i, "out_high5"] = round((hi5 / price - 1) * 100, 2)
+            df.loc[i, "out_close5"] = round((cl5 / price - 1) * 100, 2)
+            df.loc[i, "out_hit5"] = 1 if hi5 >= price * 1.05 else 0
+            df.loc[i, "out_hit10"] = 1 if hi5 >= price * 1.10 else 0
+            df.loc[i, "out_status"] = "done"
+            updated += 1
+        except Exception as _e:
+            _log_err("update_prebreakout_outcomes", _e)
+    if updated:
+        with _PREBREAK_LOCK:
+            _write_prebreak_log(df[PREBREAK_LOG_COLUMNS])
+    return updated, waiting
+
+
+def summarize_prebreakout(df: pd.DataFrame) -> pd.DataFrame:
+    """결과가 확정된 기록을 단계(stage)별로 요약: 건수, 5일 내 +5%/+10% 적중률, 평균 5일 고가·종가 등락."""
+    d = df[df["out_status"] == "done"].copy()
+    if d.empty:
+        return pd.DataFrame()
+    for c in ("out_hit5", "out_hit10", "out_high5", "out_close5"):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+
+    def _agg(g):
+        return pd.Series({"건수": len(g), "5일 내 +5% 적중(%)": g["out_hit5"].mean() * 100,
+                          "5일 내 +10% 적중(%)": g["out_hit10"].mean() * 100,
+                          "평균 5일 내 고가(%)": g["out_high5"].mean(),
+                          "평균 5일 후 종가(%)": g["out_close5"].mean()})
+    out = d.groupby("stage").apply(_agg)
+    out.loc["전체(기준선)"] = _agg(d)
+    order = ["임박", "준비", "관찰", "해당없음"]
+    rank = lambda i: 100 if i == "전체(기준선)" else (order.index(i) if i in order else 50)
+    return out.sort_index(key=lambda ix: [rank(i) for i in ix]).round(1)
+
+
 def render_gapgo_log_panel():
     with st.expander("예측 검증 (점수 기록 · 당일/익일 결과 추적)", expanded=False):
         df = _read_gapgo_log()
@@ -7634,6 +7780,25 @@ def render_gapgo_log_panel():
                 df = _read_gapgo_log()
             except Exception as _e:
                 st.error(f"병합 실패: {_e}")
+        # ── 돌파임박 점수 교정 (prebreak_log.csv) ──
+        _pb_df = _read_prebreak_log()
+        _pb_done = int((_pb_df["out_status"] == "done").sum()) if not _pb_df.empty else 0
+        st.markdown("**돌파임박 점수 교정** (단계별 5일 내 +10% 적중률)")
+        st.caption(f"기록 {len(_pb_df)}건 · 결과 확정 {_pb_done}건. 통합 스캐너 실행 시 후보의 돌파임박 점수가 자동 기록되고, "
+                   "5거래일 뒤 '돌파임박 결과 업데이트'를 누르면 5일 내 고가 +5%/+10% 달성 여부가 채워집니다. "
+                   "임박·준비·관찰 단계의 적중률이 '전체(기준선)'보다 뚜렷하게 높아야 점수가 의미 있는 것입니다.")
+        if st.button("돌파임박 결과 업데이트", key="update_prebreak", use_container_width=True):
+            with st.spinner("5거래일 결과 계산 중..."):
+                _u2, _w2 = update_prebreakout_outcomes()
+            st.success(f"{_u2}건 갱신 · 대기 {_w2}건")
+            _pb_df = _read_prebreak_log()
+            _pb_done = int((_pb_df["out_status"] == "done").sum()) if not _pb_df.empty else 0
+        _pb_summ = summarize_prebreakout(_pb_df) if _pb_done else pd.DataFrame()
+        if not _pb_summ.empty:
+            st.dataframe(_pb_summ, use_container_width=True)
+        if not _pb_df.empty:
+            st.download_button("돌파임박 기록 CSV 다운로드", _pb_df.to_csv(index=False).encode("utf-8-sig"),
+                               file_name="prebreak_log.csv", mime="text/csv", use_container_width=True)
         summ = _summarize_gapgo(df) if done else pd.DataFrame()
         if summ.empty:
             st.info("아직 결과가 확정된 기록이 없습니다. 프리마켓에 스캔한 날 미국 장이 끝난 뒤 '결과 업데이트'를 눌러 주세요.")
@@ -7675,13 +7840,14 @@ def render_gapgo_log_panel():
 # 가중치·곡선·임계값은 모두 초안입니다. 하단 '예측 검증'(세션·시간대·등급별 적중률)로 보정하세요.
 # ════════════════════════════════════════════════════════════════
 UNI_SESSION_LABEL = {"pre": "프리마켓", "regular": "정규장", "after": "마감 후(내일 준비)"}
+# 섹터 모멘텀 5점: move 비중을 10→5로 줄이고(프리마켓·정규장), 마감 후 세션은 move가 이미 5라 accum 30→25로 조정해 총합 100 유지.
 UNI_WEIGHTS = {
-    "pre": {"small": {"catalyst": 25, "activity": 25, "strength": 15, "move": 10, "accum": 15, "struct": 10},
-            "large": {"catalyst": 25, "activity": 20, "strength": 15, "move": 10, "accum": 15, "struct": 15}},
-    "regular": {"small": {"catalyst": 20, "activity": 25, "strength": 20, "move": 10, "accum": 10, "struct": 15},
-                "large": {"catalyst": 20, "activity": 20, "strength": 20, "move": 10, "accum": 10, "struct": 20}},
-    "after": {"small": {"catalyst": 25, "activity": 15, "strength": 10, "move": 5, "accum": 30, "struct": 15},
-              "large": {"catalyst": 25, "activity": 10, "strength": 10, "move": 5, "accum": 30, "struct": 20}},
+    "pre": {"small": {"catalyst": 25, "activity": 25, "strength": 15, "move": 5, "accum": 15, "struct": 10, "sector": 5},
+            "large": {"catalyst": 25, "activity": 20, "strength": 15, "move": 5, "accum": 15, "struct": 15, "sector": 5}},
+    "regular": {"small": {"catalyst": 20, "activity": 25, "strength": 20, "move": 5, "accum": 10, "struct": 15, "sector": 5},
+                "large": {"catalyst": 20, "activity": 20, "strength": 20, "move": 5, "accum": 10, "struct": 20, "sector": 5}},
+    "after": {"small": {"catalyst": 25, "activity": 15, "strength": 10, "move": 5, "accum": 25, "struct": 15, "sector": 5},
+              "large": {"catalyst": 25, "activity": 10, "strength": 10, "move": 5, "accum": 25, "struct": 20, "sector": 5}},
 }
 # 정규장 시작(09:30 ET=570분)부터 해당 시각(ET 하루 중 분)까지 거래량이 하루 전체의 몇 %쯤 쌓이는지 '가정' 곡선(U자형)
 UNI_REG_CURVE = ((570, 0.00), (600, 0.13), (630, 0.22), (690, 0.35), (750, 0.46), (810, 0.57),
@@ -7804,7 +7970,7 @@ def calc_unified_score(r: dict) -> dict:
       session('pre'/'regular'/'after'), mode('small'/'large'), move_pct, volume(세션 누적 거래량), price, high, vwap, last_min,
       vol_30, active60, close_pos, ah_pct, avg_volume, float_shares, vol_surge_ratio, catalyst_score, catalyst_hours,
       offering_days, offering_news, reverse_split, daily_score, daily_cap_reason, hi20, regime, iwm_chg, mkt_chg(QQQ 등락),
-      min_avg_vol, max_float
+      sector_rel(섹터 당일 등락 − 시장 등락), sector_name, min_avg_vol, max_float
     반환: {excluded, score, grade, session, mode, proj_ratio, parts{항목:0~1}, why, warn}"""
     sess = r.get("session") or "pre"
     large = (r.get("mode") == "large")
@@ -7851,6 +8017,8 @@ def calc_unified_score(r: dict) -> dict:
         "accum": uni_accum_factor(r.get("vol_surge_ratio"), daily_f),
         "struct": (gapgo_market_factor(r.get("mkt_chg")) if large
                    else gapgo_float_factor(fl, proj, 0.25 if sess == "pre" else 1.0)),
+        # 섹터 모멘텀: 해당 섹터가 시장 대비 +2% 이상 강하면 만점. 데이터가 없으면(프리마켓 포함) 0으로 조용히 넘어간다.
+        "sector": (1.0 if (r.get("sector_rel") or 0) >= 2 else 0.0),
     }
     W = UNI_WEIGHTS[sess]["large" if large else "small"]
     score = sum(W[k] * parts[k] for k in W)
@@ -7866,11 +8034,20 @@ def calc_unified_score(r: dict) -> dict:
         why.append(f"3일/3개월 거래량 {vsr:.1f}배")
     if large:
         why.append("대형·중형주 모드")
+    if parts["sector"] >= 1.0:
+        why.append(f"섹터 강세({r.get('sector_name') or ''} 시장 대비 {float(r.get('sector_rel') or 0):+.1f}%)")
     if cat_s > 0:
         why.append("촉매 있음")
     else:
         warn.append("촉매 미확인(뉴스 지연 가능)")
-        grade = _gg_cap_grade(grade, "B" if sess == "after" else "C")
+        if sess == "after":
+            grade = _gg_cap_grade(grade, "B")
+        elif parts["activity"] >= 0.7 and parts["strength"] >= 0.7:
+            # 재료는 없지만 거래활동·강도가 모두 강하면 상한을 B로 완화한다 (둘 다 약하면 기존 상한 C 유지)
+            warn.append("촉매 없으나 거래활동·강도 강함 → 상한 B")
+            grade = _gg_cap_grade(grade, "B")
+        else:
+            grade = _gg_cap_grade(grade, "C")
     if stale:
         warn.append(f"촉매가 {cat_h:.0f}시간 전 뉴스(재료가 이미 반영됐을 수 있음)")
         grade = _gg_cap_grade(grade, "B")
@@ -8056,9 +8233,6 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                     continue
                 _add(x, "vsurge")
     base = list(pool.values())
-    _dsn = data_source_notice()
-    if _dsn:
-        notices.append(_dsn)
     funnel.append(("후보 풀(중복 제거 후)" if session != "pre" else "프리마켓 갭 후보(갭·거래량 통과)", len(base)))
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx": idx,
               "n_base": len(base), "session": session, "data_min": None, "errors": errors, "funnel": funnel, "notices": notices}
@@ -8084,6 +8258,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
     def _info(r):
         info = fetch_ticker_info(r["ticker"]) or {}
         avg = info.get("averageVolume") or info.get("averageDailyVolume3Month") or info.get("averageVolume10days")
+        r["sector_yf"] = info.get("sector") or ""
         return r, (float(avg) if avg else None), (float(info["floatShares"]) if info.get("floatShares") else None)
 
     kept = []
@@ -8115,6 +8290,19 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
     enriched = enrich_screener_results(tickers) or {}
     daily = prebreakout_enrich(tickers) or {}
     attach_catalysts(kept, limit=len(kept))
+
+    # ── ⑤-2 섹터 모멘텀용: 섹터 ETF 당일 등락(1회만 조회, 실패 시 보너스 없음) ──
+    # 프리마켓에는 당일 섹터 등락이 아직 없으므로 보너스를 적용하지 않는다.
+    _sector_d1 = {}
+    if session != "pre":
+        try:
+            for _sd in fetch_sector_data() or []:
+                if _sd.get("sector") is not None and _sd.get("d1") is not None:
+                    _sector_d1[_sd["sector"]] = float(_sd["d1"])
+        except Exception as _e:
+            _log_err("run_unified_scan:sector", _e)
+            _sector_d1 = {}
+    _mkt_chg = idx.get("QQQ")
     _ws = wire_status_text()
     if _ws:
         notices.append(_ws)
@@ -8128,6 +8316,10 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
         m = d.get("metrics") or {}
         hi20 = (m["price"] * (1 + m["to_hi20"] / 100)) if m.get("price") and m.get("to_hi20") is not None else None
         vsr = en.get("vol_surge_ratio") if not en.get("error") else None
+        # 섹터 모멘텀: 해당 섹터 당일 등락 − 시장(QQQ) 당일 등락 (프리마켓·데이터 없음이면 None → 보너스 0)
+        _sec_kr = YF_SECTOR_KR.get(r.get("sector_yf") or "", "")
+        _sec_d1 = _sector_d1.get(_sec_kr) if _sec_kr else None
+        _sec_rel = (float(_sec_d1) - float(_mkt_chg)) if (_sec_d1 is not None and _mkt_chg is not None) else None
         inp = {"session": session, "mode": r["mode"], "move_pct": r.get("u_move"), "volume": r.get("u_volume"),
                "price": r.get("u_price"), "high": r.get("u_high"), "vwap": r.get("u_vwap"), "last_min": r.get("u_last_min"),
                "vol_30": r.get("u_vol30"), "active60": r.get("u_active60"), "close_pos": r.get("u_close_pos"),
@@ -8136,6 +8328,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                "offering_days": r.get("offering_days"), "offering_news": r.get("catalyst_offering_news"),
                "reverse_split": rs, "daily_score": d.get("score"), "daily_cap_reason": d.get("cap_reason"), "hi20": hi20,
                "regime": regime.get("label"), "iwm_chg": idx.get("IWM"), "mkt_chg": idx.get("QQQ"),
+               "sector_rel": _sec_rel, "sector_name": _sec_kr or None,
                "min_avg_vol": (GAPGO_LARGE_MIN_AVG_VOL if r["mode"] == "large" else min_avg_vol), "max_float": max_float}
         res = calc_unified_score(inp)
         if res["excluded"]:
@@ -8159,6 +8352,20 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
     rows.sort(key=lambda x: x["u_score"], reverse=True)
     funnel.append(("증자·역분할 제외 후 점수 계산", len(rows)))
     result["rows"] = rows
+    # ── ⑥ 돌파임박 점수 교정 로그 (스캔 후보의 단계·점수·요소 기록 — 5일 적중률 보정용) ──
+    try:
+        _pb_rows = []
+        for r in kept:
+            d = daily.get(r["ticker"]) or {}
+            if d.get("score") is None:
+                continue
+            en = enriched.get(r["ticker"]) or {}
+            _pb_rows.append({**d, "ticker": r["ticker"],
+                             "ref_date": str(en.get("last_date")) if en.get("last_date") else None})
+        if _pb_rows:
+            log_prebreakout_results(_pb_rows, session)
+    except Exception as _e:
+        _log_err("run_unified_scan:prebreak_log", _e)
     return result
 
 
@@ -8203,7 +8410,8 @@ def log_unified_results(rows: list, session: str, top_n: int = 30, now_et=None) 
                     "score": r.get("u_score"), "grade": r.get("u_grade"), "why": r.get("u_why"), "warn": r.get("u_warn"),
                     "regime": r.get("u_regime"),
                     "f_catalyst": p.get("catalyst"), "f_activity": p.get("activity"), "f_strength": p.get("strength"),
-                    "f_move": p.get("move"), "f_accum": p.get("accum"), "f_struct": p.get("struct"), "out_status": "",
+                    "f_move": p.get("move"), "f_accum": p.get("accum"), "f_struct": p.get("struct"),
+                    "f_sector": p.get("sector"), "out_status": "",
                 })
             if new:
                 _write_gapgo_log(pd.concat([cur, pd.DataFrame(new)], ignore_index=True)[GAPGO_LOG_COLUMNS])
@@ -8213,7 +8421,7 @@ def log_unified_results(rows: list, session: str, top_n: int = 30, now_et=None) 
         return 0
 
 
-_UNI_PART_LABEL = {"catalyst": "촉매", "activity": "거래활동", "strength": "강도", "move": "움직임", "accum": "매집", "struct": "수급"}
+_UNI_PART_LABEL = {"catalyst": "촉매", "activity": "거래활동", "strength": "강도", "move": "움직임", "accum": "매집", "struct": "수급", "sector": "섹터"}
 
 
 # 스캐너 행 아이콘 — Tabler Icons(MIT, https://tabler.io/icons) outline 경로. 24x24, stroke 2, currentColor
@@ -8730,9 +8938,9 @@ if st.session_state.get("has_searched"):
             today     = hist.iloc[-1]
             yesterday = hist.iloc[-2]
 
-            # 거래량 — 전일 대비 + MA20 대비
+            # 거래량 — 전일 대비 + MA20 대비 (MA20은 전일 기준 평균으로, 당일 제외)
             vol_ratio      = (today['Volume'] / yesterday['Volume']) * 100 if yesterday['Volume'] else 0
-            vol_ma20       = today['VOL_MA20'] if today['VOL_MA20'] > 0 else 1
+            vol_ma20       = _vol_ma20_prev(hist)
             vol_ma20_ratio = (today['Volume'] / vol_ma20) * 100
 
             # 거래대금 (실시간 환율 적용)
@@ -8746,11 +8954,10 @@ if st.session_state.get("has_searched"):
             # 나스닥 $1 컴플라이언스 추정
             nasdaq_compliance = calc_nasdaq_compliance(hist, today['Close'])
 
-            # 급등주 검색기·즐겨찾기 스캔과 동일 기준의 종합점수 산출
             pct_change_now = ((today['Close'] - yesterday['Close']) / yesterday['Close']) * 100
             current_rsi_val = today['RSI']
             current_rsi = round(float(current_rsi_val), 1) if pd.notna(current_rsi_val) else None
-            # 상단 카드 점수 = 급등 전 매집·돌파 임박 예측 점수 (당일 단타 셋업 등급은 '단타 보조 분석' 카드에 별도 표시)
+            # 상단 카드 점수 = 급등 전 매집·돌파 임박 예측 점수 (단타 셋업 등급은 아래에 한 줄로 병기, 상세는 '단타 보조 분석' 카드에도 표시)
             _pbres = calc_prebreakout_score(hist)
             ticker_score = _pbres.get("score") if _pbres else None
             if detect_delisting(active_ticker):      # 상장폐지·청산·피인수 확정 종목은 점수가 무의미하므로 카드에서 숨긴다
@@ -8759,6 +8966,20 @@ if st.session_state.get("has_searched"):
             _warn_txt = (_pbres or {}).get("warn", "")
             _stage = (_pbres or {}).get("stage", "")
             _stage_ok = ticker_score is not None and _stage in ("임박", "준비", "관찰")
+            _cap_reason = (_pbres or {}).get("cap_reason", "") or ""
+            _cap_val = (_pbres or {}).get("cap")
+            _cap_binds = bool(_cap_reason and _cap_val is not None
+                              and (_pbres or {}).get("raw_score", 0) > _cap_val)
+            # 배지 문구: 점수는 있는데 단계가 없을 뿐이므로 "점수 없음"이 아니라 "해당없음".
+            # 상한 사유가 "이미 급등"이면 "급등 후"로 표시하고, 상한이 실제로 걸렸으면 사유를 함께 적는다.
+            if _stage_ok:
+                _stage_txt = _stage + " 단계"
+            elif _cap_reason == "이미 급등":
+                _stage_txt = "급등 후"
+            else:
+                _stage_txt = "해당없음"
+            if _cap_binds:
+                _stage_txt += f" · {_cap_reason} 상한"
             _score_txt = f"{ticker_score:.0f}" if ticker_score is not None else "—"
             _fill = max(0, min(100, ticker_score or 0))
             _ticks = "".join(
@@ -8769,16 +8990,48 @@ if st.session_state.get("has_searched"):
             _score_html = (
                 '<div class="v5-score">'
                 f'<div class="v5-score-num">{_score_txt}<span class="v5-score-unit">점</span></div>'
-                f'<div class="v5-stage">{(_stage + " 단계") if _stage_ok else "점수 없음"}</div>'
+                f'<div class="v5-stage">{_stage_txt}</div>'
                 f'<div class="v5-scale"><div class="v5-scale-fill" style="width:{_fill}%"></div>{_ticks}</div>'
                 '</div>'
             )
+            # 경고는 상한 사유를 맨 앞에 둔다 ("20일선 하락 중"보다 "이미 급등"이 먼저 보여야 한다)
+            _warns = [w for w in _warn_txt.split(" · ") if w] if _warn_txt else []
+            if _cap_reason:
+                _cap_warn = next((w for w in _warns if _cap_reason in w), None)
+                if _cap_warn:
+                    _warns.remove(_cap_warn)
+                    _warns.insert(0, _cap_warn)
             _caution_html = (
-                f'<p class="v5-caution">주의: {_safe_html(_warn_txt.split(" · ")[0])}</p>' if _warn_txt else ""
+                f'<p class="v5-caution">주의: {_safe_html(_warns[0])}</p>' if _warns else ""
             )
+            # 단타 셋업 등급을 상단에 한 줄로 병기 (프리마켓이면 갭앤고 셋업 평가가 된다)
+            _setup_line = ""
+            try:
+                _su = compute_setup_for_ticker(active_ticker)
+            except Exception:
+                _su = {}
+            if _su and _su.get("score") is not None:
+                _setup_line = (
+                    f'<p class="v5-line">단타 셋업 <strong>{_safe_html(str(_su.get("grade", "—")))}등급 · {float(_su.get("score") or 0):.0f}점</strong>'
+                    f' ({_safe_html(str(_su.get("setup", "")))})</p>'
+                )
+            # 프리마켓 갭·거래량 (프리마켓 거래가 있을 때만; 5분봉 캐시에서 가져온다.
+            # 거래량 0이면 체결이 없는 잔재 가격이라 표시하지 않는다.)
+            _pm_line = ""
+            try:
+                _pm = calc_premarket_summary(active_ticker, hist)
+            except Exception:
+                _pm = {}
+            if _pm and float(_pm.get("volume") or 0) > 0:
+                _pm_line = (
+                    f'<p class="v5-line">프리마켓 갭 <strong>{float(_pm["gap"]):+.1f}%</strong>'
+                    f' · 프리마켓 거래량 <strong>{int(_pm["volume"]):,}주</strong></p>'
+                )
             _sum_html = (
                 '<div class="v5-summary">'
-                f'<p class="v5-line"><strong>오늘 {pct_change_now:+.1f}%</strong> · 거래량 20일 평균 대비 <span class="num">{vol_ma20_ratio:.0f}%</span></p>'
+                f'<p class="v5-line"><strong>오늘 {pct_change_now:+.1f}%</strong> · 거래량 20일 평균 대비 <span class="num">{_fmt_vol_ratio(vol_ma20_ratio)}</span></p>'
+                + _setup_line
+                + _pm_line
                 + _caution_html
                 + '<p class="v5-guide">점수는 후보를 고르기 위한 참고값입니다. 아래 상세 분석과 함께 보고 판단하세요.</p>'
                 '</div>'
