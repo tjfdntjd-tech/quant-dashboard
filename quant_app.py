@@ -347,6 +347,140 @@ def fetch_history(ticker: str) -> pd.DataFrame:
     """yfinance 1년치 OHLCV — 동일 티커 재검색 시 재다운로드 없이 즉시 반환"""
     return yf.Ticker(ticker).history(period="1y")
 
+
+# ════════════════════════════════════════════════════════════════
+# Yahoo 스크리너 401(Invalid Crumb) 대응 — 재시도 + query2 + Nasdaq 폴백
+# ════════════════════════════════════════════════════════════════
+# 배경: 야후 스크리너(POST /v1/finance/screener)는 유효한 crumb(쿠키 기반 토큰)이
+# 없으면 HTTP 401 {"code":"Unauthorized","description":"Invalid Crumb"}을 돌려준다
+# (crumb 없이 직접 호출해 확인). Streamlit Cloud 같은 공용 클라우드 egress IP에서는
+# crumb 발급(getcrumb) 자체가 차단/제한되는 경우가 있어, yfinance 내장 재시도
+# (쿠키 전략 basic↔csrf 전환 1회)만으로는 부족하다. 그래서 아래 순서로 버틴다.
+# 필터·점수·UI 로직은 일절 바꾸지 않고, 조회 방식과 실패 처리만 바꾼다.
+#   1) yf.screen 그대로 1회 (공유 세션, query1)
+#   2) 새 curl_cffi(Chrome 흉내) 세션 + 지터 백오프 재시도 (query1)
+#   3) 같은 새 세션으로 query2 호스트 전환 재시도
+#   4) 그래도 안 되면 Nasdaq 공개 스크리너 API로 폴백 (나스닥 상장 종목만, 지연 시세)
+# 4)까지 실패하면 원래대로 예외를 올려 호출 측 errors 리스트에 담는다.
+_SCREEN_LOCK = threading.Lock()
+
+
+def _is_screen_auth_error(exc: Exception) -> bool:
+    """스크리너 401/403/429류 — 재시도할 가치가 있는 오류인지."""
+    msg = str(exc).lower()
+    name = type(exc).__name__.lower()
+    if "ratelimit" in name or "too many requests" in msg or "rate limit" in msg:
+        return True
+    if "401" in msg or "403" in msg or "429" in msg:
+        return True
+    if "invalid crumb" in msg or "unauthorized" in msg or "forbidden" in msg:
+        return True
+    return False
+
+
+def _new_screen_session():
+    """스크리너 재시도용 새 세션. curl_cffi가 있으면 Chrome TLS 흉내 세션을,
+    없으면 None(yfinance 기본 세션)을 돌려준다."""
+    try:
+        from curl_cffi import requests as _creq
+        return _creq.Session(impersonate="chrome")
+    except Exception:
+        return None
+
+
+def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
+    """yf.screen 래퍼 — 401(Invalid Crumb) 대응 재시도 + query2 전환.
+    성공 시 yf.screen과 같은 dict를, 끝까지 실패하면 마지막 예외를 올린다."""
+    import yfinance.screener.screener as _scr_mod  # 호스트 전환용 (없으면 건너뜀)
+    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None)
+    _q2 = _q1.replace("query1", "query2") if _q1 and "query1" in _q1 else None
+    _delays = (0.0, 1.0, 2.5)                 # 1차 즉시, 이후 지터 백오프(초)
+    _hosts = ("query1", "query1", "query2")    # 3차에서만 호스트 전환
+    _yf_ver = getattr(yf, "__version__", "?")
+    _last_exc = None
+    with _SCREEN_LOCK:  # 호스트 전환이 모듈 전역이라 동시 호출을 직렬화
+        for _i, (_delay, _host) in enumerate(zip(_delays, _hosts)):
+            if _delay:
+                time.sleep(_delay + random.uniform(0, 0.7))
+            _session = None if _i == 0 else _new_screen_session()
+            _switched = False
+            try:
+                if _host == "query2" and _q2:
+                    _scr_mod._SCREENER_URL_ = _q2
+                    _switched = True
+                try:
+                    return yf.screen(query, sortField=sort_field, sortAsc=sort_asc,
+                                     size=size, session=_session)
+                except TypeError as _te:
+                    # 구버전 yfinance에 session 인자가 없으면 기본 호출로 재시도
+                    if _session is not None and "session" in str(_te):
+                        return yf.screen(query, sortField=sort_field, sortAsc=sort_asc, size=size)
+                    raise
+            except Exception as _e:
+                _last_exc = _e
+                _log_err(f"_yf_screen:attempt{_i + 1}:{_host}:yf{_yf_ver}", _e)
+                if not _is_screen_auth_error(_e):
+                    raise
+            finally:
+                if _switched and _q1:
+                    _scr_mod._SCREENER_URL_ = _q1
+    raise _last_exc
+
+
+def _num_or_none(v):
+    """Nasdaq 문자열 숫자("$1.26", "116.718%", "55,338,884") → float. 실패 시 None."""
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip().replace("$", "").replace(",", "").replace("%", "")
+    if s in ("", "-", "N/A"):
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+_NASDAQ_SCREEN_URL = ("https://api.nasdaq.com/api/screener/stocks"
+                      "?tableonly=true&limit=25&offset=0&download=true")
+_NASDAQ_HEADERS = {
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Origin": "https://www.nasdaq.com",
+    "Referer": "https://www.nasdaq.com/market-activity/stocks/screener",
+}
+
+
+@st.cache_data(ttl=120, show_spinner=False)
+def _nasdaq_screener_rows() -> list:
+    """Nasdaq 공개 스크리너 전체 목록(지연 시세)을 야후 quotes와 같은 모양으로 변환.
+    야후 스크리너가 401 등으로 막혔을 때만 쓰는 폴백이라, 나스닥 상장 종목만 담긴다.
+    스캔 안의 여러 호출 지점이 2분 캐시를 공유해 API를 한 번만 친다."""
+    resp = requests.get(_NASDAQ_SCREEN_URL, headers=_NASDAQ_HEADERS, timeout=25)
+    resp.raise_for_status()
+    rows = (resp.json().get("data") or {}).get("rows") or []
+    out = []
+    for r in rows:
+        price = _num_or_none(r.get("lastsale"))
+        if price is None:
+            continue
+        out.append({
+            "symbol": r.get("symbol", ""),
+            "shortName": r.get("name", ""),
+            "regularMarketPrice": price,
+            "regularMarketChangePercent": _num_or_none(r.get("pctchange")) or 0,
+            "regularMarketVolume": int(_num_or_none(r.get("volume")) or 0),
+            "marketCap": _num_or_none(r.get("marketCap")) or 0,
+            "fullExchangeName": "NASDAQ",
+        })
+    if not out:
+        raise RuntimeError("Nasdaq 스크리너 응답이 비어 있습니다")
+    return out
+
+
 @st.cache_data(ttl=120, show_spinner=False)
 def fetch_top_gainers(min_pct: float, min_price: float, max_price: float,
                        min_volume: int, limit: int = 40) -> list:
@@ -364,7 +498,17 @@ def fetch_top_gainers(min_pct: float, min_price: float, max_price: float,
             EquityQuery('gt',  ['dayvolume',       min_volume]),
             EquityQuery('eq',  ['region',          'us']),
         ])
-        result = yf.screen(query, sortField='percentchange', sortAsc=False, size=limit)
+        try:
+            result = _yf_screen(query, 'percentchange', False, limit)
+        except Exception as _se:
+            # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
+            _log_err("fetch_top_gainers:yahoo_failed_nasdaq_fallback", _se)
+            _nq = [q for q in _nasdaq_screener_rows()
+                   if (q.get("regularMarketChangePercent") or 0) > min_pct
+                   and min_price <= (q.get("regularMarketPrice") or 0) <= max_price
+                   and (q.get("regularMarketVolume") or 0) > min_volume]
+            _nq.sort(key=lambda q: q.get("regularMarketChangePercent") or 0, reverse=True)
+            result = {"quotes": _nq[:limit]}
         if not isinstance(result, dict) or 'quotes' not in result:
             raise RuntimeError("야후 스크리너 응답 없음(요청 제한 또는 필드 변경 가능성)")
         quotes = result.get('quotes') or []
@@ -453,7 +597,7 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
     _screen_errs = []
     for sort_field in ('percentchange', 'avgdailyvol3m'):
         try:
-            res = yf.screen(query, sortField=sort_field, sortAsc=False, size=100)
+            res = _yf_screen(query, sort_field, False, 100)
             for q in (res or {}).get('quotes', []):
                 sym = q.get('symbol')
                 if sym and sym not in cand:
@@ -463,8 +607,22 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
             _log_err("fetch_premarket_gappers:screen:" + sort_field, _e)
     if not cand:
         if _screen_errs:
-            raise RuntimeError("프리마켓 후보 스크리너 실패: " + _redact(_screen_errs[0]))
-        return []
+            # 야후가 막히면 Nasdaq 풀로 대체 (avg3m 필터는 없고 가격·거래량으로만 거른다)
+            try:
+                _pool = [q for q in _nasdaq_screener_rows()
+                         if min_price <= (q.get("regularMarketPrice") or 0) <= max_price * 1.5
+                         and (q.get("regularMarketVolume") or 0) > 0]
+                _pool.sort(key=lambda q: q.get("regularMarketVolume") or 0, reverse=True)
+                for q in _pool:
+                    sym = q.get('symbol')
+                    if sym and sym not in cand:
+                        cand[sym] = q
+            except Exception as _ne:
+                _log_err("fetch_premarket_gappers:nasdaq_fallback", _ne)
+        if not cand:
+            if _screen_errs:
+                raise RuntimeError("프리마켓 후보 스크리너 실패: " + _redact(_screen_errs[0]))
+            return []
 
     _pm_errs = []
 
@@ -531,7 +689,16 @@ def fetch_volume_surge_candidates(min_price: float, max_price: float,
             EquityQuery('lte', ['intradayprice', max_price]),
             EquityQuery('gt',  ['dayvolume',     min_day_volume]),
         ])
-        result = yf.screen(query, sortField='dayvolume', sortAsc=False, size=limit)
+        try:
+            result = _yf_screen(query, 'dayvolume', False, limit)
+        except Exception as _se:
+            # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
+            _log_err("fetch_volume_surge_candidates:yahoo_failed_nasdaq_fallback", _se)
+            _nq = [q for q in _nasdaq_screener_rows()
+                   if min_price <= (q.get("regularMarketPrice") or 0) <= max_price
+                   and (q.get("regularMarketVolume") or 0) > min_day_volume]
+            _nq.sort(key=lambda q: q.get("regularMarketVolume") or 0, reverse=True)
+            result = {"quotes": _nq[:limit]}
         if not isinstance(result, dict) or 'quotes' not in result:
             raise RuntimeError("야후 스크리너 응답 없음(요청 제한 또는 필드 변경 가능성)")
         quotes = result.get('quotes') or []
@@ -3968,8 +4135,11 @@ input::placeholder,textarea::placeholder{color:#9ca3af!important;-webkit-text-fi
 [data-testid="stSliderThumbValue"],[data-testid="stSliderTickBarMin"],[data-testid="stSliderTickBarMax"]{color:#FFFFFF!important;}
 [data-testid="stExpander"] details{background:#141414!important;border:1px solid var(--m-line)!important;border-radius:var(--radius-card)!important;box-shadow:none!important;}
 [data-testid="stExpander"] summary,[data-testid="stExpander"] summary *{color:#FFFFFF!important;}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] details[open] summary{background:#101010!important;background-color:#101010!important;}
 [data-testid="stAlert"]{background:#141414!important;border:1px solid var(--m-line)!important;border-radius:10px!important;box-shadow:none!important;}
 [data-testid="stAlert"] *{color:#FFFFFF!important;}
+[data-testid="stAlert"] [data-testid="stAlertContainer"]{background:#141414!important;background-color:#141414!important;}
+[data-testid="stAlert"] [data-testid="stAlertContainer"] *{background-color:transparent!important;}
 [data-testid="stDataFrame"]{border:1px solid var(--m-line)!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden;}
 /* 체크박스 — 미선택=흰 네모, 선택=옅은 회색 + 검정 체크 */
 [data-testid="stCheckbox"] label>span:first-child,label[data-baseweb="checkbox"]>span:first-of-type{
