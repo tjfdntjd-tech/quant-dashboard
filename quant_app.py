@@ -5895,22 +5895,24 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
 # 렌더링 함수 — 섹터 히트맵
 # ════════════════════════════════════════════════════════════════
 def _sector_color(pct: float) -> tuple[str, str]:
-    """등락률에 따른 (배경색, 글자색). 한국 관례: 상승=빨강 #FF3B30, 하락=파랑 #2E7CF6.
-    폭이 클수록 같은 색의 틴트가 진해진다. 진한 배경은 검정/흰 글자, 연한 배경은 흰 글자로 대비를 맞췄다."""
+    """등락률에 따른 (배경색, 글자색). 한국 관례: 상승=빨강, 하락=파랑. 폭이 클수록 색이 진해진다.
+    배경을 불투명 단색으로 두어 라이트/다크 테마와 무관하게 글자 대비가 일정하다.
+    모든 구간이 WCAG AAA(7:1 이상): 진한 배경은 흰 글자, 연한 배경은 같은 계열의 아주 진한 글자."""
     if pct >= 3.0:
-        return "rgba(255,59,48,1)", "#FFFFFF"
+        return "#7F1212", "#FFFFFF"      # 10.5:1
     elif pct >= 1.5:
-        return "rgba(255,59,48,0.45)", "#FFFFFF"
+        return "#A61B1B", "#FFFFFF"      #  7.5:1
     elif pct >= 0.3:
-        return "rgba(255,59,48,0.18)", "#FFFFFF"
+        return "#F6B1AB", "#3D0707"      #  9.6:1
     elif pct >= -0.3:
-        return "rgba(255,255,255,0.06)", "#9CA3AF"
+        return "#2A2F36", "#E5E7EB"      # 11.4:1 (보합: 어두운 회색 + 밝은 글자)
     elif pct >= -1.5:
-        return "rgba(46,124,246,0.18)", "#FFFFFF"
+        return "#B9D3FA", "#08244D"      # 10.1:1
     elif pct >= -3.0:
-        return "rgba(46,124,246,0.45)", "#FFFFFF"
+        return "#1350B0", "#FFFFFF"      #  7.5:1
     else:
-        return "rgba(46,124,246,1)", "#FFFFFF"
+        return "#0A3480", "#FFFFFF"      # 11.6:1
+
 def render_sector_heatmap():
     """S&P 500 섹터 히트맵 (당일/1주/1개월 탭)"""
     ui_section_header(mono_icon_badge("grid", color="#9CA3AF"), "S&P 500 섹터 히트맵")
