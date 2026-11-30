@@ -836,10 +836,41 @@ def enrich_screener_results(tickers: tuple) -> dict:
             _log_err("enrich_screener_results", _e)
             return {"ticker": ticker, "error": True, "reason": _classify_error(_e)}
 
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=16) as ex:
         results = list(ex.map(_enrich_one, tickers))
 
     return {r["ticker"]: r for r in results}
+
+
+def batch_vol_surge_ratios(tickers, max_workers: int = 16) -> dict:
+    """거래량 급증 비율(최근 3일 평균 거래량 / 최근 3개월 평균 거래량)만 가볍게 계산.
+    enrich_screener_results와 같은 공식이지만 일봉(Volume)만 쓰고 .info는 조회하지 않는다.
+    마감 후 스캔은 거래량 급증 후보를 최대 250개까지 받아오는데, 후보 전부를 풍부하게 조회하면
+    .info 250번이 나가 스캔이 느려진다. 그래서 이 경량 버전으로 먼저 걸러내고,
+    살아남은 종목만 뒤에서 enrich_screener_results로 정식 조회한다.
+    일봉은 fetch_history 캐시(ttl 300초)를 공유하므로, 살아남은 종목의 일봉은 뒤에서 다시 안 받는다.
+    반환: {티커: 비율(float), 실패하면 None}"""
+    def _one(t):
+        try:
+            hist = fetch_history(t)
+            if hist is None or hist.empty or len(hist) < 2:
+                return t, None
+            v = hist.dropna()["Volume"]
+            if len(v) < 2:
+                return t, None
+            vol_3d = float(v.tail(3).mean())
+            vol_3m_window = v.tail(63) if len(v) >= 20 else v
+            vol_3m = float(vol_3m_window.mean())
+            return t, (round(vol_3d / vol_3m, 2) if vol_3m > 0 else 0.0)
+        except Exception as _e:
+            _log_err("batch_vol_surge_ratios:" + t, _e)
+            return t, None
+    out = {}
+    with ThreadPoolExecutor(max_workers=max_workers) as ex:
+        for t, r in ex.map(_one, tickers):
+            out[t] = r
+    return out
+
 
 @st.cache_data(ttl=300, show_spinner=False)
 @st.cache_data(ttl=900, show_spinner=False)
@@ -1829,6 +1860,36 @@ def _norm_title(t: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(t or "").lower())[:60]
 
 
+# ── 재료 소스 차단기: 한 스캔 안에서 Titan/SEC 8-K가 403·429로 막히면 남은 종목은 건너뛴다 ──
+# 공용 클라우드 IP가 차단된 경우, 종목마다 왕복만 하고 결과는 안 나오는 낭비를 막는다.
+# attach_catalysts 시작 시 10분짜리 스캔 창을 열고 실패 횟수를 0으로 초기화한다.
+# 스캔 창 밖(단건 조회)에서는 차단기가 동작하지 않는다.
+_CIRCUIT_TRIP = 2
+_circuit = {"active_until": 0.0, "titan": 0, "sec8k": 0}
+_circuit_lock = threading.Lock()
+
+
+def _circuit_scan_begin():
+    with _circuit_lock:
+        _circuit["active_until"] = time.time() + 600
+        _circuit["titan"] = 0
+        _circuit["sec8k"] = 0
+
+
+def _circuit_open(src: str) -> bool:
+    with _circuit_lock:
+        if time.time() > _circuit["active_until"]:
+            return False
+        return _circuit.get(src, 0) >= _CIRCUIT_TRIP
+
+
+def _circuit_note(src: str, exc: Exception):
+    # 403·429만 차단 대상으로 삼는다. 404(해당 종목 헤드라인 없음) 등은 종목별 사유라 제외한다.
+    if "403" in str(exc) or "429" in str(exc):
+        with _circuit_lock:
+            _circuit[src] = _circuit.get(src, 0) + 1
+
+
 def detect_catalysts(ticker: str, days: int = 7) -> list:
     """최근 days일 야후 뉴스 + StockTitan 헤드라인에서 재료를 분류해 최신순으로 반환(같은 제목은 1건으로).
     각 항목: {key, label, good, hours(몇 시간 전), age(문자열), title, link, src}"""
@@ -1863,20 +1924,24 @@ def detect_catalysts(ticker: str, days: int = 7) -> list:
     except Exception as _e:
         _log_err("detect_catalysts:wire:" + ticker, _e)
     try:
-        for h in fetch_sec_8k_catalysts(ticker) or []:
-            _add(h["title"], h["link"], h["dt"], "SEC 8-K", cls=h["cls"])
+        if not _circuit_open("sec8k"):
+            for h in fetch_sec_8k_catalysts(ticker) or []:
+                _add(h["title"], h["link"], h["dt"], "SEC 8-K", cls=h["cls"])
     except Exception as _e:
+        _circuit_note("sec8k", _e)
         _log_err("detect_catalysts:sec:" + ticker, _e)
     try:
-        for h in fetch_titan_headlines(ticker) or []:
-            _add(h["title"], h["link"], h["dt"], "StockTitan")
+        if not _circuit_open("titan"):
+            for h in fetch_titan_headlines(ticker) or []:
+                _add(h["title"], h["link"], h["dt"], "StockTitan")
     except Exception as _e:
+        _circuit_note("titan", _e)
         _log_err("detect_catalysts:titan:" + ticker, _e)
     out.sort(key=lambda x: x["hours"])
     return out
 
 
-def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 6) -> None:
+def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 10) -> None:
     """검색 결과 상위 limit개에 재료 정보를 병렬로 붙인다.
     - r["catalyst"]       : "FDA·임상 3시간 전 · 계약·수주 1일 전" 형태 요약 (없으면 "—")
     - r["catalyst_ok"]    : 최근 48시간 안에 '호재성' 재료가 있으면 True (재료 필터용)
@@ -1884,6 +1949,7 @@ def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 6) -> None:
     - 종합점수 보정       : 오퍼링 공시가 7일 이내면 -10점, 30일 이내면 -5점 (희석 리스크)
     오퍼링 공시 일자는 SEC 서식 기반 추정이며 실제 공모 여부·규모는 원문 확인이 필요합니다."""
     targets = rows[:limit]
+    _circuit_scan_begin()  # 이번 스캔에서만 Titan/SEC 8-K 차단기를 동작시킨다.
 
     def _one(r):
         t = str(r.get("ticker", "")).strip()
@@ -6783,7 +6849,7 @@ def _delist_excluded(kind: str) -> bool:
     return False
 
 
-def filter_delisted(rows: list, limit: int = 60, max_workers: int = 6) -> tuple:
+def filter_delisted(rows: list, limit: int = 60, max_workers: int = 10) -> tuple:
     """순위 후보에서 상장폐지 확정(·청산·피인수 확정) 종목을 제거. 반환: (남은 행, 제외된 행 목록)
     상위 limit개만 뉴스·공시를 조회한다(속도). OTC/핑크시트 상장 종목은 조회 없이 바로 제외."""
     if not (st.session_state.get("excl_delisted", True) or st.session_state.get("excl_acquired", True)):
@@ -7000,7 +7066,7 @@ def prebreakout_enrich(tickers: tuple) -> dict:
             _log_err("prebreakout_enrich:" + t, _e)
             return t, {}
     out = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         for t, res in ex.map(_one, tickers):
             out[t] = res
     return out
@@ -7385,7 +7451,7 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
         return r, (float(avg) if avg else None), (float(info["floatShares"]) if info.get("floatShares") else None)
 
     kept = []
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         for r, avg, fl in ex.map(_info, base):
             r["avg_volume"], r["float_shares"] = avg, fl
             mcap = float(r.get("market_cap") or 0)
@@ -7408,7 +7474,7 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
     # ③ 촉매·증자 공시(기존 함수) + 일봉 위치(돌파임박 점수) + 역분할 뉴스
     attach_catalysts(kept, limit=len(kept))
     daily = prebreakout_enrich(tuple(r["ticker"] for r in kept))
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         splits = list(ex.map(lambda r: _recent_reverse_split(r["ticker"]), kept))
 
     rows = []
@@ -8254,9 +8320,11 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                 vs_base = []
             funnel.append(("거래량 상위 후보(마감 후)", len(vs_base)))
             tick = tuple(x["ticker"] for x in vs_base if x.get("ticker"))
-            enr0 = enrich_screener_results(tick) if tick else {}
-            vs_hits = [x for x in vs_base if (enr0.get(x["ticker"]) or {}).get("vol_surge_ratio", 0) >= min_vsurge]
-            vs_hits.sort(key=lambda x: enr0[x["ticker"]]["vol_surge_ratio"], reverse=True)
+            # 경량 필터: 비율 계산에 일봉만 필요하므로 .info를 조회하지 않는 버전으로 먼저 걸러낸다.
+            # (전체를 enrich하면 .info가 최대 250번 나가 스캔이 느려진다. 살아남은 종목은 뒤에서 정식 조회한다.)
+            vsr0 = batch_vol_surge_ratios(tick) if tick else {}
+            vs_hits = [x for x in vs_base if (vsr0.get(x["ticker"]) or 0) >= min_vsurge]
+            vs_hits.sort(key=lambda x: vsr0.get(x["ticker"]) or 0, reverse=True)
             for x in vs_hits[:40]:
                 if cap_arg and x.get("market_cap") and x["market_cap"] > cap_arg * 1_000_000:
                     continue
@@ -8270,7 +8338,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
 
     # ── ② 세션 1분봉 통계 (정규장·마감 후) ──────────────────
     if session != "pre":
-        with ThreadPoolExecutor(max_workers=10) as ex:
+        with ThreadPoolExecutor(max_workers=16) as ex:
             stats = list(ex.map(lambda r: _uni_day_stats_fetch(r["ticker"]), base))
         for r, ds in zip(base, stats):
             if ds:
@@ -8291,7 +8359,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
         return r, (float(avg) if avg else None), (float(info["floatShares"]) if info.get("floatShares") else None)
 
     kept = []
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         for r, avg, fl in ex.map(_info, base):
             r["avg_volume"], r["float_shares"] = avg, fl
             mcap = float(r.get("market_cap") or 0)
@@ -8335,7 +8403,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
     _ws = wire_status_text()
     if _ws:
         notices.append(_ws)
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=12) as ex:
         splits = list(ex.map(lambda r: _recent_reverse_split(r["ticker"]), kept))
 
     rows = []
