@@ -156,8 +156,19 @@ LIGHT_MODE_OVERRIDE_CSS = """
 
     /* 인라인 style="color:..." 로 하드코딩된 구 팔레트 색상을 3색으로 매핑 */
     [style*="color:#FF3B30"],  [style*="color: #FF3B30"]  { color: #DC2626 !important; }
+    [style*="color:#FF3B30"],  [style*="color: #FF3B30"]  { color: #DC2626 !important; }
+    [style*="color:#FF3B30"],  [style*="color: #FF3B30"]  { color: #DC2626 !important; }
+    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
+    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
+    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
     [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
     [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
+    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
+    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
+    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
+    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
+    [style*="color:#9CA3AF"],  [style*="color: #9CA3AF"]  { color: #6B7280 !important; }
+    [style*="color:#2E7CF6"],  [style*="color: #2E7CF6"]  { color: #1D4ED8 !important; }
 """
 
 # ════════════════════════════════════════════════════════════════
@@ -388,8 +399,12 @@ def _new_screen_session():
 def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
     """yf.screen 래퍼 — 401(Invalid Crumb) 대응 재시도 + query2 전환.
     성공 시 yf.screen과 같은 dict를, 끝까지 실패하면 마지막 예외를 올린다."""
-    import yfinance.screener.screener as _scr_mod  # 호스트 전환용 (없으면 건너뜀)
-    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None)
+    try:
+        import yfinance.screener.screener as _scr_mod  # 호스트 전환용
+    except Exception as _ie:                            # 버전에 따라 모듈 구조가 다르면 호스트 전환만 건너뛴다
+        _scr_mod = None
+        _log_err("_yf_screen:import_screener_module", _ie)
+    _q1 = getattr(_scr_mod, "_SCREENER_URL_", None) if _scr_mod is not None else None
     _q2 = _q1.replace("query1", "query2") if _q1 and "query1" in _q1 else None
     _delays = (0.0, 1.0, 2.5)                 # 1차 즉시, 이후 지터 백오프(초)
     _hosts = ("query1", "query1", "query2")    # 3차에서만 호스트 전환
@@ -402,7 +417,7 @@ def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
             _session = None if _i == 0 else _new_screen_session()
             _switched = False
             try:
-                if _host == "query2" and _q2:
+                if _host == "query2" and _q2 and _scr_mod is not None:
                     _scr_mod._SCREENER_URL_ = _q2
                     _switched = True
                 try:
@@ -419,7 +434,7 @@ def _yf_screen(query, sort_field: str, sort_asc: bool, size: int):
                 if not _is_screen_auth_error(_e):
                     raise
             finally:
-                if _switched and _q1:
+                if _switched and _q1 and _scr_mod is not None:
                     _scr_mod._SCREENER_URL_ = _q1
     raise _last_exc
 
@@ -449,6 +464,25 @@ _NASDAQ_HEADERS = {
     "Origin": "https://www.nasdaq.com",
     "Referer": "https://www.nasdaq.com/market-activity/stocks/screener",
 }
+
+
+@st.cache_resource
+def _fallback_store() -> dict:
+    return {"t": 0.0}
+
+
+def _mark_nasdaq_fallback() -> None:
+    """야후 대신 Nasdaq 데이터로 후보를 만든 시각을 기록한다(캐시된 결과가 쓰이는 동안에도 안내가 뜨도록)."""
+    _fallback_store()["t"] = time.time()
+
+
+def data_source_notice() -> str:
+    """최근 5분 안에 Nasdaq 폴백으로 만든 후보가 쓰였으면 화면에 보여 줄 안내문, 아니면 빈 문자열."""
+    if time.time() - _fallback_store()["t"] > 300:
+        return ""
+    return ("야후 스크리너가 응답하지 않아 Nasdaq 공개 데이터로 후보를 대체했습니다. "
+            "나스닥 상장 종목만 포함되고(NYSE·아멕스 제외), 지연 시세이며, 시총 상한은 적용되지 않습니다. "
+            "프리마켓은 거래량 상위 종목 기준이라 평소 거래가 적던 갭 종목은 빠질 수 있습니다.")
 
 
 @st.cache_data(ttl=120, show_spinner=False)
@@ -500,7 +534,12 @@ def fetch_top_gainers(min_pct: float, min_price: float, max_price: float,
         except Exception as _se:
             # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
             _log_err("fetch_top_gainers:yahoo_failed_nasdaq_fallback", _se)
-            _nq = [q for q in _nasdaq_screener_rows()
+            try:
+                _nrows = _nasdaq_screener_rows()
+            except Exception as _ne:
+                raise RuntimeError(f"야후·Nasdaq 모두 실패 — 야후: {_redact(_se)} / Nasdaq: {_redact(_ne)}") from _ne
+            _mark_nasdaq_fallback()
+            _nq = [q for q in _nrows
                    if (q.get("regularMarketChangePercent") or 0) > min_pct
                    and min_price <= (q.get("regularMarketPrice") or 0) <= max_price
                    and (q.get("regularMarketVolume") or 0) > min_volume]
@@ -530,7 +569,10 @@ def compute_pm_stats(raw):
     프리마켓 체결이 없거나 전일 정규장 종가를 못 구하면 None. 반환 키:
       pm_gap(전일 종가 대비 %), pm_price(마지막 체결가), pm_high, pm_volume(누적),
       pm_vwap(거래량 가중 평균가), pm_last_min(마지막 체결 분봉의 ET 하루 중 분), pm_vol_30(최근 30분 거래량),
-      pm_active60(최근 60분 중 거래가 있었던 분 수), prev_close"""
+      pm_active60(최근 60분 중 거래가 있었던 분 수), prev_close
+    주의: 야후 프리마켓 봉은 1분봉·30분봉 모두 Volume=0으로 내려온다(2026-12-03 직접 확인).
+    pm_volume·pm_vol_30·pm_active60은 그래서 사실상 항상 0이며, 거래량 기준 판단에는 쓸 수 없다.
+    갭·가격·고가는 정상이다."""
     if raw is None or raw.empty:
         return None
     raw = raw.copy()
@@ -575,7 +617,9 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
     장 시작 전에는 '어제' 등락률이 나옵니다. 그래서 다음 2단계로 찾습니다.
       1단계) 야후 스크리너로 후보 종목 수집 (주가 범위 · 3개월 평균거래량 20만 주 이상 · 시총 상한)
              - 어제 상승률 순 + 평균거래량 순, 두 목록을 합쳐 넉넉히 모음
-      2단계) 후보마다 프리마켓 1분봉을 받아 '전일 종가 대비 갭 %'와 '프리마켓 누적 거래량'을 직접 계산
+      2단계) 후보마다 프리마켓 30분봉을 받아 '전일 종가 대비 갭 %'와 '프리마켓 누적 거래량'을 직접 계산
+             (2026-12-03부터 1분봉 대신 30분봉 사용 — 호출량 절감. 야후 프리마켓 봉은
+             어느 간격이든 Volume=0이라 거래량은 참고값일 뿐이다.)
     반환 행의 pct_change = 프리마켓 갭(%), volume = 프리마켓 거래량 → 기존 표/점수 로직을 그대로 재사용.
     야후 필드/응답이 바뀌면 후보 수가 줄 수 있어, 실패 시 서버 로그에 원인을 남깁니다.
     """
@@ -614,6 +658,8 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
                     sym = q.get('symbol')
                     if sym and sym not in cand:
                         cand[sym] = q
+                if cand:
+                    _mark_nasdaq_fallback()
             except Exception as _ne:
                 _log_err("fetch_premarket_gappers:nasdaq_fallback", _ne)
         if not cand:
@@ -626,7 +672,7 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
     def _pm_stats(sym: str):
         """한 종목의 프리마켓 통계(compute_pm_stats). 프리마켓 거래가 없으면 None."""
         try:
-            return compute_pm_stats(yf.Ticker(sym).history(period="5d", interval="1m", prepost=True))
+            return compute_pm_stats(yf.Ticker(sym).history(period="5d", interval="30m", prepost=True))
         except Exception as _e:
             _pm_errs.append(_e)
             _log_err("fetch_premarket_gappers:" + sym, _e)
@@ -642,10 +688,14 @@ def fetch_premarket_gappers(min_gap: float, min_price: float, max_price: float,
     for sym, st_ in zip(syms, stats):
         if not st_:
             continue
-        # 프리마켓 현재가가 요청한 가격 범위 안인 종목만, 갭/거래량 기준 통과만
+        # 프리마켓 현재가가 요청한 가격 범위 안인 종목만, 갭 기준 통과만.
+        # 주의: 야후 프리마켓 봉은 1분봉·30분봉 모두 Volume=0으로 내려온다(2026-12-03 직접 확인).
+        # 그래서 프리마켓 거래량 하한(min_pm_volume)으로는 아무 종목도 통과할 수 없어
+        # 프리마켓 스캔이 항상 0건이었다. 거래량 게이트를 빼고 갭 기준으로만 고른다.
+        # min_pm_volume 인자는 호환성을 위해 남겨두며, 현재는 적용하지 않는다.
         if not (min_price <= st_["pm_price"] <= max_price):
             continue
-        if st_["pm_gap"] < min_gap or st_["pm_volume"] < min_pm_volume:
+        if st_["pm_gap"] < min_gap:
             continue
         q = cand[sym]
         out.append({
@@ -691,7 +741,12 @@ def fetch_volume_surge_candidates(min_price: float, max_price: float,
         except Exception as _se:
             # 야후 스크리너가 막히면 Nasdaq 폴백 (나스닥 상장만, 같은 조건으로 거른다)
             _log_err("fetch_volume_surge_candidates:yahoo_failed_nasdaq_fallback", _se)
-            _nq = [q for q in _nasdaq_screener_rows()
+            try:
+                _nrows = _nasdaq_screener_rows()
+            except Exception as _ne:
+                raise RuntimeError(f"야후·Nasdaq 모두 실패 — 야후: {_redact(_se)} / Nasdaq: {_redact(_ne)}") from _ne
+            _mark_nasdaq_fallback()
+            _nq = [q for q in _nrows
                    if min_price <= (q.get("regularMarketPrice") or 0) <= max_price
                    and (q.get("regularMarketVolume") or 0) > min_day_volume]
             _nq.sort(key=lambda q: q.get("regularMarketVolume") or 0, reverse=True)
@@ -1822,9 +1877,32 @@ def classify_8k_items(items: list):
     return None
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def _sec_ticker_to_cik() -> dict:
+    """티커 → 숫자 CIK 매핑 (SEC company_tickers.json). 실패하면 {}.
+    browse-edgar CGI는 CIK에 티커를 넣으면 Atom이 아닌 HTML 회사 페이지를
+    돌려줘서 8-K 조회가 빈손으로 끝나므로, 숫자 CIK으로 바꿔서 조회한다."""
+    try:
+        resp = get_http_session().get(
+            "https://www.sec.gov/files/company_tickers.json",
+            headers=_sec_headers(), timeout=15)
+        if resp.status_code != 200:
+            return {}
+        out = {}
+        for v in resp.json().values():
+            t = str(v.get("ticker", "")).upper()
+            if t:
+                out[t] = str(v.get("cik_str", "")).zfill(10)
+        return out
+    except Exception as _e:
+        _log_err("_sec_ticker_to_cik", _e)
+        return {}
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def _fetch_sec_8k_cached(ticker: str) -> list:
-    url = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=" + requests.utils.quote(ticker)
+    cik = _sec_ticker_to_cik().get(ticker.upper(), ticker)
+    url = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=" + requests.utils.quote(cik)
            + "&type=8-K&dateb=&owner=include&count=20&output=atom")
     _sec_throttle()
     resp = get_http_session().get(url, headers=_sec_headers(), timeout=8)
@@ -7280,8 +7358,11 @@ def calc_gapgo_score(r: dict) -> dict:
                 "proj_ratio": None, "parts": {}, "why": "", "warn": ""}
 
     # ── 점수 ──────────────────────────────────────────
-    proj = gapgo_project_volume(pm_vol, last_min)
-    proj_ratio = (proj / float(avg_vol)) if avg_vol else None
+    # 야후 프리마켓 봉은 거래량이 0으로 내려와 pm_vol이 사실상 항상 0이다.
+    # 거래량을 0점으로 매기면 전 종목이 25점을 일률로 잃으므로, 모르는 거래량은
+    # 중립(0.5)으로 처리하고 예상 거래량 비율도 표시하지 않는다.
+    proj = gapgo_project_volume(pm_vol, last_min) if pm_vol > 0 else None
+    proj_ratio = (proj / float(avg_vol)) if (proj is not None and avg_vol) else None
     elapsed = (float(last_min) - 240.0) if last_min is not None else None
     cat_s = _gg_clamp(r.get("catalyst_score") or 0.0)
     cat_h = r.get("catalyst_hours")
@@ -7289,7 +7370,7 @@ def calc_gapgo_score(r: dict) -> dict:
     day2 = (r.get("daily_cap_reason") == "이미 급등")
     parts = {
         "catalyst": cat_s * (0.7 if stale else 1.0),
-        "pm_volume": gapgo_pmvol_factor(proj, avg_vol, large),
+        "pm_volume": gapgo_pmvol_factor(proj, avg_vol, large) if proj is not None else 0.5,
         "strength": gapgo_strength_factor(pm_px, r.get("pm_vwap"), r.get("pm_high"), r.get("pm_vol_30"), pm_vol, elapsed),
         "gap": gapgo_gap_factor(gap, large),
         "daily": gapgo_daily_factor(r.get("daily_score"), pm_px, r.get("hi20"), day2),
@@ -7297,7 +7378,7 @@ def calc_gapgo_score(r: dict) -> dict:
     if large:
         parts["market"] = gapgo_market_factor(r.get("qqq_pm"))
     else:
-        parts["float"] = gapgo_float_factor(fl, proj)
+        parts["float"] = gapgo_float_factor(fl, proj if proj is not None else 0)
     W = GAPGO_WEIGHTS["large" if large else "small"]
     score = sum(W[k] * parts[k] for k in W)
     grade = gapgo_grade(score)
@@ -7319,7 +7400,8 @@ def calc_gapgo_score(r: dict) -> dict:
     if last_min is not None and last_min < GAPGO_EARLY_MIN:
         warn.append("07:00 ET 이전: 거래가 얇아 잠정 점수")
         grade = _gg_cap_grade(grade, "B")
-    if last_min is not None and r.get("pm_active60") is not None:
+    # 야후 프리마켓 봉은 Volume=0이라 pm_active60(거래 있던 분 수)이 항상 0이다 → 거래량을 모르면 이 검사는 건너뛴다
+    if pm_vol > 0 and last_min is not None and r.get("pm_active60") is not None:
         den = max(1.0, min(60.0, float(last_min) - 240.0 + 1.0))
         if float(r["pm_active60"]) / den < 0.20:
             warn.append("최근 1시간 체결이 듬성듬성(가격 신뢰↓)")
@@ -7384,7 +7466,7 @@ def fetch_index_premarket() -> dict:
     out = {"QQQ": None, "IWM": None}
     for sym in list(out):
         try:
-            stats = compute_pm_stats(yf.Ticker(sym).history(period="5d", interval="1m", prepost=True))
+            stats = compute_pm_stats(yf.Ticker(sym).history(period="5d", interval="30m", prepost=True))
             if stats:
                 out[sym] = stats["pm_gap"]
         except Exception as _e:
@@ -7437,6 +7519,9 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
         st.error("프리마켓 후보 조회 실패: " + _safe_error_text(_e))
         base = []
     base = [dict(r) for r in base if r.get("pm_gap", 0) <= max_gap]
+    _dsn = data_source_notice()
+    if _dsn:
+        st.caption("ℹ️ " + _dsn)
     mins_seen = [r["pm_last_min"] for r in base if r.get("pm_last_min") is not None]
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx_pm": idx_pm,
               "n_base": len(base), "data_min": (max(mins_seen) if mins_seen else None)}
@@ -7949,6 +8034,11 @@ UNI_REG_CURVE = ((570, 0.00), (600, 0.13), (630, 0.22), (690, 0.35), (750, 0.46)
                  (870, 0.70), (900, 0.78), (930, 0.88), (960, 1.00))
 UNI_MIN_VSURGE_TAG = 3.0     # 이 배율 이상이면 거래량급증 태그
 UNI_VSURGE_FULL = 5.0        # 이 배율에서 매집 점수 만점
+UNI_FALLING_VOL_FACTOR = 0.5  # 스캔 시점 등락<0이면 거래량 요소(activity·accum)에 곱하는 비율
+# 근거(26행 로그): 점수 45점 이상·등락<0 종목 4/4 하락, 평균 -29.0%
+# (KIDZ -13.2%, TGHL -30.4%, DCX -65.3%, VESI -7.1%). 하락 중 거래량 급증은
+# 매집이 아니라 매도 물량일 가능성이 높아 거래량 점수를 절반으로 깎는다.
+# 유일한 상승 예외 POM(+30.3%)은 이미 38.5점으로 45점 컷 아래라 영향 없음.
 
 
 def detect_session(now_et=None) -> str:
@@ -8093,8 +8183,12 @@ def calc_unified_score(r: dict) -> dict:
                 "proj_ratio": None, "parts": {}, "why": "", "warn": ""}
 
     # ── 점수 ──────────────────────────────────────────
-    proj = uni_project_volume(sess, vol, last_min)
-    proj_ratio = (proj / float(avg_vol)) if avg_vol else None
+    # 야후 프리마켓 봉은 거래량이 0으로 내려와 프리마켓 거래량(vol)이 사실상 항상 0이다.
+    # 거래량을 0점으로 매기면 전 종목이 활동 점수를 일률로 잃으므로, 프리마켓에서
+    # 거래량을 모를 때는 예상 거래량을 표시하지 않고 활동 점수를 중립(0.5)으로 처리한다.
+    _pm_vol_unknown = (sess == "pre" and vol <= 0)
+    proj = None if _pm_vol_unknown else uni_project_volume(sess, vol, last_min)
+    proj_ratio = (proj / float(avg_vol)) if (proj is not None and avg_vol) else None
     start_min = 240.0 if sess == "pre" else 570.0
     elapsed = (float(last_min) - start_min) if (last_min is not None and sess in ("pre", "regular")) else None
     cat_s = _gg_clamp(r.get("catalyst_score") or 0.0)
@@ -8104,18 +8198,24 @@ def calc_unified_score(r: dict) -> dict:
     daily_f = gapgo_daily_factor(r.get("daily_score"), px, r.get("hi20"), day2)
     parts = {
         "catalyst": cat_s * (0.7 if stale else 1.0),
-        "activity": uni_activity_factor(sess, proj, avg_vol, large),
+        "activity": (0.5 if _pm_vol_unknown else uni_activity_factor(sess, proj, avg_vol, large)),
         "strength": uni_strength_factor(sess, {"price": px, "vwap": r.get("vwap"), "high": r.get("high"),
                                                "vol30": r.get("vol_30"), "volume": vol, "elapsed": elapsed,
                                                "close_pos": r.get("close_pos"), "ah_pct": r.get("ah_pct")}),
         "move": uni_move_factor(sess, move, large),
         "accum": uni_accum_factor(r.get("vol_surge_ratio"), daily_f),
         "struct": (gapgo_market_factor(r.get("mkt_chg")) if large
-                   else gapgo_float_factor(fl, proj, 0.25 if sess == "pre" else 1.0)),
+                   else gapgo_float_factor(fl, proj if proj is not None else 0, 0.25 if sess == "pre" else 1.0)),
         # 섹터 모멘텀: 해당 섹터가 시장 대비 +2% 이상 강하면 만점. 데이터가 없으면(프리마켓 포함) 0으로 조용히 넘어간다.
         "sector": (1.0 if (r.get("sector_rel") or 0) >= 2 else 0.0),
     }
     W = UNI_WEIGHTS[sess]["large" if large else "small"]
+    if move < 0:
+        # 하락 중 거래량 급증 감점: 거래량 요소(activity·accum) 절반.
+        # (26행 로그 근거 — 점수 45점 이상·등락<0 종목 4/4 하락, 평균 -29.0%.)
+        parts["activity"] *= UNI_FALLING_VOL_FACTOR
+        parts["accum"] *= UNI_FALLING_VOL_FACTOR
+        warn.append(f"당일 {move:+.1f}% 하락 중 거래량 급증(매도 물량 가능) → 거래량 점수 절반")
     score = sum(W[k] * parts[k] for k in W)
     grade = gapgo_grade(score)
 
@@ -8149,7 +8249,7 @@ def calc_unified_score(r: dict) -> dict:
     if sess == "pre" and last_min is not None and last_min < GAPGO_EARLY_MIN:
         warn.append("07:00 ET 이전: 거래가 얇아 잠정 점수")
         grade = _gg_cap_grade(grade, "B")
-    if sess in ("pre", "regular") and last_min is not None and r.get("active60") is not None:
+    if (not _pm_vol_unknown) and sess in ("pre", "regular") and last_min is not None and r.get("active60") is not None:
         den = max(1.0, min(60.0, float(last_min) - start_min + 1.0))
         if float(r["active60"]) / den < 0.20:
             warn.append("최근 1시간 체결이 듬성듬성(가격 신뢰↓)")
@@ -8330,6 +8430,9 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                     continue
                 _add(x, "vsurge")
     base = list(pool.values())
+    _dsn = data_source_notice()
+    if _dsn:
+        notices.append(_dsn)
     funnel.append(("후보 풀(중복 제거 후)" if session != "pre" else "프리마켓 갭 후보(갭·거래량 통과)", len(base)))
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx": idx,
               "n_base": len(base), "session": session, "data_min": None, "errors": errors, "funnel": funnel, "notices": notices}
