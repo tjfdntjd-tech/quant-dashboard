@@ -1656,6 +1656,50 @@ def _titan_headline_dt(link_tag):
     return None
 
 
+# ── 재료 소스 재시도 + 조회 실패 표시 (2026-12-06 개정) ──
+# StockTitan이 병렬 스캔 때 403/429를 간헐적으로 뱉어(매 라운드 ~30%) 촉매가 0점이 되던 일을 막는다.
+# fetch_* 함수는 실패해도 []를 반환하므로, "조회 실패"와 "뉴스 없음"을 구분하려고 실패 여부를 따로 기록한다.
+_fetch_failed = {}
+_fetch_failed_lock = threading.Lock()
+
+
+def _call_with_retry(fn, *args, **kwargs):
+    """403/429/타임아웃/연결 오류 시 최대 2회 재시도 (백오프 + 지터, 간격 1~3초).
+    404는 종목별 사유라 재시도하지 않는다. 끝까지 실패하면 마지막 예외를 다시 던진다."""
+    last_exc = None
+    for attempt in range(3):
+        try:
+            return fn(*args, **kwargs)
+        except Exception as e:
+            last_exc = e
+            if "404" in str(e):
+                break
+            if attempt < 2:
+                time.sleep(min(3.0, random.uniform(1.0, 2.0) * (2 ** attempt)))
+    raise last_exc
+
+
+def _fetch_mark_failed(src: str, ticker: str):
+    with _fetch_failed_lock:
+        _fetch_failed[(src, str(ticker or "").upper())] = True
+
+
+def _fetch_mark_ok(src: str, ticker: str):
+    with _fetch_failed_lock:
+        _fetch_failed.pop((src, str(ticker or "").upper()), None)
+
+
+def _fetch_take_failed(src: str, ticker: str) -> bool:
+    with _fetch_failed_lock:
+        return bool(_fetch_failed.pop((src, str(ticker or "").upper()), False))
+
+
+def _fetch_clear_marks(ticker: str):
+    with _fetch_failed_lock:
+        for src in ("titan", "sec8k"):
+            _fetch_failed.pop((src, str(ticker or "").upper()), None)
+
+
 @st.cache_data(ttl=600, show_spinner=False)
 def _fetch_titan_headlines_cached(ticker: str) -> list:
     url = f"https://www.stocktitan.net/overview/{ticker}/"
@@ -1679,10 +1723,14 @@ def _fetch_titan_headlines_cached(ticker: str) -> list:
 
 
 def fetch_titan_headlines(ticker: str) -> list:
-    """StockTitan 헤드라인 [{title, link, dt}] — 번역·상세 조회 없이 목록만 (스캐너용, 가볍다). 실패하면 []."""
+    """StockTitan 헤드라인 [{title, link, dt}] — 번역·상세 조회 없이 목록만 (스캐너용, 가볍다). 실패하면 [].
+    403/429/타임아웃/연결 오류 시 2회 재시도한다 (2026-12-06 개정: 병렬 스캔 시 Titan 403/429 간헐 발생)."""
     try:
-        return _fetch_titan_headlines_cached(ticker)
+        out = _call_with_retry(_fetch_titan_headlines_cached, ticker)
+        _fetch_mark_ok("titan", ticker)
+        return out
     except Exception as _e:
+        _fetch_mark_failed("titan", ticker)
         _log_err("fetch_titan_headlines:" + ticker, _e)
         return []
 
@@ -1926,10 +1974,14 @@ def _fetch_sec_8k_cached(ticker: str) -> list:
 
 
 def fetch_sec_8k_catalysts(ticker: str) -> list:
-    """종목의 최근 8-K 중 재료로 볼 수 있는 항목 [{title, link, dt, cls}]. 실패하면 []."""
+    """종목의 최근 8-K 중 재료로 볼 수 있는 항목 [{title, link, dt, cls}]. 실패하면 [].
+    403/429/타임아웃/연결 오류 시 2회 재시도한다 (2026-12-06 개정)."""
     try:
-        return _fetch_sec_8k_cached(_norm_ticker(ticker).replace(".", "-"))
+        out = _call_with_retry(_fetch_sec_8k_cached, _norm_ticker(ticker).replace(".", "-"))
+        _fetch_mark_ok("sec8k", ticker)
+        return out
     except Exception as _e:
+        _fetch_mark_failed("sec8k", ticker)
         _log_err("fetch_sec_8k_catalysts:" + str(ticker), _e)
         return []
 
@@ -1966,6 +2018,86 @@ def _circuit_note(src: str, exc: Exception):
     if "403" in str(exc) or "429" in str(exc):
         with _circuit_lock:
             _circuit[src] = _circuit.get(src, 0) + 1
+
+
+# ── 촉매 결과 디스크 캐시: 조회 실패 시 직전 스캔 결과로 폴백 (2026-12-06 개정) ──
+# StockTitan이 병렬 스캔 때 403/429를 간헐적으로 뱉어(매 라운드 ~30%) 촉매가 0점이 되는 일을 막는다.
+# 조회에 실패한 종목에 한해서만 TTL(12시간) 안의 캐시를 쓴다. 소스가 살아 있을 때는 항상 실시간 조회를 쓴다.
+# 캐시가 없는 종목·빈손이 정상인 종목은 캐시를 쓰지 않는다. 쓰기 실패 시 조용히 무시하고 기존 동작을 유지한다.
+_CATALYST_CACHE_TTL = 12 * 3600  # 초
+
+
+def _catalyst_cache_path() -> str:
+    try:
+        base = os.path.dirname(os.path.realpath(__file__))
+    except Exception:
+        base = os.getcwd()
+    return os.path.join(base, "catalyst_cache.json")
+
+
+def _catalyst_cache_load() -> dict:
+    """디스크 캐시 읽기. 실패·파손 시 빈 dict (기존 동작 유지)."""
+    try:
+        with open(_catalyst_cache_path(), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _catalyst_cache_save(entries: dict) -> None:
+    """신규 항목을 기존 캐시에 합쳐 저장 (원자적 교체, 만료 항목 정리). 실패 시 조용히 무시한다."""
+    if not entries:
+        return
+    try:
+        path = _catalyst_cache_path()
+        merged = _catalyst_cache_load()
+        merged.update(entries)
+        now = time.time()
+        merged = {k: v for k, v in merged.items()
+                  if isinstance(v, dict) and now - float(v.get("saved_at", 0)) <= _CATALYST_CACHE_TTL}
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(merged, f, ensure_ascii=False)
+        os.replace(tmp, path)
+    except Exception:
+        pass
+
+
+def _catalyst_cache_lookup(ticker: str, cache: dict):
+    """TTL 안의 캐시 항목을 detect_catalysts 결과 형태로 되돌린다. 없거나 만료되면 None.
+    hours는 저장 시점 기준이므로 경과 시간만큼 보정하고, 7일 윈도우를 벗어난 항목은 버린다."""
+    ent = cache.get(str(ticker or "").upper())
+    if not isinstance(ent, dict):
+        return None
+    saved_at = ent.get("saved_at")
+    cats = ent.get("cats")
+    if not saved_at or not isinstance(cats, list) or not cats:
+        return None
+    try:
+        elapsed_h = (time.time() - float(saved_at)) / 3600
+    except Exception:
+        return None
+    if elapsed_h > _CATALYST_CACHE_TTL / 3600:
+        return None
+    out = []
+    for c in cats:
+        if not isinstance(c, dict):
+            continue
+        try:
+            h = float(c.get("hours", 0)) + elapsed_h
+        except Exception:
+            continue
+        if h > 7 * 24:
+            continue
+        d = dict(c)
+        d["hours"] = h
+        d["age"] = _age_text(h)
+        out.append(d)
+    if not out:
+        return None
+    out.sort(key=lambda x: x["hours"])
+    return out
 
 
 def detect_catalysts(ticker: str, days: int = 7) -> list:
@@ -2019,19 +2151,53 @@ def detect_catalysts(ticker: str, days: int = 7) -> list:
     return out
 
 
+def _set_catalyst_fields(r: dict, cats: list, off_days) -> None:
+    """detect_catalysts 결과(cats)를 행(r)의 촉매 필드로 펼친다. 실시간 조회와 캐시 폴백이 같은 경로를 쓴다."""
+    # 종류별로 가장 최신 1건만 남기고, 최신 2종류만 요약에 표시
+    seen, pick = set(), []
+    for c in cats:
+        if c["key"] not in seen:
+            seen.add(c["key"])
+            pick.append(c)
+    r["catalyst"] = " · ".join(f"{c['label']} {c['age']}" for c in pick[:2]) or "—"
+    r["catalyst_ok"] = any(c["good"] and c["hours"] <= 48 for c in cats)
+    r["catalyst_hours"] = min((c["hours"] for c in cats if c["good"]), default=None)  # 가장 최근 호재가 몇 시간 전인지
+    r["offering_days"] = off_days
+    r["catalyst_checked"] = True
+    # 재료 품질(0~1) = 종류 가중치 × 신선도 가중치 중 가장 높은 호재. 호재가 없으면 0.
+    # 오퍼링은 이제 점수 차감이 아니라 '게이트(점수 상한)'로 처리한다 (calc_trade_setup 참고)
+    tier = {"fda": 1.0, "contract": 1.0, "earnings": 0.85, "analyst": 0.65}
+    def _fresh(h):
+        return 1.0 if h <= 6 else 0.9 if h <= 24 else 0.75 if h <= 48 else 0.6 if h <= 72 else 0.4
+    good_scores = [tier.get(c["key"], 0.6) * _fresh(c["hours"]) for c in cats if c["good"]]
+    r["catalyst_score"] = max(good_scores) if good_scores else 0.0
+    r["catalyst_offering_news"] = any((not c["good"]) and c["hours"] <= 72 for c in cats)
+
+
 def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 10) -> None:
     """검색 결과 상위 limit개에 재료 정보를 병렬로 붙인다.
     - r["catalyst"]       : "FDA·임상 3시간 전 · 계약·수주 1일 전" 형태 요약 (없으면 "—")
     - r["catalyst_ok"]    : 최근 48시간 안에 '호재성' 재료가 있으면 True (재료 필터용)
     - r["offering_days"]  : 가장 최근 오퍼링 관련 SEC 공시가 며칠 전인지 (없으면 None)
+    - r["catalyst_cached"]: 조회 실패로 직전 스캔 캐시를 쓴 경우 True, 라벨에 "(이전 결과)" 표시 (2026-12-06 개정)
     - 종합점수 보정       : 오퍼링 공시가 7일 이내면 -10점, 30일 이내면 -5점 (희석 리스크)
     오퍼링 공시 일자는 SEC 서식 기반 추정이며 실제 공모 여부·규모는 원문 확인이 필요합니다."""
     targets = rows[:limit]
     _circuit_scan_begin()  # 이번 스캔에서만 Titan/SEC 8-K 차단기를 동작시킨다.
+    cache = _catalyst_cache_load()  # 조회 실패 시에만 쓰는 폴백용 (실시간 조회가 우선)
+    fresh_entries = {}
 
     def _one(r):
         t = str(r.get("ticker", "")).strip()
+        _fetch_clear_marks(t)  # 이번 조회에서 생긴 실패 표시만 읽는다
         cats = detect_catalysts(t)
+        used_cache = False
+        if not cats and (_fetch_take_failed("titan", t) or _fetch_take_failed("sec8k", t)):
+            # 조회 실패로 빈손인 경우에만 TTL 안의 캐시로 폴백한다 (2026-12-06 개정)
+            cached = _catalyst_cache_lookup(t, cache)
+            if cached is not None:
+                cats = cached
+                used_cache = True
         off_days = None
         try:
             offs = fetch_offering_history(t)
@@ -2041,29 +2207,24 @@ def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 10) -> None
                     off_days = max((pd.Timestamp.now(tz="UTC") - d).days, 0)
         except Exception as _e:
             _log_err("attach_catalysts:offering:" + t, _e)
-        return r, cats, off_days
+        return r, cats, off_days, used_cache
 
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        for r, cats, off_days in ex.map(_one, targets):
-            # 종류별로 가장 최신 1건만 남기고, 최신 2종류만 요약에 표시
-            seen, pick = set(), []
-            for c in cats:
-                if c["key"] not in seen:
-                    seen.add(c["key"])
-                    pick.append(c)
-            r["catalyst"] = " · ".join(f"{c['label']} {c['age']}" for c in pick[:2]) or "—"
-            r["catalyst_ok"] = any(c["good"] and c["hours"] <= 48 for c in cats)
-            r["catalyst_hours"] = min((c["hours"] for c in cats if c["good"]), default=None)  # 가장 최근 호재가 몇 시간 전인지
-            r["offering_days"] = off_days
-            r["catalyst_checked"] = True
-            # 재료 품질(0~1) = 종류 가중치 × 신선도 가중치 중 가장 높은 호재. 호재가 없으면 0.
-            # 오퍼링은 이제 점수 차감이 아니라 '게이트(점수 상한)'로 처리한다 (calc_trade_setup 참고)
-            tier = {"fda": 1.0, "contract": 1.0, "earnings": 0.85, "analyst": 0.65}
-            def _fresh(h):
-                return 1.0 if h <= 6 else 0.9 if h <= 24 else 0.75 if h <= 48 else 0.6 if h <= 72 else 0.4
-            good_scores = [tier.get(c["key"], 0.6) * _fresh(c["hours"]) for c in cats if c["good"]]
-            r["catalyst_score"] = max(good_scores) if good_scores else 0.0
-            r["catalyst_offering_news"] = any((not c["good"]) and c["hours"] <= 72 for c in cats)
+        for r, cats, off_days, used_cache in ex.map(_one, targets):
+            _set_catalyst_fields(r, cats, off_days)
+            r["catalyst_cached"] = bool(used_cache)
+            if used_cache and r.get("catalyst") and r["catalyst"] != "—":
+                r["catalyst"] = r["catalyst"] + " (이전 결과)"
+            if cats and not used_cache:
+                tk = str(r.get("ticker", "")).strip().upper()
+                if tk:
+                    fresh_entries[tk] = {
+                        "saved_at": time.time(),
+                        "cats": cats,
+                        "score": r.get("catalyst_score", 0.0),
+                        "label": r.get("catalyst", "—"),
+                    }
+    _catalyst_cache_save(fresh_entries)
 
 
 def catalyst_summary_text(ticker: str, top: int = 2) -> str:
@@ -7601,6 +7762,7 @@ GAPGO_LOG_COLUMNS = [
     "pm_price", "gap_pct", "pm_volume", "proj_ratio", "score", "grade", "why", "warn", "regime",
     "f_catalyst", "f_pm_volume", "f_strength", "f_gap", "f_float", "f_market", "f_daily",
     "f_activity", "f_move", "f_accum", "f_struct", "f_sector",
+    "float_shares", "market_cap", "vwap_pos_pct", "off_high_pct",
     "out_status", "out_open", "out_open_to_high", "out_open_to_close", "out_hit5", "out_hit10", "out_green",
     "out_next_high_vs_close", "out_gap_open", "out_high_vs_prev_close",
 ]
@@ -8024,7 +8186,7 @@ UNI_SESSION_LABEL = {"pre": "프리마켓", "regular": "정규장", "after": "�
 UNI_WEIGHTS = {
     "pre": {"small": {"catalyst": 25, "activity": 25, "strength": 15, "move": 5, "accum": 15, "struct": 10, "sector": 5},
             "large": {"catalyst": 25, "activity": 20, "strength": 15, "move": 5, "accum": 15, "struct": 15, "sector": 5}},
-    "regular": {"small": {"catalyst": 20, "activity": 25, "strength": 20, "move": 5, "accum": 10, "struct": 15, "sector": 5},
+    "regular": {"small": {"catalyst": 25, "activity": 20, "strength": 20, "move": 5, "accum": 10, "struct": 15, "sector": 5},  # 2026-12-06 승인 개정: 촉매 20→25, 활동 25→20 (촉매 확인 6행 평균 +11.7%/83% 상승이 유일한 일관 +신호; 합계 100 유지)
                 "large": {"catalyst": 20, "activity": 20, "strength": 20, "move": 5, "accum": 10, "struct": 20, "sector": 5}},
     "after": {"small": {"catalyst": 25, "activity": 15, "strength": 10, "move": 5, "accum": 25, "struct": 15, "sector": 5},
               "large": {"catalyst": 25, "activity": 10, "strength": 10, "move": 5, "accum": 25, "struct": 20, "sector": 5}},
@@ -8033,7 +8195,7 @@ UNI_WEIGHTS = {
 UNI_REG_CURVE = ((570, 0.00), (600, 0.13), (630, 0.22), (690, 0.35), (750, 0.46), (810, 0.57),
                  (870, 0.70), (900, 0.78), (930, 0.88), (960, 1.00))
 UNI_MIN_VSURGE_TAG = 3.0     # 이 배율 이상이면 거래량급증 태그
-UNI_VSURGE_FULL = 5.0        # 이 배율에서 매집 점수 만점
+UNI_VSURGE_FULL = 3.0        # 이 배율에서 매집 점수 만점 (2026-12-05 승인 개정: 5배→3배. 근거 59행 로그: 거래량 급증 1~3배 구간 평균 +22.8%로 최적, 5배 이상은 평균 -0.1%. uni_accum_factor에서만 쓰임)
 UNI_FALLING_VOL_FACTOR = 0.5  # 스캔 시점 등락<0이면 거래량 요소(activity·accum)에 곱하는 비율
 # 근거(26행 로그): 점수 45점 이상·등락<0 종목 4/4 하락, 평균 -29.0%
 # (KIDZ -13.2%, TGHL -30.4%, DCX -65.3%, VESI -7.1%). 하락 중 거래량 급증은
@@ -8125,7 +8287,7 @@ def uni_strength_factor(session: str, s: dict) -> float:
 
 
 def uni_accum_factor(vol_surge_ratio, daily_factor: float) -> float:
-    """매집 흔적(0~1) = 0.5×거래량 급증 배율(1배→0, 5배→1) + 0.5×일봉 위치(수축·돌파임박). 배율을 모르면 일봉 위치만."""
+    """매집 흔적(0~1) = 0.5×거래량 급증 배율(1배→0, 3배→1) + 0.5×일봉 위치(수축·돌파임박). 배율을 모르면 일봉 위치만."""
     if vol_surge_ratio is None:
         return float(daily_factor)
     vs = _gg_clamp((float(vol_surge_ratio) - 1.0) / (UNI_VSURGE_FULL - 1.0))
@@ -8601,6 +8763,11 @@ def log_unified_results(rows: list, session: str, top_n: int = 30, now_et=None) 
                     continue
                 p = r.get("u_parts") or {}
                 proj = r.get("u_proj")
+                # 2026-12-05 승인 로깅 개정(1단계): 고점 대비 꺾임%·VWAP 위치·플로트·시총을 스캔 시점에 함께 기록.
+                # 과거 급등 이력은 아침 검토 스크립트(check_outcomes_*)가 6개월 일봉으로 계산해 성과 로그에 붙인다.
+                _px, _vw, _hi = r.get("u_price"), r.get("u_vwap"), r.get("u_high")
+                _vwap_pos = round((_px / _vw - 1) * 100, 2) if (_px and _vw) else None
+                _off_high = round((_px / _hi - 1) * 100, 2) if (_px and _hi) else None
                 new.append({
                     "run_id": now.strftime("%Y%m%d%H%M%S"), "logged_at_utc": now.isoformat(), "ticker": r["ticker"],
                     "mode": r.get("u_mode"), "session": session, "scan_bucket": bucket, "scan_et": t.strftime("%H:%M"),
@@ -8612,6 +8779,8 @@ def log_unified_results(rows: list, session: str, top_n: int = 30, now_et=None) 
                     "f_catalyst": p.get("catalyst"), "f_activity": p.get("activity"), "f_strength": p.get("strength"),
                     "f_move": p.get("move"), "f_accum": p.get("accum"), "f_struct": p.get("struct"),
                     "f_sector": p.get("sector"), "out_status": "",
+                    "float_shares": r.get("float_shares"), "market_cap": r.get("market_cap"),
+                    "vwap_pos_pct": _vwap_pos, "off_high_pct": _off_high,
                 })
             if new:
                 _write_gapgo_log(pd.concat([cur, pd.DataFrame(new)], ignore_index=True)[GAPGO_LOG_COLUMNS])
@@ -8754,8 +8923,8 @@ def render_unified_scanner():
             c1, c2 = st.columns(2)
             with c1:
                 move_rng = st.slider("프리마켓 갭 범위 (%)" if pre else "당일 등락률 범위 (%)", 0.0, 100.0,
-                                     (5.0, 15.0) if pre else (5.0, 60.0), 0.5, key=f"uni_move_{session}",
-                                     help="프리마켓은 5~15%, 정규장·마감 후는 5~20%가 점수 만점 구간입니다. 마감 후에는 거래량 급증 종목이 등락률과 무관하게 추가됩니다.")
+                                     (10.0, 15.0) if pre else (5.0, 60.0), 0.5, key=f"uni_move_{session}",
+                                     help="프리마켓 갭 필터 기본값은 10~15%(2026-12-05 개정: 5%→10%). 점수 만점 구간은 프리마켓 5~15%, 정규장·마감 후 5~20%입니다. 마감 후에는 거래량 급증 종목이 등락률과 무관하게 추가됩니다.")
             with c2:
                 price_rng = st.slider("주가 범위 ($)", 0.1, 100.0, (0.1, 20.0), 0.1, key="uni_price",
                                       help="1달러 미만 종목은 경고가 붙고 등급이 최대 B로 제한됩니다.")
