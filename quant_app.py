@@ -7317,7 +7317,7 @@ def prebreakout_enrich(tickers: tuple) -> dict:
 # 설계 근거(실전 자료 종합, 검증된 백테스트 아님):
 #   · 대부분의 갭은 꺾인다. 이어가는 갭은 '종목 고유 촉매 + 평소보다 높은 프리마켓 거래량 + 작은 플로트' 프로필을 가진다.
 #   · 갭 5~15%가 이어갈 가능성이 높은 구간, 개장 후 프리마켓 고점 돌파 + VWAP 유지가 진입 확인.
-#   · 호재와 증자(오퍼링)·역분할이 같이 나오면 오히려 하락 → 제외. 인수 확정(가격 고정)·상장폐지도 제외.
+#   · 호재와 증자(오퍼링)가 같이 나오면 오히려 하락 → 제외. 역분할은 제외 대신 등급 상한 B(2026-12-06 백테스트 개정). 인수 확정(가격 고정)·상장폐지도 제외.
 #
 # v0.4 — 프리마켓 전용 보정 (일반 일봉 점수와 다르게 매기는 부분)
 #   ① 시간대 보정: 프리마켓 거래량은 시간이 갈수록 쌓이므로, 지금까지 거래량을 '그 시각까지 보통 쌓이는 비율'로 나눠
@@ -7328,11 +7328,12 @@ def prebreakout_enrich(tickers: tuple) -> dict:
 #   ⑤ 대형·중형주 모드(시총 20억$ 이상 또는 플로트 상한 초과): 플로트 대신 '시장(QQQ 프리마켓) 동조'를 보고,
 #      거래량·갭 기준을 낮춘다. 대형주는 종목 고유 수급보다 시장·섹터 흐름이 더 크게 작용하기 때문.
 #
-#   [제외 필터]  평균거래량 부족 · (소형) 플로트 초과 · 증자 뉴스/공시 직후 · 역분할 뉴스 · 상장폐지/피인수/OTC
+#   [제외 필터]  평균거래량 부족 · (소형) 플로트 초과 · 증자 뉴스/공시 직후 · 상장폐지/피인수/OTC
+#               (역분할 뉴스는 2026-12-06 백테스트 개정으로 제외 → 등급 상한 B)
 #   [점수 100]  소형: 촉매25 + 프리마켓거래량25 + 강도20 + 갭10 + 플로트10 + 일봉위치10
 #               대형: 촉매25 + 프리마켓거래량20 + 강도20 + 갭10 + 시장동조15 + 일봉위치10
 #   [등급]      A 75↑ / B 60↑ / C 45↑ / 미만 —
-#   [등급 상한] 1달러 미만 · 증자 공시 14일 이내 · 갭 과대 · 프리마켓 고점 대비 -10%↓ · 07:00 ET 이전 · 체결 듬성듬성 · 24시간 넘은 촉매 → 최대 B
+#   [등급 상한] 1달러 미만 · 증자 공시 14일 이내 · 역분할 뉴스 30일 이내 · 갭 과대 · 프리마켓 고점 대비 -10%↓ · 07:00 ET 이전 · 체결 듬성듬성 · 24시간 넘은 촉매 → 최대 B
 #               촉매 미확인 → 최대 C
 #   [시장 보정] 소형: IWM이 20일선 아래+5일 하락(일봉) 또는 프리마켓 -1%↓ / 대형: QQQ 프리마켓 -1%↓ → 등급 한 단계 하향
 # 가중치·구간은 초안입니다. 하단 '예측 검증' 기록(등급·모드·스캔 시간대별 적중률)으로 보정하세요.
@@ -7343,7 +7344,7 @@ GAPGO_WEIGHTS = {
 }
 GAPGO_GRADES = (("A", 75), ("B", 60), ("C", 45))
 GAPGO_GRADE_ORDER = ["A", "B", "C", "—"]
-GAPGO_MIN_AVG_VOL = 400_000          # 소형: 평균거래량 하한(주)
+GAPGO_MIN_AVG_VOL = 200_000          # 소형: 평균거래량 하한(주) (2026-12-06 백테스트 개정: 40만→20만 주)
 GAPGO_LARGE_MIN_AVG_VOL = 1_000_000  # 대형·중형: 평균거래량 하한(주)
 GAPGO_LARGE_MCAP = 2_000_000_000     # 이 시가총액 이상이면 대형·중형 모드
 GAPGO_MAX_FLOAT = 20_000_000         # 소형: 플로트 상한(주)
@@ -7512,8 +7513,6 @@ def calc_gapgo_score(r: dict) -> dict:
         ex = "증자·오퍼링 뉴스(72시간 이내)"
     if not ex and off_days is not None and off_days <= GAPGO_OFFER_EXCLUDE_DAYS:
         ex = f"증자 관련 공시 {off_days}일 전"
-    if not ex and r.get("reverse_split"):
-        ex = f"역분할 뉴스({GAPGO_REVERSE_SPLIT_DAYS}일 이내)"
     if ex:
         return {"excluded": ex, "score": 0.0, "grade": "—", "mode": "large" if large else "small",
                 "proj_ratio": None, "parts": {}, "why": "", "warn": ""}
@@ -7577,6 +7576,10 @@ def calc_gapgo_score(r: dict) -> dict:
         grade = _gg_cap_grade(grade, "B")
     if off_days is not None and off_days <= GAPGO_OFFER_CAP_DAYS:
         warn.append(f"증자 관련 공시 {off_days}일 전(희석 위험)")
+        grade = _gg_cap_grade(grade, "B")
+    if r.get("reverse_split"):
+        # 2026-12-06 백테스트 개정: 역분할 30일 이내 종목은 제외하지 않고 등급 상한 B를 적용한다.
+        warn.append(f"역분할 뉴스({GAPGO_REVERSE_SPLIT_DAYS}일 이내) → 등급 상한 B")
         grade = _gg_cap_grade(grade, "B")
     pm_high = r.get("pm_high")
     if pm_high and pm_px and float(pm_high) > 0 and pm_px < float(pm_high) * 0.90:
@@ -7668,7 +7671,7 @@ def _premarket_status_text() -> str:
 
 def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: float, min_pm_vol: int,
                    max_cap_m: int, min_avg_vol: int, max_float: int, include_large: bool = False) -> dict:
-    """프리마켓 갭 후보 수집 → 평균거래량·플로트 확인(소형/대형 모드 결정) → 상장폐지/피인수 제외 → 촉매·증자·역분할
+    """프리마켓 갭 후보 수집 → 평균거래량·플로트 확인(소형/대형 모드 결정) → 상장폐지/피인수 제외 → 촉매·증자·역분할(등급 상한)
     → 일봉 위치 → 점수. include_large=True면 시총 상한을 풀고 대형·중형주를 별도 점수로 평가한다.
     반환: {rows(점수순), excluded(사유 목록), delist_excluded, regime, idx_pm, n_base, data_min(마지막 체결 ET 분)}"""
     regime = fetch_market_regime()
@@ -8178,7 +8181,7 @@ def render_gapgo_log_panel():
 #   · 강도    : 프리마켓·정규장은 VWAP 위 위치 + 고점 유지 + 최근 30분 거래 가속, 마감 후는 종가 위치(고가 근처 마감) + VWAP + 시간외 등락
 #   · 매집 흔적: 거래량 급증 배율(3일/3개월)과 일봉 수축·돌파임박 점수 — 마감 후(내일 준비)에서 비중이 가장 큼
 #   · 수급 구조: 소형=플로트·회전율, 대형·중형(시총 20억$↑ 또는 플로트 상한 초과)=시장(QQQ) 동조
-# 제외·등급 상한·시장 보정은 v0.4와 같은 규칙(증자·역분할·인수확정·상장폐지 제외, 1달러 미만·고점 꺾임 등은 최대 B).
+# 제외·등급 상한·시장 보정은 v0.4와 같은 규칙(증자·인수확정·상장폐지 제외, 역분할·1달러 미만·고점 꺾임 등은 최대 B — 역분할은 2026-12-06 백테스트 개정으로 제외 → 등급 상한 B).
 # 가중치·곡선·임계값은 모두 초안입니다. 하단 '예측 검증'(세션·시간대·등급별 적중률)로 보정하세요.
 # ════════════════════════════════════════════════════════════════
 UNI_SESSION_LABEL = {"pre": "프리마켓", "regular": "정규장", "after": "마감 후(내일 준비)"}
@@ -8337,8 +8340,6 @@ def calc_unified_score(r: dict) -> dict:
         ex = "증자·오퍼링 뉴스(72시간 이내)"
     if not ex and off_days is not None and off_days <= GAPGO_OFFER_EXCLUDE_DAYS:
         ex = f"증자 관련 공시 {off_days}일 전"
-    if not ex and r.get("reverse_split"):
-        ex = f"역분할 뉴스({GAPGO_REVERSE_SPLIT_DAYS}일 이내)"
     mode_name = "large" if large else "small"
     if ex:
         return {"excluded": ex, "score": 0.0, "grade": "—", "session": sess, "mode": mode_name,
@@ -8425,6 +8426,10 @@ def calc_unified_score(r: dict) -> dict:
         grade = _gg_cap_grade(grade, "B")
     if off_days is not None and off_days <= GAPGO_OFFER_CAP_DAYS:
         warn.append(f"증자 관련 공시 {off_days}일 전(희석 위험)")
+        grade = _gg_cap_grade(grade, "B")
+    if r.get("reverse_split"):
+        # 2026-12-06 백테스트 개정: 역분할 30일 이내 종목은 제외하지 않고 등급 상한 B를 적용한다.
+        warn.append(f"역분할 뉴스({GAPGO_REVERSE_SPLIT_DAYS}일 이내) → 등급 상한 B")
         grade = _gg_cap_grade(grade, "B")
     hi_px = r.get("high")
     if sess in ("pre", "regular") and hi_px and px and float(hi_px) > 0 and px < float(hi_px) * 0.90:
@@ -8530,7 +8535,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                      min_vsurge: float = UNI_MIN_VSURGE_TAG) -> dict:
     """통합 스캔. session: 'pre'(프리마켓 갭) / 'regular'(정규장 급등) / 'after'(마감 후: 당일 급등 + 거래량 급증 상위 = 내일 후보).
     후보 풀 합치기 → 평균거래량·플로트로 소형/대형 모드 결정 + 싼 제외 → 상장폐지/피인수 제외 → 일봉 지표(거래량 급증 배율·돌파임박)
-    → 촉매·증자·역분할 → 점수. 반환: {rows(점수순), excluded, delist_excluded, regime, idx, n_base, session, data_min}"""
+    → 촉매·증자·역분할(등급 상한) → 점수. 반환: {rows(점수순), excluded, delist_excluded, regime, idx, n_base, session, data_min}"""
     regime = fetch_market_regime()
     idx = fetch_index_session(session)
     cap_arg = 0 if include_large else int(max_cap_m)
@@ -8712,7 +8717,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                      "u_warn": res["warn"], "u_tags": " ".join(tags), "u_mode": res["mode"], "u_proj": res["proj_ratio"],
                      "u_vsr": vsr, "u_daily": d.get("score"), "u_hi20": hi20, "u_regime": regime.get("label")})
     rows.sort(key=lambda x: x["u_score"], reverse=True)
-    funnel.append(("증자·역분할 제외 후 점수 계산", len(rows)))
+    funnel.append(("증자 제외 후 점수 계산", len(rows)))
     result["rows"] = rows
     # ── ⑥ 돌파임박 점수 교정 로그 (스캔 후보의 단계·점수·요소 기록 — 5일 적중률 보정용) ──
     try:
@@ -8903,7 +8908,7 @@ def render_unified_scanner():
     ui_section_header(mono_icon_badge("target", color="#9CA3AF"), "통합 스캐너", "icon-violet", "title-violet")
     with st.expander("ℹ 이 화면은 무엇인가요?", expanded=False):
         st.caption("급등 신호(갭·등락률), 거래량 급증, 매집 흔적(일봉 수축·돌파 임박)을 종목별 점수 하나로 합쳤습니다. "
-                   "프리마켓·정규장·마감 후(내일 준비)에 따라 점수 가중치가 달라지고, 증자·역분할·인수확정·상장폐지 종목은 먼저 제외합니다. "
+                   "프리마켓·정규장·마감 후(내일 준비)에 따라 점수 가중치가 달라지고, 증자·인수확정·상장폐지 종목은 먼저 제외하고, 역분할 종목은 등급 상한 B를 적용합니다. "
                    "점수는 후보 선별용이며, 진입은 프리마켓 고점·VWAP 같은 가격 반응을 확인한 뒤에 판단하세요. "
                    "행의 윗부분을 누르면 정밀 분석으로 이동하고, '점수 구성 · 경고'를 누르면 세부 내용이 펼쳐집니다.")
     _sel = st.segmented_control("시간대", ["자동", "프리마켓", "정규장", "마감 후"], default="자동", required=True,
@@ -8923,8 +8928,8 @@ def render_unified_scanner():
             c1, c2 = st.columns(2)
             with c1:
                 move_rng = st.slider("프리마켓 갭 범위 (%)" if pre else "당일 등락률 범위 (%)", 0.0, 100.0,
-                                     (10.0, 15.0) if pre else (5.0, 60.0), 0.5, key=f"uni_move_{session}",
-                                     help="프리마켓 갭 필터 기본값은 10~15%(2026-12-05 개정: 5%→10%). 점수 만점 구간은 프리마켓 5~15%, 정규장·마감 후 5~20%입니다. 마감 후에는 거래량 급증 종목이 등락률과 무관하게 추가됩니다.")
+                                     (10.0, 30.0) if pre else (5.0, 100.0), 0.5, key=f"uni_move_{session}",
+                                     help="필터 기본값은 프리마켓 갭 10~30%(2026-12-06 백테스트 개정: 상한 15%→30%), 정규장·마감 후 등락률 5~100%(상한 60%→100%)입니다. 점수 만점 구간은 프리마켓 5~15%, 정규장·마감 후 5~20%입니다. 마감 후에는 거래량 급증 종목이 등락률과 무관하게 추가됩니다.")
             with c2:
                 price_rng = st.slider("주가 범위 ($)", 0.1, 100.0, (0.1, 20.0), 0.1, key="uni_price",
                                       help="1달러 미만 종목은 경고가 붙고 등급이 최대 B로 제한됩니다.")
@@ -8996,7 +9001,7 @@ def render_unified_scanner():
     st.session_state["gg_excluded_delist"] = out["delist_excluded"]
     render_excluded_expander("gg_excluded_delist")
     if out["excluded"]:
-        with st.expander(f"제외된 종목 {len(out['excluded'])}개 (거래량·플로트·증자·역분할)", expanded=False):
+        with st.expander(f"제외된 종목 {len(out['excluded'])}개 (거래량·플로트·증자)", expanded=False):
             st.dataframe(pd.DataFrame(out["excluded"]), use_container_width=True, hide_index=True)
             st.caption("뉴스·공시 키워드 기반이라 오탐이 있을 수 있습니다. 증자 공시는 야후가 제공하는 SEC 서식 목록 기준이며 8-K 5.03(정관 변경) 같은 항목은 감지하지 못합니다.")
     for _note in out.get("notices") or []:
