@@ -5123,6 +5123,71 @@ html body .stApp .st-key-run_unified.stButton button:hover{
 .v5d-hero-lines .v5-caution{margin:0 0 4px;}
 .v5d-hero .v5-scale{margin:20px 4px 24px;}
 .v5d-hero .v5-guide{font-size:12px;margin:0;}
+/* ── 트레이딩 카드 한 장 (포켓몬 카드처럼 핵심이 한 장에, .v5tc-*) ──
+ * 테두리 색 = 돌파 단계(임박 금/준비 은/관찰 동/그 외 흑연), 등락 색 규칙과 분리 */
+.v5tc-wrap{max-width:520px;margin:0 auto 14px;}
+.v5tc{position:relative;border-radius:22px;padding:3px;overflow:hidden;
+  background:linear-gradient(145deg,#6B7280,#2A2A2A 40%,#9CA3AF 70%,#1F1F1F);
+  box-shadow:0 14px 34px rgba(0,0,0,0.55);}
+.v5tc-gold{background:linear-gradient(145deg,#F6D365,#B8860B 35%,#FFE9A8 55%,#8A6508 80%,#F6D365);}
+.v5tc-silver{background:linear-gradient(145deg,#E5E7EB,#8B95A5 35%,#F9FAFB 55%,#6B7280 80%,#E5E7EB);}
+.v5tc-bronze{background:linear-gradient(145deg,#E0A370,#8C5A2B 35%,#F3C79B 55%,#6E441F 80%,#E0A370);}
+.v5tc-inner{position:relative;border-radius:19px;padding:16px 18px 14px;color:#FFFFFF;
+  background:radial-gradient(120% 90% at 15% 0%,#232323 0%,#121212 55%,#0A0A0A 100%);
+  border:1px solid rgba(255,255,255,0.10);}
+.v5tc-inner::after{content:"";position:absolute;inset:0;border-radius:19px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,0.07) 45%,rgba(255,255,255,0.02) 55%,transparent 70%);}
+.v5tc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.v5tc-name{min-width:0;}
+.v5tc-ticker{font-size:34px;font-weight:800;line-height:1.05;letter-spacing:-0.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v5tc-company{font-size:13px;color:#9CA3AF;margin-top:2px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.v5tc-hp{text-align:right;flex-shrink:0;}
+.v5tc-hp-label{font-size:11px;font-weight:700;color:#9CA3AF;letter-spacing:0.06em;}
+.v5tc-hp-num{font-size:36px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;}
+.v5tc-hp-num span{font-size:15px;font-weight:700;color:#9CA3AF;margin-left:2px;}
+.v5tc-stage{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;
+  font-size:12px;font-weight:700;background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.16);color:#FFFFFF;white-space:nowrap;}
+.v5tc-art{position:relative;margin:14px 0 12px;border-radius:14px;padding:14px 16px 10px;
+  border:1px solid rgba(255,255,255,0.14);overflow:hidden;
+  background:linear-gradient(160deg,#1B2432 0%,#10151F 60%,#0B0F16 100%);}
+.v5tc-price{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-0.02em;
+  font-variant-numeric:tabular-nums;}
+.v5tc-pct{font-size:18px;font-weight:800;margin-left:8px;font-variant-numeric:tabular-nums;}
+.v5tc-art-sub{font-size:12px;color:#9CA3AF;margin-top:2px;}
+.v5tc-spark{display:block;width:100%;height:56px;margin-top:8px;}
+.v5tc-badge{position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:999px;
+  font-size:12px;font-weight:800;background:rgba(0,0,0,0.55);
+  border:1px solid rgba(255,255,255,0.22);color:#FFFFFF;white-space:nowrap;}
+.v5tc-moves{border-top:1px solid rgba(255,255,255,0.10);}
+.v5tc-move{display:flex;gap:10px;align-items:baseline;padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.07);font-size:14px;line-height:1.4;}
+.v5tc-move:last-child{border-bottom:none;}
+.v5tc-move-tag{flex-shrink:0;width:64px;font-size:11px;font-weight:800;color:#9CA3AF;
+  letter-spacing:0.04em;}
+.v5tc-move-body{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.v5tc-move-body strong{color:#FFFFFF;}
+.v5tc-warn{color:#FFD60A;}
+.v5tc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.v5tc-stat{background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.07);
+  border-radius:12px;padding:8px 10px;min-width:0;}
+.v5tc-stat .v5d-label{margin:0;}
+.v5tc-stat-val{font-size:16px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v5tc-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;
+  font-size:11px;color:#9CA3AF;}
+.v5tc .v5-scale{margin:16px 4px 22px;}
+@media (max-width:640px){
+  .v5tc-inner{padding:14px 14px 12px;}
+  .v5tc-ticker{font-size:28px;}
+  .v5tc-hp-num{font-size:30px;}
+  .v5tc-price{font-size:34px;}
+  .v5tc-stats{grid-template-columns:repeat(2,1fr);}
+  .v5tc-move{font-size:13px;}
+  .v5tc-move-tag{width:56px;}
+}
 /* 상세 화면 접이식(세부 설명) — 카드와 같은 톤, 기본 접힘 */
 .st-key-ticker_detail [data-testid="stExpander"]{margin:0 0 10px;}
 .st-key-ticker_detail [data-testid="stExpander"] summary{font-size:13px;font-weight:600;color:#FFFFFF;}
@@ -9578,40 +9643,117 @@ if st.session_state.get("has_searched"):
                     f'<p class="v5-line">프리마켓 갭 <strong>{float(_pm["gap"]):+.1f}%</strong>'
                     f' · 프리마켓 거래량 <strong>{int(_pm["volume"]):,}주</strong></p>'
                 )
-            # 점수 + 핵심 요약을 히어로 카드 1장으로 합친다 (가격·등락·점수·등급·주의 한눈에)
+            # ── 트레이딩 카드 한 장: 검색 직후 첫 화면 (포켓몬 카드처럼 핵심이 한 장에) ──
             _price_cls = "v5d-up" if pct_change_now >= 0 else "v5d-down"
+            _rarity = ("v5tc-gold" if _stage == "임박" and _stage_ok else
+                       "v5tc-silver" if _stage == "준비" and _stage_ok else
+                       "v5tc-bronze" if _stage == "관찰" and _stage_ok else "")
+            try:
+                _info = fetch_ticker_info(active_ticker) or {}
+            except Exception:
+                _info = {}
+            _company = str(_info.get("longName") or _info.get("shortName") or "").strip()
+            _mc_raw = _info.get("marketCap") or 0
+            _mc_txt = (f"${_mc_raw/1e12:.2f}T" if _mc_raw >= 1e12 else
+                       f"${_mc_raw/1e9:.2f}B" if _mc_raw >= 1e9 else
+                       f"${_mc_raw/1e6:.1f}M" if _mc_raw > 0 else "N/A")
+            _fl_raw = _info.get("floatShares") or _info.get("sharesOutstanding") or 0
+            _fl_txt = (f"{_fl_raw/1e9:.2f}B주" if _fl_raw >= 1e9 else
+                       f"{_fl_raw/1e6:.1f}M주" if _fl_raw > 0 else "N/A")
+            _rsi_txt = f"{current_rsi:.1f}" if current_rsi is not None else "—"
+            # 재료(촉매) 한 줄 — 최근 7일 분류 요약, 실패하면 '확인 불가'로 카드만 유지
+            try:
+                _cat_txt = catalyst_summary_text(active_ticker)
+            except Exception:
+                _cat_txt = "—"
+            _cat_line = (f"<strong>{_safe_html(_cat_txt)}</strong>" if _cat_txt != "—"
+                         else "최근 7일 재료 없음")
+            # 일러스트 창 스파크라인 (최근 60거래일 종가, 표시 전용)
+            _spark = ""
+            try:
+                _closes = [float(v) for v in hist["Close"].tail(60).tolist() if pd.notna(v)]
+                if len(_closes) >= 2:
+                    _lo, _hi = min(_closes), max(_closes)
+                    _rng = (_hi - _lo) or 1.0
+                    _pts = " ".join(
+                        f"{k/(len(_closes)-1)*100:.1f},{34-(v-_lo)/_rng*30:.1f}"
+                        for k, v in enumerate(_closes))
+                    _spark_color = "#FF3B30" if pct_change_now >= 0 else "#2E7CF6"
+                    _spark = (f'<svg class="v5tc-spark" viewBox="0 0 100 36" preserveAspectRatio="none">'
+                              f'<polyline points="{_pts}" fill="none" stroke="{_spark_color}" '
+                              f'stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>')
+            except Exception:
+                _spark = ""
+            _setup_badge = ""
+            _moves = ""
+            if _su and _su.get("score") is not None:
+                _setup_badge = (f'<div class="v5tc-badge">단타 {_safe_html(str(_su.get("grade", "—")))}등급'
+                                f' · {float(_su.get("score") or 0):.0f}점</div>')
+                _moves += (f'<div class="v5tc-move"><div class="v5tc-move-tag">셋업</div>'
+                           f'<div class="v5tc-move-body"><strong>{_safe_html(str(_su.get("grade", "—")))}등급'
+                           f' · {float(_su.get("score") or 0):.0f}점</strong> '
+                           f'{_safe_html(str(_su.get("setup", "")))}</div></div>')
+            if _pm and float(_pm.get("volume") or 0) > 0:
+                _moves += (f'<div class="v5tc-move"><div class="v5tc-move-tag">프리마켓</div>'
+                           f'<div class="v5tc-move-body">갭 <strong>{float(_pm["gap"]):+.1f}%</strong>'
+                           f' · 거래량 {int(_pm["volume"]):,}주</div></div>')
+            _moves += (f'<div class="v5tc-move"><div class="v5tc-move-tag">재료</div>'
+                       f'<div class="v5tc-move-body">{_cat_line}</div></div>')
+            if _warns:
+                _moves += (f'<div class="v5tc-move"><div class="v5tc-move-tag">주의</div>'
+                           f'<div class="v5tc-move-body v5tc-warn">{_safe_html(_warns[0])}</div></div>')
+            _tc_stats = (
+                f'<div class="v5tc-stat"><div class="v5d-label">거래량 · MA20 대비</div>'
+                f'<div class="v5tc-stat-val">{_fmt_vol_ratio(vol_ma20_ratio)}</div></div>'
+                f'<div class="v5tc-stat"><div class="v5d-label">RSI (14)</div>'
+                f'<div class="v5tc-stat-val">{_rsi_txt}</div></div>'
+                f'<div class="v5tc-stat"><div class="v5d-label">시가총액</div>'
+                f'<div class="v5tc-stat-val">{_mc_txt}</div></div>'
+                f'<div class="v5tc-stat"><div class="v5d-label">유통주식수</div>'
+                f'<div class="v5tc-stat-val">{_fl_txt}</div></div>'
+                f'<div class="v5tc-stat"><div class="v5d-label">52주 최고가</div>'
+                f'<div class="v5tc-stat-val">${high_52w:.2f}</div></div>'
+                f'<div class="v5tc-stat"><div class="v5d-label">52주 최저가</div>'
+                f'<div class="v5tc-stat-val">${low_52w:.2f}</div></div>'
+            )
             _hero_html = (
-                '<div class="v5d-card v5d-hero">'
-                '<div class="v5d-hero-top">'
-                '<div><div class="v5d-label">돌파 임박 점수</div>'
-                f'<div class="v5d-score-num">{_score_txt}<span>점</span></div>'
-                f'<div><span class="v5-stage">{_safe_html(_stage_txt)}</span></div></div>'
-                '<div class="v5d-hero-lines">'
-                f'<div class="v5d-label">{_safe_html(active_ticker)} · 핵심 요약</div>'
-                f'<p class="v5-line"><strong>${float(today["Close"]):.2f}</strong> '
-                f'<span class="{_price_cls}"><strong>오늘 {pct_change_now:+.1f}%</strong></span>'
-                f' · 거래량 20일 평균 대비 {_fmt_vol_ratio(vol_ma20_ratio)}</p>'
-                + _setup_line
-                + _pm_line
-                + _caution_html
-                + '</div></div>'
+                '<div class="v5tc-wrap">'
+                f'<div class="v5tc {_rarity}"><div class="v5tc-inner">'
+                '<div class="v5tc-head"><div class="v5tc-name">'
+                f'<div class="v5tc-ticker">{_safe_html(active_ticker)}</div>'
+                + (f'<div class="v5tc-company">{_safe_html(_company)}</div>' if _company else "")
+                + '</div><div class="v5tc-hp"><div class="v5tc-hp-label">돌파 임박</div>'
+                f'<div class="v5tc-hp-num">{_score_txt}<span>점</span></div>'
+                f'<div><span class="v5tc-stage">{_safe_html(_stage_txt)}</span></div></div></div>'
+                '<div class="v5tc-art">'
+                f'<span class="v5tc-price">${float(today["Close"]):.2f}</span>'
+                f'<span class="v5tc-pct {_price_cls}">오늘 {pct_change_now:+.1f}%</span>'
+                f'<div class="v5tc-art-sub">거래량 20일 평균 대비 {_fmt_vol_ratio(vol_ma20_ratio)}'
+                f' · 당일 {int(today["Volume"]):,}주</div>'
+                + _spark + _setup_badge + '</div>'
+                f'<div class="v5tc-moves">{_moves}</div>'
+                f'<div class="v5tc-stats">{_tc_stats}</div>'
                 f'<div class="v5-scale"><div class="v5-scale-fill" style="width:{_fill}%"></div>{_ticks}</div>'
-                '<p class="v5-guide">점수는 후보를 고르기 위한 참고값입니다. 아래 상세 분석과 함께 보고 판단하세요.</p>'
-                '</div>'
+                '<div class="v5tc-foot"><span>점수는 후보를 고르기 위한 참고값입니다</span>'
+                f'<span>{_safe_html(active_ticker)} · {_safe_html(_stage_txt)}</span></div>'
+                '</div></div></div>'
             )
             with st.container(key="ticker_detail"):
                 st.markdown(_hero_html, unsafe_allow_html=True)
-                top_cards_front, top_cards_end = build_top_summary_cards_html(
-                    today, yesterday, hist, vol_ma20_ratio, score=ticker_score
-                )
-                render_technical_analysis(
-                    active_ticker, hist, today, yesterday,
-                    vol_ratio, vol_ma20_ratio,
-                    trading_value_krw_eok, TRADING_THRESHOLD,
-                    high_52w, low_52w,
-                    spike_df, offering_list, nasdaq_compliance,
-                    top_cards_front=top_cards_front, top_cards_end=top_cards_end,
-                )
+                # 상세 카드는 기본 접힘 — 카드 한 장이 첫 화면, 펼치면 기존 상세 전부
+                _show_detail = st.toggle("상세 분석 펼치기", value=False, key="show_detail_analysis")
+                if _show_detail:
+                    top_cards_front, top_cards_end = build_top_summary_cards_html(
+                        today, yesterday, hist, vol_ma20_ratio, score=ticker_score
+                    )
+                    render_technical_analysis(
+                        active_ticker, hist, today, yesterday,
+                        vol_ratio, vol_ma20_ratio,
+                        trading_value_krw_eok, TRADING_THRESHOLD,
+                        high_52w, low_52w,
+                        spike_df, offering_list, nasdaq_compliance,
+                        top_cards_front=top_cards_front, top_cards_end=top_cards_end,
+                    )
                 info_view = st.segmented_control(
                     "정보 보기",
                     ["뉴스 & 호재", "소셜 미디어", "차트 해석"],
