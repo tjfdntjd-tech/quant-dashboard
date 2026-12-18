@@ -1307,39 +1307,37 @@ def build_event_banner_html(ev: dict) -> str:
     if not ev or not ev.get("signals"):
         return ""
     chips = "".join(
-        f'<span class="signal-chip">{_html_lib.escape(EVENT_LABELS[c][0])} {ev["counts"][c]}건</span>'
+        f'<span class="v5d-chip">{_html_lib.escape(EVENT_LABELS[c][0])} {ev["counts"][c]}건</span>'
         for c in EVENT_ORDER if c in ev["counts"])
-    return (f'<div class="alert-banner"><div class="alert-icon">!</div><div>'
-            f'<div class="alert-title">이벤트 감지 — 합병·인수·파산</div>'
-            f'<div class="alert-signals">{chips}</div></div></div>')
+    return (f'<div class="v5d-row"><div class="v5d-dot v5d-dot-down"></div><div>'
+            f'<strong>이벤트 감지 — 합병·인수·파산</strong>'
+            f'<div class="v5d-chips" style="margin-top:6px;">{chips}</div></div></div>')
 
 
 def render_event_signals(ev: dict):
-    """합병·인수·파산 이벤트 목록 카드 (감지된 뉴스/공시 제목과 링크)."""
-    ui_section_header(mono_icon_badge("fire", color="#2E7CF6"),
-                      "합병·인수·파산 이벤트 신호", "icon-rose", "title-rose")
+    """합병·인수·파산 이벤트 카드. 없으면 한 줄로만 표시한다."""
     if not ev or not ev.get("items"):
-        st.caption(f"최근 뉴스 {EVENT_NEWS_DAYS}일 · SEC 공시 {EVENT_SEC_DAYS}일 안에 "
-                   "합병·인수·파산 관련 키워드는 감지되지 않았습니다.")
+        st.markdown(_v5d_card("합병·인수·파산 신호",
+                              _v5d_row("neu", f"감지된 신호 없음 · 최근 뉴스 {EVENT_NEWS_DAYS}일 · "
+                                              f"SEC 공시 {EVENT_SEC_DAYS}일 기준")),
+                    unsafe_allow_html=True)
         return
-    dots = {"bankruptcy": "dot-down", "distress": "dot-yellow", "target": "dot-blue",
-            "merger": "dot-blue", "acquisition": "dot-blue"}
+    dots = {"bankruptcy": "down", "distress": "neu", "target": "neu",
+            "merger": "neu", "acquisition": "neu"}
     rows = ""
     for it in ev["items"][:8]:
         title = _html_lib.escape(str(it.get("title", "")))
         link = str(it.get("link") or "")
         if link.startswith(("http://", "https://")):
-            title = (f'<a href="{_html_lib.escape(link, quote=True)}" target="_blank" rel="noopener" '
-                     f'style="color:inherit;text-decoration:underline;">{title}</a>')
+            title = (f'<a href="{_html_lib.escape(link, quote=True)}" target="_blank" '
+                     f'rel="noopener">{title}</a>')
         label = _html_lib.escape(EVENT_LABELS[it["category"]][1])
-        rows += (f"<div class='status-item'><div class='status-dot {dots[it['category']]}'></div>"
-                 f"<div class='status-text'><strong>{label}</strong> · {it.get('date') or '날짜 미상'} · "
-                 f"{_html_lib.escape(it.get('source', ''))} — {title}</div></div>")
-    st.markdown(
-        '<div class="glass-card"><div class="status-row" '
-        f'style="flex-direction:column;align-items:stretch;gap:0.5rem;">{rows}</div></div>',
-        unsafe_allow_html=True)
-    st.caption("키워드·공시 서식 기반 자동 감지입니다. 다른 회사 소식이 섞이거나 오탐일 수 있으니 원문을 확인하세요.")
+        rows += _v5d_row(dots[it["category"]],
+                         f"<strong>{label}</strong> · {it.get('date') or '날짜 미상'} · "
+                         f"{_html_lib.escape(it.get('source', ''))} — {title}")
+    rows += ('<div class="v5d-foot">키워드·공시 서식 기반 자동 감지입니다. '
+             '다른 회사 소식이 섞이거나 오탐일 수 있으니 원문을 확인하세요.</div>')
+    st.markdown(_v5d_card("합병·인수·파산 신호", rows, risk=True), unsafe_allow_html=True)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -2502,44 +2500,27 @@ def calc_supply_zones(hist: pd.DataFrame, current_price: float,
 
 
 def render_supply_zones(current_price: float, supply_data: dict):
-    """현재가 위쪽 악성매물대(저항 구간) — 카드 그리드로 표시 (최대 4개)"""
-    ui_section_header(mono_icon_badge("wall", color="#2E7CF6"), "악성매물대 분석 (돌파 저항선)", "icon-rose", "title-rose")
-
+    """현재가 위쪽 악성매물대(저항 구간) — 카드 1장 안 스탯 그리드 (최대 4개)"""
     zones = supply_data.get("zones", [])
     if not supply_data.get("has_data") or not zones:
-        st.markdown("""
-        <div class="glass-card">
-            <div class="status-row">
-                <div class="status-item"><div class="status-dot dot-blue"></div>
-                <div class="status-text">데이터가 부족하여 매물대를 산출할 수 없습니다</div></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(_v5d_card("매물대 저항",
+                              _v5d_row("neu", "데이터가 부족하여 매물대를 산출할 수 없습니다")),
+                    unsafe_allow_html=True)
         return
 
-    # 강도별 카드 색상/딜타 색상 매핑 — 강할수록 경고성이 짙은 톤(rose)을 사용
-    strength_style = {
-        "매우 강함": ("mc-rose",  "delta-down"),
-        "강함":     ("mc-amber", "delta-neu"),
-        "보통":     ("mc-cyan",  "delta-up"),
-    }
-
-    # #버그수정 여러 줄(들여쓰기 포함) f-string으로 카드를 만들면 metric-grid에
-    # 끼워 넣을 때 빈 줄이 생겨 마크다운이 HTML 블록을 코드블록으로 오인식하는
-    # 문제가 있었음(종합점수 카드에서 동일 이슈 발견/수정). 한 줄짜리 HTML로
-    # 만들어 그 여지를 원천적으로 없앰.
-    cards_html = ""
+    # 강도별 수치 색상 — 강할수록 경고(파랑), 약할수록 상승(빨강) 톤
+    strength_cls = {"매우 강함": "v5d-down", "강함": "", "보통": "v5d-up"}
+    cells = ""
     for i, z in enumerate(zones, start=1):
-        mc_cls, delta_cls = strength_style.get(z["strength"], ("mc-cyan", "delta-neu"))
-        cards_html += (
-            f'<div class="metric-card {mc_cls}">'
-            f'<div class="metric-label">저항 구간 {i} &nbsp;·&nbsp; 현재가 대비 +{z["gap_pct"]:.1f}%</div>'
-            f'<div class="metric-value" style="font-size:1.05rem;">${z["low"]:.2f} ~ ${z["high"]:.2f}</div>'
-            f'<div class="metric-delta {delta_cls}">{z["strength"]} &nbsp;|&nbsp; 거래량 {z["volume"]:,.0f}주</div>'
-            f'</div>'
-        )
-
-    st.markdown(f'<div class="metric-grid">{cards_html}</div>', unsafe_allow_html=True)
+        cells += _v5d_stat(
+            f'저항 구간 {i} · 현재가 대비 +{z["gap_pct"]:.1f}%',
+            f'${z["low"]:.2f} ~ ${z["high"]:.2f}',
+            f'<span class="{strength_cls.get(z["strength"], "")}">{z["strength"]}</span>'
+            f' · 거래량 {z["volume"]:,.0f}주')
+    grid_cls = "v5d-grid v5d-grid-2" if len(zones) <= 2 else "v5d-grid"
+    st.markdown(_v5d_card("매물대 저항", f'<div class="{grid_cls}">{cells}</div>',
+                          sub="돌파 저항선"),
+                unsafe_allow_html=True)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -2620,63 +2601,46 @@ def calc_breakout_probability(current_price: float, supply_data: dict,
 
 
 def render_breakout_probability(calc: dict):
-    """돌파 가능성 게이지 카드 — 점수 막대 + 4개 구성요소 근거를 함께 표시."""
-    ui_section_header(mono_icon_badge("target", color="#9CA3AF"), "실시간 악성매물대 돌파 가능성 점검", "icon-amber", "title-amber")
-
+    """돌파 가능성 카드 — 점수·판정·게이지만 먼저 보이고, 구성요소 근거는 접이식으로."""
     if not calc.get("has_zone"):
-        st.markdown("""
-        <div class="glass-card">
-            <div class="status-row">
-                <div class="status-item"><div class="status-dot dot-up"></div>
-                <div class="status-text">현재가 위쪽에 감지된 악성매물대가 없습니다 — 저항 없이 신고가 경신 가능 구간입니다</div></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(_v5d_card("돌파 가능성",
+                              _v5d_row("up", "현재가 위쪽에 감지된 악성매물대가 없습니다 — "
+                                             "저항 없이 신고가 경신 가능 구간입니다")),
+                    unsafe_allow_html=True)
         return
 
-    tier_style = {
-        "high": ("#FF3B30", "dot-up"),
-        "mid":  ("#9CA3AF", "dot-yellow"),
-        "low":  ("#2E7CF6", "dot-down"),
-    }
-    fill_color, dot_cls = tier_style.get(calc["tier"], ("#9CA3AF", "dot-yellow"))
+    tier_style = {"high": ("#FF3B30", "up"), "mid": ("#9CA3AF", "neu"), "low": ("#2E7CF6", "down")}
+    fill_color, dot = tier_style.get(calc["tier"], ("#9CA3AF", "neu"))
     score = calc["score"]
+    body = (
+        _v5d_row(dot, f"<strong>{calc['label']}</strong> · 가장 가까운 저항 "
+                      f"<strong>${calc['zone_low']:.2f} ~ ${calc['zone_high']:.2f}</strong> "
+                      f"({calc['zone_strength']})")
+        + f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;">'
+          f'<span class="v5d-label">돌파 가능성 종합 점수</span>'
+          f'<span style="font-size:20px;font-weight:700;color:{fill_color};">{score:.0f}점</span></div>'
+          f'<div class="v5d-bar"><div class="v5d-bar-fill" '
+          f'style="width:{score}%;background:{fill_color};"></div></div>'
+    )
+    st.markdown(_v5d_card("돌파 가능성", body, sub="악성매물대 기준"), unsafe_allow_html=True)
 
-    factors_html = ""
-    for name, val, max_val, note in calc["factors"]:
-        pct = round(val / max_val * 100) if max_val else 0
-        factors_html += (
-            f'<div style="margin-bottom:0.55rem;">'
-            f'<div style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:0.2rem;">'
-            f'<span style="color:rgba(156,163,175,0.75);font-weight:600;">{name}</span>'
-            f'<span style="color:rgba(156,163,175,0.6);">{val:.0f} / {max_val:.0f}</span></div>'
-            f'<div class="sentiment-bar-track" style="height:6px;">'
-            f'<div class="sentiment-bar-fill" style="width:{pct}%;background:{fill_color};"></div></div>'
-            f'<div style="font-size:0.68rem;color:rgba(156,163,175,0.55);margin-top:0.2rem;">{note}</div>'
-            f'</div>'
-        )
-
-    st.markdown(f"""
-    <div class="glass-card">
-        <div class="status-row" style="margin-bottom:0.6rem;">
-            <div class="status-item"><div class="status-dot {dot_cls}"></div>
-            <div class="status-text"><strong>{calc['label']}</strong> &nbsp;·&nbsp; 가장 가까운 저항 ${calc['zone_low']:.2f} ~ ${calc['zone_high']:.2f} ({calc['zone_strength']})</div></div>
-        </div>
-        <div class="sentiment-bar-wrap" style="padding:0.7rem 0.9rem;margin-bottom:0.7rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-                <span style="font-size:0.72rem;font-weight:700;color:rgba(156,163,175,0.7);letter-spacing:0.8px;text-transform:uppercase;">돌파 가능성 종합 점수</span>
-                <span style="font-size:1.1rem;font-weight:800;color:{fill_color};">{score:.0f}점</span>
-            </div>
-            <div class="sentiment-bar-track" style="height:10px;">
-                <div class="sentiment-bar-fill" style="width:{score}%;background:{fill_color};"></div>
-            </div>
-        </div>
-        {factors_html}
-        <div style="font-size:0.68rem;color:rgba(156,163,175,0.5);margin-top:0.3rem;">
-            절대적 매수·매도 신호가 아닌 참고 지표이며, 매물대·거래량·RSI·MACD를 단순 가중 합산한 값입니다.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("돌파 점수 구성 보기", expanded=False):
+        factors_html = ""
+        for name, val, max_val, note in calc["factors"]:
+            pct = round(val / max_val * 100) if max_val else 0
+            factors_html += (
+                f'<div style="margin-bottom:10px;">'
+                f'<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">'
+                f'<span style="color:#9CA3AF;font-weight:600;">{name}</span>'
+                f'<span style="color:#9CA3AF;">{val:.0f} / {max_val:.0f}</span></div>'
+                f'<div class="v5d-bar" style="height:6px;">'
+                f'<div class="v5d-bar-fill" style="width:{pct}%;background:{fill_color};"></div></div>'
+                f'<div class="v5d-note">{note}</div></div>'
+            )
+        st.markdown(factors_html
+                    + '<div class="v5d-foot">절대적 매수·매도 신호가 아닌 참고 지표이며, '
+                      '매물대·거래량·RSI·MACD를 단순 가중 합산한 값입니다.</div>',
+                    unsafe_allow_html=True)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -5114,6 +5078,63 @@ html body .stApp .st-key-run_unified.stButton button:hover{
   transform:none !important;
   box-shadow:none !important;
 }
+
+/* ── 종목 상세 화면 카드 (티커 검색 결과 전용, .v5d-*) ─────────────
+ * 분석값은 그대로, 표시만 "카드 1장 = 주제 1개"로 단순화한다.
+ * 색은 기존 언어 유지: 상승 #FF3B30 / 하락·경고 #2E7CF6 / 보조 #9CA3AF */
+.v5d-card{background:#101010;border:1px solid rgba(255,255,255,0.08);border-radius:16px;
+  padding:14px 16px;margin:0 0 10px;color:#FFFFFF;}
+.v5d-card-risk{border-left:4px solid #2E7CF6;}
+.v5d-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:13px;font-weight:700;color:#FFFFFF;margin:0 0 10px;}
+.v5d-sub{font-size:11px;font-weight:600;color:#9CA3AF;white-space:nowrap;}
+.v5d-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.v5d-grid-2{grid-template-columns:repeat(2,1fr);}
+.v5d-stat{background:#141414;border:1px solid rgba(255,255,255,0.06);border-radius:12px;
+  padding:10px 12px;min-width:0;}
+.v5d-label{font-size:11px;font-weight:600;color:#9CA3AF;margin:0 0 2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v5d-value{font-size:17px;font-weight:700;color:#FFFFFF;line-height:1.25;
+  font-variant-numeric:tabular-nums;word-break:break-word;}
+.v5d-note{font-size:11px;color:#9CA3AF;line-height:1.4;margin-top:2px;word-break:break-word;}
+.v5d-up{color:#FF3B30 !important;}
+.v5d-down{color:#2E7CF6 !important;}
+.v5d-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;
+  border-top:1px solid rgba(255,255,255,0.06);font-size:13px;line-height:1.45;color:#FFFFFF;}
+.v5d-row:first-of-type{border-top:none;padding-top:0;}
+.v5d-row strong{color:#FFFFFF;}
+.v5d-row a{color:#FFFFFF;text-decoration:underline;}
+.v5d-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;background:#9CA3AF;}
+.v5d-dot-up{background:#FF3B30;}
+.v5d-dot-down{background:#2E7CF6;}
+.v5d-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.v5d-chip{background:#141414;border:1px solid rgba(255,255,255,0.10);border-radius:999px;
+  padding:4px 10px;font-size:12px;font-weight:600;color:#FFFFFF;white-space:nowrap;}
+.v5d-foot{font-size:11px;color:#9CA3AF;line-height:1.45;margin-top:8px;}
+.v5d-bar{height:8px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;}
+.v5d-bar-fill{height:100%;border-radius:999px;}
+/* 히어로(점수+요약) 카드 */
+.v5d-hero-top{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start;}
+.v5d-score-num{font-size:44px;font-weight:700;line-height:1.05;color:#FFFFFF;
+  letter-spacing:-0.03em;font-variant-numeric:tabular-nums;}
+.v5d-score-num span{font-size:16px;font-weight:600;color:#9CA3AF;margin-left:2px;}
+.v5d-hero .v5-stage{margin-top:6px !important;}
+.v5d-hero-lines .v5-line{font-size:15px;margin:0 0 8px;}
+.v5d-hero-lines .v5-caution{margin:0 0 4px;}
+.v5d-hero .v5-scale{margin:20px 4px 24px;}
+.v5d-hero .v5-guide{font-size:12px;margin:0;}
+/* 상세 화면 접이식(세부 설명) — 카드와 같은 톤, 기본 접힘 */
+.st-key-ticker_detail [data-testid="stExpander"]{margin:0 0 10px;}
+.st-key-ticker_detail [data-testid="stExpander"] summary{font-size:13px;font-weight:600;color:#FFFFFF;}
+.st-key-info_view{margin-top:4px;}
+@media (max-width:640px){
+  .v5d-card{padding:12px;}
+  .v5d-grid{grid-template-columns:repeat(2,1fr);}
+  .v5d-value{font-size:15px;}
+  .v5d-hero-top{grid-template-columns:104px 1fr;gap:12px;}
+  .v5d-score-num{font-size:34px;}
+  .v5d-hero-lines .v5-line{font-size:14px;}
+}
 """
 
 
@@ -5792,60 +5813,51 @@ with _settings:
 # ════════════════════════════════════════════════════════════════
 # 렌더링 함수 — 상단 주요 지표 요약
 # ════════════════════════════════════════════════════════════════
-def build_top_summary_cards_html(today_data, yesterday_data, df_calculated, vol_ma20_ratio, score=None) -> tuple:
-    """상단 주요 지표 카드의 HTML을 (앞쪽 그룹, 뒤쪽 그룹) 튜플로 반환.
+def _v5d_stat(label: str, value: str, note: str = "", cls: str = "") -> str:
+    """상세 화면 스탯 셀 1개 (라벨 · 큰 수치 · 짧은 보조 문구). 값은 호출부에서 포맷/이스케이프 완료 상태로 받는다."""
+    note_html = f'<div class="v5d-note">{note}</div>' if note else ""
+    return (f'<div class="v5d-stat"><div class="v5d-label">{label}</div>'
+            f'<div class="v5d-value {cls}">{value}</div>{note_html}</div>')
 
-    render_technical_analysis()의 metric-grid 맨 앞/맨 뒤에 각각 끼워 넣어,
-    요청된 카드 순서(현재가 → 거래량(MA20대비) → 당일거래량 → 시가총액 →
-    유통주식수 → 52주 최고가 → 52주 최저가)를 만들고, 순서 지정 대상이 아닌
-    RSI/종합점수는 맨 뒤로 보낸다."""
+
+def _v5d_card(title: str, body_html: str, sub: str = "", risk: bool = False) -> str:
+    """상세 화면 카드 1장 (제목 + 본문). risk=True면 하락 파랑 왼쪽 바."""
+    sub_html = f'<span class="v5d-sub">{sub}</span>' if sub else ""
+    cls = "v5d-card v5d-card-risk" if risk else "v5d-card"
+    return f'<div class="{cls}"><div class="v5d-title"><span>{title}</span>{sub_html}</div>{body_html}</div>'
+
+
+def _v5d_row(dot: str, text_html: str) -> str:
+    """카드 안 한 줄 행. dot: up(빨강)/down(파랑)/neu(회색)."""
+    dot_cls = {"up": "v5d-dot v5d-dot-up", "down": "v5d-dot v5d-dot-down"}.get(dot, "v5d-dot")
+    return f'<div class="v5d-row"><div class="{dot_cls}"></div><div>{text_html}</div></div>'
+
+
+def build_top_summary_cards_html(today_data, yesterday_data, df_calculated, vol_ma20_ratio, score=None) -> tuple:
+    """상단 핵심 지표 스탯 셀 HTML을 (앞쪽 그룹, 뒤쪽 그룹) 튜플로 반환.
+
+    render_technical_analysis()의 '핵심 지표' 카드 그리드 앞/뒤에 끼워 넣어
+    현재가 → 거래량(MA20 대비) → 당일 거래량 → 시가총액 → 유통주식수 →
+    52주 최고/최저 → RSI 순서를 만든다. 돌파 임박 점수는 바로 위 히어로
+    카드에 크게 표시되므로 여기서 중복 표시하지 않는다(score 인자는 호환용)."""
     price_chg   = ((today_data['Close'] - yesterday_data['Close']) / yesterday_data['Close']) * 100
     current_rsi = df_calculated['RSI'].iloc[-1]
     rsi_status  = "과매수" if current_rsi >= 70 else ("과매도" if current_rsi <= 30 else "보통")
-    score_label = None
-    if score is not None:
-        score_label = "임박" if score >= 75 else ("준비" if score >= 60 else ("관찰" if score >= 45 else "해당없음"))
 
-    pct_color = "delta-up" if price_chg >= 0 else "delta-down"
+    pct_cls   = "v5d-up" if price_chg >= 0 else "v5d-down"
     pct_arrow = "▲" if price_chg >= 0 else "▼"
-    rsi_color = "delta-down" if current_rsi >= 70 else ("delta-up" if current_rsi <= 30 else "delta-neu")
-
-    score_card_html = ""
-    if score is not None:
-        score_color = "delta-up" if score_label in ("임박", "준비") else ("delta-neu" if score_label == "관찰" else "delta-down")
-        score_card_html = (
-            f'<div class="metric-card mc-amber" style="grid-column: span 3;">'
-            f'<div class="metric-label">돌파 임박 점수</div>'
-            f'<div class="metric-value">{score:.1f}점</div>'
-            f'<div class="metric-delta {score_color}">{score_label}</div>'
-            f'</div>'
-        )
+    rsi_cls   = "v5d-down" if current_rsi >= 70 else ("v5d-up" if current_rsi <= 30 else "")
+    vol_word  = "폭증" if vol_ma20_ratio >= 200 else ("보통" if vol_ma20_ratio >= 80 else "저조")
 
     front_html = (
-        f'<div class="metric-card mc-violet" style="grid-column: span 4;">'
-        f'<div class="metric-label">현재가</div>'
-        f'<div class="metric-value">${today_data["Close"]:.2f}</div>'
-        f'<div class="metric-delta {pct_color}">{pct_arrow} {abs(price_chg):.2f}%</div>'
-        f'</div>'
-        f'<div class="metric-card mc-teal" style="grid-column: span 4;">'
-        f'<div class="metric-label">거래량 (MA20 대비)</div>'
-        f'<div class="metric-value">{_fmt_vol_ratio(vol_ma20_ratio)}</div>'
-        f'<div class="metric-delta {"delta-up" if vol_ma20_ratio >= 200 else "delta-neu"}">'
-        f'{"폭증" if vol_ma20_ratio >= 200 else ("보통" if vol_ma20_ratio >= 80 else "저조")}</div>'
-        f'</div>'
-        f'<div class="metric-card mc-rose" style="grid-column: span 4;">'
-        f'<div class="metric-label">당일 거래량</div>'
-        f'<div class="metric-value" style="font-size:1.15rem;">{int(today_data["Volume"]):,}주</div>'
-        f'</div>'
+        _v5d_stat("현재가", f'${today_data["Close"]:.2f}',
+                  f'<span class="{pct_cls}">{pct_arrow} {abs(price_chg):.2f}%</span>')
+        + _v5d_stat("거래량 · MA20 대비", _fmt_vol_ratio(vol_ma20_ratio),
+                    f'<span class="{"v5d-up" if vol_ma20_ratio >= 200 else ""}">{vol_word}</span>')
+        + _v5d_stat("당일 거래량", f'{int(today_data["Volume"]):,}주')
     )
-    end_html = (
-        f'<div class="metric-card mc-cyan" style="grid-column: span 3;">'
-        f'<div class="metric-label">RSI (14)</div>'
-        f'<div class="metric-value">{current_rsi:.1f}</div>'
-        f'<div class="metric-delta {rsi_color}">{rsi_status}</div>'
-        f'</div>'
-        f'{score_card_html}'
-    )
+    end_html = _v5d_stat("RSI (14)", f"{current_rsi:.1f}",
+                         f'<span class="{rsi_cls}">{rsi_status}</span>')
     return front_html, end_html
 
 
@@ -5955,64 +5967,70 @@ def calc_premarket_summary(ticker: str, hist: pd.DataFrame) -> dict:
 
 
 def render_daytrade_panel(ticker: str, hist, today, yesterday, info: dict):
-    """단타용 보조 지표 카드: 시간보정 RVOL, 유통주식수/플로트 회전율, 공매도, 가까운 저항, ATR 손절·손익비."""
-    ui_section_header(mono_icon_badge("target", color="#2E7CF6"),
-                      "단타 보조 분석", "icon-rose", "title-rose")
+    """단타 보조 분석 카드: 핵심 수치는 스탯 그리드, 재료·저항·경고는 행으로 표시.
+    계산·판정 기준은 기존과 동일하고 표시 형태만 바꾼다."""
     price = float(today["Close"])
-    rows = []
+    stats = []   # (라벨, 수치, 보조 문구, 색상 클래스)
+    rows = []    # (dot, HTML) — 경고·재료·저항처럼 문장형인 항목
 
     # 0) 단타 셋업 등급 (재료×수급×진입위치×손익비×거래가능성, 게이트 적용)
     su = compute_setup_for_ticker(ticker)
     if su:
-        gdot = {"A": "dot-up", "B": "dot-up", "C": "dot-yellow"}.get(su["grade"], "dot-down")
         cap_txt = f" · 상한 {su['cap']}점({_safe_html(su['cap_reason'])})" if su.get("cap") else ""
-        rows.append((gdot, f"<strong>셋업 {su['grade']}등급 · {su['score']:.0f}점</strong> ({_safe_html(su['setup'])}){cap_txt} — {_safe_html(su['why'])}"))
+        stats.append(("단타 셋업", f"{su['grade']}등급 · {su['score']:.0f}점",
+                      f"{_safe_html(su['setup'])}{cap_txt} — {_safe_html(su['why'])}",
+                      "v5d-up" if su["grade"] in ("A", "B") else ""))
         if su.get("warn"):
-            rows.append(("dot-down", f"<strong>경고</strong> {_safe_html(su['warn'])}"))
+            rows.append(("down", f"<strong>경고</strong> {_safe_html(su['warn'])}"))
 
     # 1) 시간보정 RVOL
     rv = calc_time_adjusted_rvol(ticker)
     if rv:
-        dot = "dot-up" if rv["rvol"] >= 5 else ("dot-yellow" if rv["rvol"] >= 2 else "dot-blue")
-        rows.append((dot, f"<strong>시간보정 RVOL {rv['rvol']:.1f}배</strong> — {rv['cutoff']}까지 누적 거래량을 "
-                          f"최근 {rv['n_days']}일 같은 시각 평균과 비교 (5배 이상이면 강한 수급)"))
+        stats.append(("시간보정 RVOL", f"{rv['rvol']:.1f}배",
+                      f"{rv['cutoff']}까지 누적 · 최근 {rv['n_days']}일 같은 시각 평균 대비 "
+                      f"(5배 이상이면 강한 수급)",
+                      "v5d-up" if rv["rvol"] >= 5 else ""))
     else:
-        rows.append(("dot-blue", "시간보정 RVOL — 1분봉 데이터를 가져오지 못했습니다"))
+        stats.append(("시간보정 RVOL", "—", "1분봉 데이터를 가져오지 못했습니다", ""))
 
     # 1-2) 프리마켓 갭 · 거래량 (기준: 전일 종가 대비 프리마켓 마지막 가격)
     pm = calc_premarket_summary(ticker, hist)
     if pm:
-        dot = "dot-up" if (pm["gap"] >= 5 and pm["volume"] >= 200_000) else ("dot-yellow" if pm["gap"] >= 0 else "dot-down")
-        rows.append((dot, f"<strong>프리마켓 갭 {pm['gap']:+.1f}%</strong> (전일 종가 ${pm['prev_close']:.2f} 대비) · "
-                          f"프리마켓 거래량 <strong>{pm['volume']:,}주</strong> · 프리마켓 고가 ${pm['high']:.2f}"
-                          f"{' — 갭 +5% · 거래량 20만 주 이상 충족' if dot == 'dot-up' else ''}"))
+        pm_ok = pm["gap"] >= 5 and pm["volume"] >= 200_000
+        stats.append(("프리마켓 갭", f"{pm['gap']:+.1f}%",
+                      f"거래량 {pm['volume']:,}주 · 고가 ${pm['high']:.2f} · "
+                      f"전일 종가 ${pm['prev_close']:.2f} 대비"
+                      f"{' · 갭 +5% · 거래량 20만 주 이상 충족' if pm_ok else ''}",
+                      "v5d-up" if pm_ok else ("v5d-down" if pm["gap"] < 0 else "")))
     else:
-        rows.append(("dot-blue", "프리마켓 거래 데이터 없음 (프리마켓 시간이 아니거나 거래 없음)"))
+        stats.append(("프리마켓 갭", "—", "프리마켓 거래 데이터 없음 (프리마켓 시간이 아니거나 거래 없음)", ""))
 
     # 2) 유통주식수 · 플로트 회전율 · 시총
     fl = info.get("floatShares") or 0
     if fl:
         turn = float(today["Volume"]) / fl * 100
         low_float = fl <= 20_000_000
-        dot = "dot-up" if (low_float and turn >= 100) else ("dot-yellow" if low_float else "dot-blue")
-        rows.append((dot, f"<strong>유통주식 {fl / 10_000:,.0f}만 주</strong>"
-                          f"{' (2천만 이하 · 저유통)' if low_float else ''} · "
-                          f"<strong>플로트 회전율 {turn:.0f}%</strong> (당일 거래량 ÷ 유통주식수)"))
+        stats.append(("플로트 회전율", f"{turn:.0f}%",
+                      f"유통주식 {fl / 10_000:,.0f}만 주"
+                      f"{' (2천만 이하 · 저유통)' if low_float else ''} · 당일 거래량 ÷ 유통주식수",
+                      "v5d-up" if (low_float and turn >= 100) else ""))
     else:
-        rows.append(("dot-blue", "유통주식수 정보 없음 — 플로트 회전율을 계산할 수 없습니다"))
+        stats.append(("플로트 회전율", "—", "유통주식수 정보 없음 — 계산할 수 없습니다", ""))
     mc = info.get("marketCap") or 0
     if mc:
-        rows.append(("dot-blue", f"시가총액 약 <strong>${mc / 1_000_000:,.0f}M</strong>"))
+        stats.append(("시가총액", f"${mc / 1_000_000:,.0f}M", "약 기준", ""))
 
     # 3) 공매도 비율 · 호가 스프레드 (공매도 데이터는 갱신이 느려 참고용)
     spf = info.get("shortPercentOfFloat")
     if spf:
-        rows.append(("dot-yellow" if spf >= 0.2 else "dot-blue",
-                     f"공매도 비율 <strong>{spf * 100:.1f}%</strong> (유통주식 대비, 갱신 느림 · 참고용)"))
+        stats.append(("공매도 비율", f"{spf * 100:.1f}%",
+                      "유통주식 대비 · 갱신 느림 · 참고용",
+                      "v5d-down" if spf >= 0.2 else ""))
     bid, ask = info.get("bid") or 0, info.get("ask") or 0
     if bid and ask and ask >= bid:
         spread = (ask - bid) / ((ask + bid) / 2) * 100
-        rows.append(("dot-yellow" if spread >= 1 else "dot-blue", f"호가 스프레드 <strong>{spread:.2f}%</strong> (넓을수록 체결 손실 큼)"))
+        stats.append(("호가 스프레드", f"{spread:.2f}%", "넓을수록 체결 손실 큼",
+                      "v5d-down" if spread >= 1 else ""))
 
     # 4) 재료(뉴스) 종류와 신선도 — 재료 없이 움직이는 종목은 끝나는 시점을 알 수 없어 위험
     cats = detect_catalysts(ticker)
@@ -6027,15 +6045,15 @@ def render_daytrade_panel(ticker: str, hist, today, yesterday, info: dict):
             title = _safe_html(c["title"])[:80]
             link = _safe_url(c["link"])
             if link:
-                title = f'<a href="{link}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">{title}</a>'
+                title = f'<a href="{link}" target="_blank" rel="noopener">{title}</a>'
             if not c["good"]:
-                dot = "dot-down"
+                dot = "down"
             else:
-                dot = "dot-up" if c["hours"] <= 24 else ("dot-yellow" if c["hours"] <= 72 else "dot-blue")
+                dot = "up" if c["hours"] <= 24 else "neu"
             rows.append((dot, f"<strong>{c['label']}</strong> · {c['age']} — {title}"))
     else:
-        rows.append(("dot-yellow", "최근 7일 안에 분류된 재료(FDA·계약·실적·오퍼링·애널리스트) 뉴스 없음 — "
-                                   "재료 없는 급등은 지속성을 확신하기 어렵습니다"))
+        rows.append(("neu", "최근 7일 안에 분류된 재료(FDA·계약·실적·오퍼링·애널리스트) 뉴스 없음 — "
+                            "재료 없는 급등은 지속성을 확신하기 어렵습니다"))
     try:
         offs = fetch_offering_history(ticker)
         if offs:
@@ -6043,62 +6061,56 @@ def render_daytrade_panel(ticker: str, hist, today, yesterday, info: dict):
             if pd.notna(d):
                 days_ago = max((pd.Timestamp.now(tz="UTC") - d).days, 0)
                 if days_ago <= 30:
-                    rows.append(("dot-down" if days_ago <= 7 else "dot-yellow",
-                                 f"<strong>오퍼링 관련 공시 {days_ago}일 전</strong> ({_safe_html(offs[0].get('type', ''))}) — 희석 위험, 원문 확인"))
+                    rows.append(("down" if days_ago <= 7 else "neu",
+                                 f"<strong>오퍼링 관련 공시 {days_ago}일 전</strong> "
+                                 f"({_safe_html(offs[0].get('type', ''))}) — 희석 위험, 원문 확인"))
     except Exception as _e:
         _log_err("render_daytrade_panel:offering", _e)
 
     # 5) 가까운 저항 + ATR 손절 / 손익비
     res = calc_near_resistances(ticker, price, today, yesterday)
     if res:
-        res_txt = " → ".join(f"{n} <strong>${v:.2f}</strong> (+{(v / price - 1) * 100:.1f}%)" for n, v in res[:4])
-        rows.append(("dot-blue", f"가까운 저항: {res_txt}"))
+        chips = "".join(
+            f'<span class="v5d-chip">{n} ${v:.2f} (+{(v / price - 1) * 100:.1f}%)</span>'
+            for n, v in res[:4])
+        rows.append(("neu", f'<strong>가까운 저항</strong>'
+                            f'<div class="v5d-chips" style="margin-top:6px;">{chips}</div>'))
     atr = calc_atr(hist)
     if atr > 0:
         stop = max(price - atr, 0.0)
-        msg = f"ATR(14) <strong>${atr:.2f}</strong> → ATR 1배 손절가 <strong>${stop:.2f}</strong> (-{atr / price * 100:.1f}%)"
+        note = f"ATR 1배 손절가 ${stop:.2f} (-{atr / price * 100:.1f}%)"
+        rr_cls = ""
         if res:
             rr = (res[0][1] - price) / atr
-            msg += f" · 첫 저항({res[0][0]})까지 손익비 <strong>{rr:.1f} : 1</strong>"
-        rows.append(("dot-up" if res and (res[0][1] - price) / atr >= 2 else "dot-yellow", msg))
+            note += f" · 첫 저항({res[0][0]})까지 손익비 {rr:.1f} : 1"
+            rr_cls = "v5d-up" if rr >= 2 else ""
+        stats.append(("ATR (14)", f"${atr:.2f}", note, rr_cls))
 
-    items = "".join(f'<div class="status-item"><div class="status-dot {d}"></div><div class="status-text">{t}</div></div>'
-                    for d, t in rows)
-    st.markdown(f'<div class="glass-card"><div class="status-row">{items}</div></div>', unsafe_allow_html=True)
-    st.caption("ATR 1배 손절과 손익비는 가격 변동폭 기준의 단순 계산입니다. 실제 손절가는 본인 매매 계획에 맞게 정하세요.")
-
+    cells = "".join(_v5d_stat(label, value, note, cls) for label, value, note, cls in stats)
+    body = f'<div class="v5d-grid">{cells}</div>'
+    if rows:
+        body += '<div style="margin-top:10px;">' + "".join(_v5d_row(d, t) for d, t in rows) + "</div>"
+    body += ('<div class="v5d-foot">ATR 1배 손절과 손익비는 가격 변동폭 기준의 단순 계산입니다. '
+             '실제 손절가는 본인 매매 계획에 맞게 정하세요.</div>')
+    st.markdown(_v5d_card("단타 보조 분석", body), unsafe_allow_html=True)
 
 def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
                                vol_ma20_ratio, trading_value_krw_eok, threshold_eok,
                                high_52w, low_52w, spike_df=None, offering_list=None,
                                nasdaq_compliance=None, top_cards_front="", top_cards_end=""):
-    """기술적 조건 & 수급 점검 + 차트 (탭1 또는 좌측 컬럼)
+    """종목 상세 화면 — 주제별 카드로 표시한다 (계산·판정은 기존과 동일).
 
-    top_cards_front/top_cards_end이 주어지면(모바일) 상단 요약 카드들을 이 함수의
-    metric-grid 앞/뒤에 각각 끼워 넣어 하나의 섹션으로 렌더링하고,
-    중국계/급등신호 배너는 그 뒤로 미뤄서 카드 섹션이 끊기지 않게 한다.
+    순서: 신호·주의 → 핵심 지표 → 나스닥 $1 규정 → 수급·기술 지표 →
+    매물대 저항 → 돌파 가능성 → 급등 전 매집 → 단타 보조 분석 →
+    합병·인수·파산 신호 → 급등/오퍼링 이력.
+    긴 설명 문장은 각 카드 아래 접이식(expander, 기본 접힘)에 그대로 둔다.
+    top_cards_front/top_cards_end는 '핵심 지표' 카드 그리드의 앞/뒤 스탯 셀이다.
     """
 
     # ── 종목 정보 조회 (국적 판별 등에 사용) ─────────────────────
     info = fetch_ticker_info(ticker_input)
     country = str(info.get("country") or "").strip()
     is_china = country in {"China", "Hong Kong"}
-
-    china_banner_html = ""
-    if is_china:
-        china_banner_html = f"""
-        <div class="china-banner">
-            <div class="china-banner-icon">CN</div>
-            <div>
-                <div class="china-banner-text">중국 기업 (China-based Company)</div>
-                <div class="china-banner-sub">본사 소재지: {_safe_html(country)} — VIE 구조, 회계 투명성, 규제 리스크 등을 반드시 확인하세요</div>
-            </div>
-        </div>
-        """
-
-    if not top_cards_front:
-        if china_banner_html:
-            st.markdown(china_banner_html, unsafe_allow_html=True)
 
     # ── 변수 계산 ────────────────────────────────────────────────
     pct_chg      = (today['Close'] - yesterday['Close']) / yesterday['Close'] * 100
@@ -6111,7 +6123,7 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
     _ma20        = calc_ma20_breakout(hist)
     _events      = detect_corporate_events(ticker_input)
 
-    # ── 급등 신호 배너 ────────────────────────────────────────
+    # ── 급등 신호 ─────────────────────────────────────────────
     alert_signals = []
     if vol_ma20_ratio >= 200:    alert_signals.append(f"거래량 MA20 대비 {_fmt_vol_ratio(vol_ma20_ratio)}")
     # 아래 4개는 스윙용(느린) 신호라 SHOW_SWING_SIGNALS=True일 때만 칩에 표시한다
@@ -6138,29 +6150,28 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
             tag = "" if ev["strong"] else " (관련 가능성)"
             alert_signals.append(f"{ev['kind']} 가능성{tag} — 뉴스+급등 동반")
 
-    alert_banner_html = ""
+    # ── 신호·주의 카드 (중국 기업 / 급등 신호 / 이벤트) ──────────
+    banner_rows = ""
+    if is_china:
+        banner_rows += _v5d_row(
+            "down", f"<strong>중국 기업</strong> (China-based Company) · 본사 소재지 {_safe_html(country)}"
+                    f"<div class='v5d-note'>VIE 구조, 회계 투명성, 규제 리스크 등을 반드시 확인하세요</div>")
     if alert_signals:
-        chips = "".join([f'<span class="signal-chip">{_safe_html(s)}</span>' for s in alert_signals])
-        alert_banner_html = f"""
-        <div class="alert-banner">
-            <div class="alert-icon">!</div>
-            <div>
-                <div class="alert-title">급등 신호 감지!</div>
-                <div class="alert-signals">{chips}</div>
-            </div>
-        </div>
-        """
+        chips = "".join(f'<span class="v5d-chip">{_safe_html(sig)}</span>' for sig in alert_signals)
+        banner_rows += _v5d_row(
+            "up", f'<strong>급등 신호 감지</strong>'
+                  f'<div class="v5d-chips" style="margin-top:6px;">{chips}</div>')
+    banner_rows += build_event_banner_html(_events)
+    if banner_rows:
+        st.markdown(_v5d_card("신호 · 주의", banner_rows), unsafe_allow_html=True)
 
-    alert_banner_html += build_event_banner_html(_events)
+    # ── 상장폐지 확정·청산·피인수 확정 경고 (리스크라 상단에) ──
+    render_delist_banner(ticker_input)
 
-    if not top_cards_front and alert_banner_html:
-        st.markdown(alert_banner_html, unsafe_allow_html=True)
-
-    # ── 메트릭 카드 ───────────────────────────────────────────────
+    # ── 핵심 지표 카드 ───────────────────────────────────────────
     gap_52w_high = ((high_52w - today['Close']) / high_52w) * 100
     gap_52w_low  = ((today['Close'] - low_52w) / low_52w) * 100
 
-    # ── 시가총액 & 유통주식수 조회 ───────────────────────────────
     MC_LOW  = 4_000_000
     MC_HIGH = 500_000_000
     FLOAT_MAX = 20_000_000
@@ -6190,88 +6201,164 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
         mc_star        = False
         shares_star    = False
 
-    mc_star_html     = ' <span style="color:#9CA3AF;font-size:1rem;vertical-align:middle;" title="소형주 최적 구간 ($4M~$500M)">★</span>' if mc_star else ""
-    shares_star_html = ' <span style="color:#9CA3AF;font-size:1rem;vertical-align:middle;" title="저부동주 조건 (20M주 이하)">★</span>' if shares_star else ""
+    mc_star_html     = ' <span style="color:#9CA3AF;" title="소형주 최적 구간 ($4M~$500M)">★</span>' if mc_star else ""
+    shares_star_html = ' <span style="color:#9CA3AF;" title="저부동주 조건 (20M주 이하)">★</span>' if shares_star else ""
 
-    st.markdown(f"""
-    <div class="metric-grid metric-grid-12">
-        {top_cards_front}
-        <div class="metric-card mc-indigo" style="grid-column: span 6;">
-            <div class="metric-label">시가총액</div>
-            <div class="metric-value" style="font-size:1.2rem;">{market_cap_str}{mc_star_html}</div>
-            <div class="metric-delta {"delta-up" if mc_star else "delta-neu"}">{"$4M~$500M 최적 구간 ✓" if mc_star else "Market Cap"}</div>
-        </div>
-        <div class="metric-card mc-rose" style="grid-column: span 6;">
-            <div class="metric-label">유통주식수 (Float Shares)</div>
-            <div class="metric-value" style="font-size:1.2rem;">{shares_str}{shares_star_html}</div>
-            <div class="metric-delta {"delta-up" if shares_star else "delta-neu"}">{"20M주 이하 저부동주 ✓" if shares_star else "Float Shares"}</div>
-        </div>
-        <div class="metric-card mc-rose" style="grid-column: span 3;">
-            <div class="metric-label">52주 최고가</div>
-            <div class="metric-value">${high_52w:.2f}</div>
-            <div class="metric-delta delta-neu">↓ {gap_52w_high:.1f}% 하단</div>
-        </div>
-        <div class="metric-card mc-cyan" style="grid-column: span 3;">
-            <div class="metric-label">52주 최저가</div>
-            <div class="metric-value">${low_52w:.2f}</div>
-            <div class="metric-delta delta-up">↑ {gap_52w_low:.1f}% 상단</div>
-        </div>
-        {top_cards_end}
-    </div>
-    """, unsafe_allow_html=True)
-
-    if top_cards_front:
-        if china_banner_html:
-            st.markdown(china_banner_html, unsafe_allow_html=True)
-        if alert_banner_html:
-            st.markdown(alert_banner_html, unsafe_allow_html=True)
+    stat_cells = (
+        top_cards_front
+        + _v5d_stat("시가총액", f"{market_cap_str}{mc_star_html}",
+                    '<span class="v5d-up">$4M~$500M 최적 구간 ✓</span>' if mc_star else "Market Cap")
+        + _v5d_stat("유통주식수", f"{shares_str}{shares_star_html}",
+                    '<span class="v5d-up">20M주 이하 저부동주 ✓</span>' if shares_star else "Float Shares")
+        + _v5d_stat("52주 최고가", f"${high_52w:.2f}", f"↓ {gap_52w_high:.1f}% 하단")
+        + _v5d_stat("52주 최저가", f"${low_52w:.2f}",
+                    f'<span class="v5d-up">↑ {gap_52w_low:.1f}% 상단</span>')
+        + top_cards_end
+    )
+    st.markdown(_v5d_card("핵심 지표", f'<div class="v5d-grid">{stat_cells}</div>'),
+                unsafe_allow_html=True)
 
     # ── 나스닥 $1 최소 호가 규정 준수 체크 ───────────────────────
     if nasdaq_compliance and nasdaq_compliance.get("applicable"):
         if nasdaq_compliance["phase"] == "notice_issued_est":
             days_left = nasdaq_compliance["days_left"]
             if days_left > 0:
-                dl_dot  = "dot-down" if days_left <= 30 else "dot-yellow"
                 dl_text = (
-                    f"<strong>나스닥 최소 호가($1) 결핍 상태 — 약 {nasdaq_compliance['streak_days']}영업일 연속 "
-                    f"$1 미만</strong><br>"
-                    f"결핍통지 추정일: <strong>{nasdaq_compliance['notice_date_est']}</strong> · "
-                    f"유예기간(180일) 만료 추정일: <strong>{nasdaq_compliance['deadline_est']}</strong> "
-                    f"(<strong>약 {days_left}일</strong> 남음)"
+                    f"<strong>나스닥 최소 호가($1) 결핍 상태</strong> — 약 {nasdaq_compliance['streak_days']}영업일 "
+                    f"연속 $1 미만 · 결핍통지 추정일 <strong>{nasdaq_compliance['notice_date_est']}</strong> · "
+                    f"유예기간(180일) 만료 추정일 <strong>{nasdaq_compliance['deadline_est']}</strong> "
+                    f"(약 <strong>{days_left}일</strong> 남음)"
                 )
             else:
-                dl_dot  = "dot-down"
                 dl_text = (
                     f"<strong>나스닥 최소 호가($1) 유예기간 만료 추정일 경과</strong> "
                     f"(추정 만료일: {nasdaq_compliance['deadline_est']}, {abs(days_left)}일 경과) — "
                     f"상장폐지 절차 또는 역병합(reverse split) 등 조치 여부 확인 필요"
                 )
-            st.markdown(f"""
-            <div class="glass-card">
-                <div class="status-row">
-                    <div class="status-item"><div class="status-dot {dl_dot}"></div><div class="status-text">{dl_text}</div></div>
-                </div>
-                <div style="font-size:0.7rem;color:rgba(156,163,175,0.55);margin-top:0.35rem;">
-                    실제 결핍통지 발송일은 공개 시세 데이터로 확인할 수 없어 30영업일 연속 미달 시점을 기준으로 추정한 값입니다. 참고용으로만 사용하세요.
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            dl_foot = ("실제 결핍통지 발송일은 공개 시세 데이터로 확인할 수 없어 30영업일 연속 미달 시점을 "
+                       "기준으로 추정한 값입니다. 참고용으로만 사용하세요.")
         else:
             days_to_notice = nasdaq_compliance["days_to_notice"]
-            st.markdown(f"""
-            <div class="glass-card">
-                <div class="status-row">
-                    <div class="status-item"><div class="status-dot dot-yellow"></div>
-                    <div class="status-text"><strong>$1 미만 거래 중</strong> — 연속 {nasdaq_compliance['streak_days']}영업일째.
-                    나스닥 결핍통지 기준(연속 30영업일)까지 <strong>약 {days_to_notice}영업일</strong> 남음</div></div>
-                </div>
-                <div style="font-size:0.7rem;color:rgba(156,163,175,0.55);margin-top:0.35rem;">
-                    Nasdaq Listing Rule 5550(a)(2) 기준 추정치이며, 실제 결핍통지 여부는 공식 공시를 확인하세요.
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            dl_text = (
+                f"<strong>$1 미만 거래 중</strong> — 연속 {nasdaq_compliance['streak_days']}영업일째 · "
+                f"나스닥 결핍통지 기준(연속 30영업일)까지 약 <strong>{days_to_notice}영업일</strong> 남음"
+            )
+            dl_foot = "Nasdaq Listing Rule 5550(a)(2) 기준 추정치이며, 실제 결핍통지 여부는 공식 공시를 확인하세요."
+        st.markdown(_v5d_card("나스닥 $1 규정",
+                              _v5d_row("down", dl_text) + f'<div class="v5d-foot">{dl_foot}</div>',
+                              risk=True),
+                    unsafe_allow_html=True)
 
-    # ── 악성매물대 분석 + 돌파 가능성 점검 (좌우 배열) ──────────
+    # ── 수급 · 기술 지표 카드 ────────────────────────────────────
+    vol_text = (f"<strong>거래량 폭증!</strong> MA20 대비 <strong>{_fmt_vol_ratio(vol_ma20_ratio)}</strong> "
+                f"(전일 대비 {vol_ratio:.0f}%)"
+                if vol_ma20_ratio >= 200
+                else f"거래량 MA20 대비 {_fmt_vol_ratio(vol_ma20_ratio)} (전일 대비 {vol_ratio:.0f}%)")
+    tv_text  = (f"<strong>거래대금 통과!</strong> 약 <strong>{trading_value_krw_eok:.0f}억 원</strong> 유입 "
+                f"(₩{fetch_usd_to_krw():,.0f} 기준)"
+                if trading_value_krw_eok >= threshold_eok
+                else f"거래대금 {trading_value_krw_eok:.0f}억 원 ({threshold_eok}억 이상 추천)")
+
+    if today['MA5'] > today['MA20'] > today['MA120']:
+        ma_dot, ma_short = "up", "완전 정배열"
+        ma_text = "<strong>완전 정배열</strong> — 강력한 상승 추세 유지 중"
+    elif today['Close'] > today['MA120'] and yesterday['Close'] <= yesterday['MA120']:
+        ma_dot, ma_short = "up", "120일선 돌파"
+        ma_text = "<strong>120일선 돌파!</strong> — 급등 초입 타점"
+    else:
+        ma_dot, ma_short = "neu", "이평선 밀집"
+        ma_text = f"이평선 밀집 — 에너지 응축 횡보 구간 &nbsp;|&nbsp; MA5 <strong>${today['MA5']:.1f}</strong> / MA20 <strong>${today['MA20']:.1f}</strong>"
+
+    ma20_dot_raw, ma20_txt = ma20_status(_ma20)
+    ma20_dot = {"dot-up": "up", "dot-down": "down"}.get(ma20_dot_raw, "neu")
+    if not _ma20.get("valid"):
+        ma20_short, ma20_note = "데이터 부족", f"{_ma20.get('n', 0)}일 / 최소 21일 필요"
+    elif _ma20["breakout"]:
+        ma20_short, ma20_note = "20일선 돌파", f"이격 {_ma20['gap_pct']:+.1f}%"
+    elif _ma20["breakdown"]:
+        ma20_short, ma20_note = "20일선 이탈", f"이격 {_ma20['gap_pct']:+.1f}% · MA20 ${_ma20['ma20']:,.2f}"
+    elif _ma20["recent"]:
+        ma20_short = f"돌파 {_ma20['days_since']}일 경과"
+        ma20_note = f"이격 {_ma20['gap_pct']:+.1f}%"
+    elif _ma20["gap_pct"] is not None and _ma20["gap_pct"] > 0:
+        ma20_short = f"20일선 위 {_ma20['days_above']}일째"
+        ma20_note = f"이격 {_ma20['gap_pct']:+.1f}%"
+    else:
+        need_pct = (_ma20["ma20"] / _ma20["close"] - 1) * 100 if _ma20.get("close") else 0.0
+        ma20_short, ma20_note = "20일선 아래", f"돌파까지 +{need_pct:.1f}% · MA20 ${_ma20['ma20']:,.2f}"
+
+    if rsi_val >= 70:
+        # 급등주는 일봉 RSI 70 이상이 정상(강한 모멘텀)이라 경고 대신 참고 문구만 표시
+        rsi_dot, rsi_txt = "neu", f"<strong>RSI {rsi_val:.1f}</strong> — 강세 모멘텀 구간 (급등주에서는 정상, 과열 판단은 5분봉 RSI로)"
+    elif rsi_val <= 30:
+        rsi_dot, rsi_txt = "neu", f"<strong>RSI {rsi_val:.1f} — 과매도</strong> (급등주에서는 매수 신호가 아님, 참고용)"
+    else:
+        rsi_dot, rsi_txt = "neu", f"RSI <strong>{rsi_val:.1f}</strong> — 중립 구간 (30~70)"
+
+    bb_range = today['BB_UPPER'] - today['BB_LOWER']
+    bb_pct   = (today['Close'] - today['BB_LOWER']) / bb_range * 100 if bb_range else 50
+    if today['Close'] >= today['BB_UPPER']:
+        bb_dot, bb_short = "neu", "상단 터치 · 과열"
+        bb_txt = f"<strong>볼린저 상단 터치 ({bb_pct:.0f}%)</strong> — 과열 구간"
+    elif today['Close'] <= today['BB_LOWER']:
+        bb_dot, bb_short = "up", "하단 터치 · 반등"
+        bb_txt = f"<strong>볼린저 하단 터치 ({bb_pct:.0f}%)</strong> — 반등 구간"
+    else:
+        bb_dot, bb_short = "neu", "밴드 내부"
+        bb_txt = f"밴드 내부 <strong>{bb_pct:.0f}%</strong> 위치 &nbsp;|&nbsp; 밴드폭 {today['BB_WIDTH']:.1f}%"
+
+    hist_val  = today['MACD_HIST']
+    prev_hist = yesterday['MACD_HIST']
+    if macd_cross:
+        mc_dot, mc_short = "up", "골든크로스"
+        mc_txt = "<strong>MACD 골든크로스 발생!</strong> — 상승 전환 신호"
+    elif macd_dead:
+        mc_dot, mc_short = "down", "데드크로스"
+        mc_txt = "<strong>MACD 데드크로스 발생</strong> — 하락 전환 주의"
+    elif hist_val > 0 and hist_val > prev_hist:
+        mc_dot, mc_short = "neu", "히스토그램 확대"
+        mc_txt = "MACD 히스토그램 확대 — 상승 모멘텀 강화"
+    else:
+        mc_dot, mc_short = "neu", "상승 배열" if macd_val > macd_sig_val else "약세 배열"
+        mc_txt = f"MACD <strong>{macd_val:.3f}</strong> / Signal <strong>{macd_sig_val:.3f}</strong> / Hist {hist_val:.3f}"
+
+    tech_cells = (
+        _v5d_stat("거래량 · MA20 대비", _fmt_vol_ratio(vol_ma20_ratio),
+                  f"{'폭증 · ' if vol_ma20_ratio >= 200 else ''}전일 대비 {vol_ratio:.0f}%",
+                  "v5d-up" if vol_ma20_ratio >= 200 else "")
+        + _v5d_stat("거래대금", f"{trading_value_krw_eok:.0f}억 원",
+                    (f"통과 · ₩{fetch_usd_to_krw():,.0f} 기준"
+                     if trading_value_krw_eok >= threshold_eok
+                     else f"{threshold_eok}억 이상 추천"),
+                    "v5d-up" if trading_value_krw_eok >= threshold_eok else "")
+        + _v5d_stat("이평선 배열", ma_short,
+                    f"MA5 ${today['MA5']:.1f} · MA20 ${today['MA20']:.1f}",
+                    "v5d-up" if ma_dot == "up" else "")
+        + _v5d_stat("20일선", ma20_short, ma20_note,
+                    "v5d-up" if ma20_dot == "up" else ("v5d-down" if ma20_dot == "down" else ""))
+        + _v5d_stat("볼린저밴드 위치", f"{bb_pct:.0f}%",
+                    f"{bb_short} · 밴드폭 {today['BB_WIDTH']:.1f}%",
+                    "v5d-up" if bb_dot == "up" else "")
+        + _v5d_stat("MACD", mc_short,
+                    f"{macd_val:.3f} / Signal {macd_sig_val:.3f} / Hist {hist_val:.3f}",
+                    "v5d-up" if mc_dot == "up" else ("v5d-down" if mc_dot == "down" else ""))
+    )
+    st.markdown(_v5d_card("수급 · 기술 지표", f'<div class="v5d-grid">{tech_cells}</div>',
+                          sub="스윙용 · 참고"),
+                unsafe_allow_html=True)
+    with st.expander("지표 상세 설명 보기", expanded=False):
+        detail_rows = (
+            _v5d_row("up" if vol_ma20_ratio >= 200 else "neu", vol_text)
+            + _v5d_row("up" if trading_value_krw_eok >= threshold_eok else "neu", tv_text)
+            + _v5d_row(ma_dot, ma_text)
+            + _v5d_row(ma20_dot, ma20_txt)
+            + _v5d_row(rsi_dot, rsi_txt)
+            + _v5d_row(bb_dot, bb_txt)
+            + _v5d_row(mc_dot, mc_txt)
+        )
+        st.markdown(detail_rows, unsafe_allow_html=True)
+
+    # ── 악성매물대 저항 + 돌파 가능성 ────────────────────────────
     supply_data = calc_supply_zones(
         hist, float(today['Close']),
         n_bins=supply_n_bins,
@@ -6284,89 +6371,8 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
         rsi_val=rsi_val, vol_ma20_ratio=vol_ma20_ratio,
         macd_val=macd_val, macd_sig_val=macd_sig_val, macd_cross=macd_cross,
     )
-    col_supply, col_breakout = st.columns(2, gap="medium")
-    with col_supply:
-        render_supply_zones(float(today['Close']), supply_data)
-
-        # ── 수급 체크 ────────────────────────────────────────────
-        ui_section_header(mono_icon_badge("bulb", color="#9CA3AF"), "실시간 자금 유입 체크", "icon-amber", "title-amber")
-
-        vol_dot  = "dot-up"  if vol_ma20_ratio >= 200 else "dot-yellow"
-        vol_text = (f"<strong>거래량 폭증!</strong> MA20 대비 <strong>{_fmt_vol_ratio(vol_ma20_ratio)}</strong> "
-                    f"(전일 대비 {vol_ratio:.0f}%)"
-                    if vol_ma20_ratio >= 200
-                    else f"거래량 MA20 대비 {_fmt_vol_ratio(vol_ma20_ratio)} (전일 대비 {vol_ratio:.0f}%)")
-        tv_dot   = "dot-up"  if trading_value_krw_eok >= threshold_eok else "dot-yellow"
-        tv_text  = (f"<strong>거래대금 통과!</strong> 약 <strong>{trading_value_krw_eok:.0f}억 원</strong> 유입 "
-                    f"<span style='color:rgba(156,163,175,0.5);font-size:0.75em;'>(₩{fetch_usd_to_krw():,.0f} 기준)</span>"
-                    if trading_value_krw_eok >= threshold_eok
-                    else f"거래대금 {trading_value_krw_eok:.0f}억 원 ({threshold_eok}억 이상 추천)")
-
-        st.markdown(f"""
-        <div class="glass-card">
-            <div class="status-row">
-                <div class="status-item"><div class="status-dot {vol_dot}"></div><div class="status-text">{vol_text}</div></div>
-                <div class="status-item"><div class="status-dot {tv_dot}"></div><div class="status-text">{tv_text}</div></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-
-        # ── 이동평균선 배열 ──────────────────────────────────────
-        ui_section_header(mono_icon_badge("trend", color="#9CA3AF"), "이동평균·보조지표 (스윙용 · 참고)", "icon-teal", "title-teal")
-
-        if today['MA5'] > today['MA20'] > today['MA120']:
-            ma_dot, ma_text = "dot-up", "<strong>완전 정배열</strong> — 강력한 상승 추세 유지 중"
-        elif today['Close'] > today['MA120'] and yesterday['Close'] <= yesterday['MA120']:
-            ma_dot, ma_text = "dot-up", "<strong>120일선 돌파!</strong> — 급등 초입 타점"
-        else:
-            ma_dot, ma_text = "dot-blue", f"이평선 밀집 — 에너지 응축 횡보 구간 &nbsp;|&nbsp; MA5 <strong>${today['MA5']:.1f}</strong> / MA20 <strong>${today['MA20']:.1f}</strong>"
-
-        ma20_dot, ma20_txt = ma20_status(_ma20)
-
-        if rsi_val >= 70:
-            # 급등주는 일봉 RSI 70 이상이 정상(강한 모멘텀)이라 경고 대신 참고 문구만 표시
-            rsi_dot, rsi_txt = "dot-blue", f"<strong>RSI {rsi_val:.1f}</strong> — 강세 모멘텀 구간 (급등주에서는 정상, 과열 판단은 5분봉 RSI로)"
-        elif rsi_val <= 30:
-            rsi_dot, rsi_txt = "dot-yellow", f"<strong>RSI {rsi_val:.1f} — 과매도</strong> (급등주에서는 매수 신호가 아님, 참고용)"
-        else:
-            rsi_dot, rsi_txt = "dot-blue",   f"RSI <strong>{rsi_val:.1f}</strong> — 중립 구간 (30~70)"
-
-        bb_range = today['BB_UPPER'] - today['BB_LOWER']
-        bb_pct   = (today['Close'] - today['BB_LOWER']) / bb_range * 100 if bb_range else 50
-        if today['Close'] >= today['BB_UPPER']:
-            bb_dot, bb_txt = "dot-yellow", f"<strong>볼린저 상단 터치 ({bb_pct:.0f}%)</strong> — 과열 구간"
-        elif today['Close'] <= today['BB_LOWER']:
-            bb_dot, bb_txt = "dot-up",  f"<strong>볼린저 하단 터치 ({bb_pct:.0f}%)</strong> — 반등 구간"
-        else:
-            bb_dot, bb_txt = "dot-blue",   f"밴드 내부 <strong>{bb_pct:.0f}%</strong> 위치 &nbsp;|&nbsp; 밴드폭 {today['BB_WIDTH']:.1f}%"
-
-        hist_val  = today['MACD_HIST']
-        prev_hist = yesterday['MACD_HIST']
-        if macd_cross:
-            mc_dot, mc_txt = "dot-up",  "<strong>MACD 골든크로스 발생!</strong> — 상승 전환 신호"
-        elif macd_dead:
-            mc_dot, mc_txt = "dot-down",    "<strong>MACD 데드크로스 발생</strong> — 하락 전환 주의"
-        elif hist_val > 0 and hist_val > prev_hist:
-            mc_dot, mc_txt = "dot-blue",   "MACD 히스토그램 확대 — 상승 모멘텀 강화"
-        else:
-            mc_dot, mc_txt = "dot-yellow", f"MACD <strong>{macd_val:.3f}</strong> / Signal <strong>{macd_sig_val:.3f}</strong> / Hist {hist_val:.3f}"
-
-        st.markdown(f"""
-        <div class="glass-card">
-            <div class="status-row">
-                <div class="status-item"><div class="status-dot {ma_dot}"></div><div class="status-text">{ma_text}</div></div>
-                <div class="status-item"><div class="status-dot {ma20_dot}"></div><div class="status-text">{ma20_txt}</div></div>
-                <div class="status-item"><div class="status-dot {rsi_dot}"></div><div class="status-text">{rsi_txt}</div></div>
-                <div class="status-item"><div class="status-dot {bb_dot}"></div><div class="status-text">{bb_txt}</div></div>
-                <div class="status-item"><div class="status-dot {mc_dot}"></div><div class="status-text">{mc_txt}</div></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    with col_breakout:
-        render_breakout_probability(breakout_calc)
-
-    # ── 상장폐지 확정·청산·피인수 확정 경고 ──
-    render_delist_banner(ticker_input)
+    render_supply_zones(float(today['Close']), supply_data)
+    render_breakout_probability(breakout_calc)
 
     # ── 급등 전 매집 · 돌파 임박 (변동성 축소 · 거래량 선행 · 20일선 직전) ──
     render_prebreakout_panel(hist)
@@ -6377,70 +6383,49 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
     # ── 합병·인수·파산 이벤트 신호 ─────────────────────────────
     render_event_signals(_events)
 
-    # ── 급등 이력 / 오퍼링 이력 (좌우 배치) ─────────────────
-    col_spike, col_offering = st.columns(2, gap="medium")
+    # ── 급등 이력 / 오퍼링 이력 ──────────────────────────────────
+    history_rows = ""
+    if spike_df is not None and not spike_df.empty:
+        _latest_idx, _latest = spike_df.index[0], spike_df.iloc[0]
+        history_rows += _v5d_row(
+            "up", f"<strong>하루 +100% 급등 총 {len(spike_df)}회</strong> · 최근 {_latest_idx.date()} "
+                  f"<span class='v5d-up'>▲ {_latest['PctChange']:.1f}%</span> (종가 ${_latest['Close']:.2f})")
+    else:
+        history_rows += _v5d_row(
+            "neu", "하루 +100% 급등 이력 없음 (상장 이후 조회 가능한 전체 기간 기준)")
+    if offering_list:
+        _o0 = offering_list[0]
+        history_rows += _v5d_row(
+            "neu", f"<strong>오퍼링 관련 공시 총 {len(offering_list)}건</strong> · 최근 "
+                   f"{_safe_html(_o0['date'])} {_safe_html(_o0['type'])}")
+    else:
+        history_rows += _v5d_row(
+            "neu", "오퍼링 관련 공시 이력 없음 (S-1 / S-3 / 424B 계열 조회 기준)")
+    st.markdown(_v5d_card("급등 · 오퍼링 이력", history_rows), unsafe_allow_html=True)
 
-    with col_spike:
-        ui_section_header(mono_icon_badge("rocket", color="#2E7CF6"), "하루 100%+ 급등 이력", "icon-rose", "title-rose")
-        if spike_df is not None and not spike_df.empty:
+    if spike_df is not None and not spike_df.empty:
+        with st.expander(f"급등 이력 전체 보기 (최근 {min(len(spike_df), 15)}건)", expanded=False):
             rows_html = ""
             for dt_idx, row in spike_df.head(15).iterrows():
-                rows_html += (
-                    f"<div class='status-item'><div class='status-dot dot-up'></div>"
-                    f"<div class='status-text'>{dt_idx.date()} — 종가 ${row['Close']:.2f} "
-                    f"<strong style='color:#FF3B30;'>▲ {row['PctChange']:.1f}%</strong> "
-                    f"(거래량 {int(row['Volume']):,})</div></div>"
-                )
-            more_note = (f"<div style='font-size:0.7rem;color:rgba(156,163,175,0.55);margin-top:0.35rem;'>"
-                          f"총 {len(spike_df)}회 중 최근 15건 표시</div>" if len(spike_df) > 15 else "")
-            st.markdown(f"""
-            <div class="glass-card">
-                <div class="status-row" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
-                    {rows_html}
-                </div>
-                {more_note}
-            </div>
-            """, unsafe_allow_html=True)
-        else:
-            st.markdown("""
-            <div class="glass-card">
-                <div class="status-row">
-                    <div class="status-item"><div class="status-dot dot-blue"></div>
-                    <div class="status-text">상장 이후 하루 +100% 이상 급등 이력이 없습니다 (조회 가능한 전체 기간 기준)</div></div>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
-
-    with col_offering:
-        ui_section_header(mono_icon_badge("doc", color="#9CA3AF"), "오퍼링(유상증자) 관련 공시 이력", "icon-amber", "title-amber")
-        if offering_list:
+                rows_html += _v5d_row(
+                    "up", f"{dt_idx.date()} — 종가 ${row['Close']:.2f} "
+                          f"<span class='v5d-up'><strong>▲ {row['PctChange']:.1f}%</strong></span> "
+                          f"(거래량 {int(row['Volume']):,})")
+            if len(spike_df) > 15:
+                rows_html += f'<div class="v5d-foot">총 {len(spike_df)}회 중 최근 15건 표시</div>'
+            st.markdown(rows_html, unsafe_allow_html=True)
+    if offering_list:
+        with st.expander(f"오퍼링 공시 전체 보기 (최근 {min(len(offering_list), 3)}건)", expanded=False):
             rows_html = ""
             for o in offering_list[:3]:
                 _ou = _safe_url(o.get("url"))
-                link_html = f"<a class='news-link' href='{_ou}' target='_blank'>공시 원문 →</a>" if _ou else ""
-                rows_html += (
-                    f"<div class='status-item'><div class='status-dot dot-yellow'></div>"
-                    f"<div class='status-text'>{_safe_html(o['date'])} &nbsp;<strong>{_safe_html(o['type'])}</strong> — {_safe_html(o['title'])} {link_html}</div></div>"
-                )
-            more_note = (f"<div style='font-size:0.7rem;color:rgba(156,163,175,0.55);margin-top:0.35rem;'>"
-                          f"총 {len(offering_list)}건 중 최근 3건 표시</div>" if len(offering_list) > 3 else "")
-            st.markdown(f"""
-            <div class="glass-card">
-                <div class="status-row" style="flex-direction:column;align-items:stretch;gap:0.5rem;">
-                    {rows_html}
-                </div>
-                {more_note}
-            </div>
-            """, unsafe_allow_html=True)
-        else:
-            st.markdown("""
-            <div class="glass-card">
-                <div class="status-row">
-                    <div class="status-item"><div class="status-dot dot-blue"></div>
-                    <div class="status-text">S-1 / S-3 / 424B 계열 오퍼링 관련 공시 이력이 조회되지 않았습니다</div></div>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+                link_html = f" <a href='{_ou}' target='_blank' rel='noopener'>공시 원문 →</a>" if _ou else ""
+                rows_html += _v5d_row(
+                    "neu", f"{_safe_html(o['date'])} &nbsp;<strong>{_safe_html(o['type'])}</strong> "
+                           f"— {_safe_html(o['title'])}{link_html}")
+            if len(offering_list) > 3:
+                rows_html += f'<div class="v5d-foot">총 {len(offering_list)}건 중 최근 3건 표시</div>'
+            st.markdown(rows_html, unsafe_allow_html=True)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -7140,17 +7125,19 @@ def render_excluded_expander(state_key: str):
 
 
 def render_delist_banner(ticker: str):
-    """종목 상세 화면 상단 경고 배너 (설정과 무관하게 항상 표시)."""
+    """종목 상세 화면 경고 카드 (설정과 무관하게 항상 표시)."""
     res = detect_delisting(ticker)
     if res:
         link = _safe_url(res.get("link", ""))
         link_html = f' · <a href="{link}" target="_blank" rel="noopener">원문 →</a>' if link else ""
-        st.markdown(
-            f'<div class="split-banner"><div class="split-banner-title">{_safe_html(res["label"])} 감지 '
-            f'({_safe_html(res["source"])} · {_safe_html(res["date"])})</div>'
-            f'<div>{_safe_html(res["title"])}{link_html}</div>'
-            f'<div style="font-size:0.8rem;opacity:0.7;margin-top:0.3rem;">키워드 기반 자동 판정이라 원문 확인이 필요합니다. '
-            f'이 종목의 점수는 신뢰하지 마세요.</div></div>', unsafe_allow_html=True)
+        body = (
+            _v5d_row("down", f"<strong>{_safe_html(res['label'])} 감지</strong> "
+                             f"({_safe_html(res['source'])} · {_safe_html(res['date'])})")
+            + _v5d_row("neu", f"{_safe_html(res['title'])}{link_html}")
+            + '<div class="v5d-foot">키워드 기반 자동 판정이라 원문 확인이 필요합니다. '
+              '이 종목의 점수는 신뢰하지 마세요.</div>'
+        )
+        st.markdown(_v5d_card("상장폐지·청산 경고", body, risk=True), unsafe_allow_html=True)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -9269,23 +9256,26 @@ def render_unified_scanner():
 
 
 def render_prebreakout_panel(hist: pd.DataFrame):
-    """종목 상세 화면: 돌파 임박 점수의 구성요소를 보여주는 카드."""
+    """종목 상세 화면: 돌파 임박 점수 구성요소 카드 (단계·점수 + 4개 요소 스탯)."""
     res = calc_prebreakout_score(hist)
     if not res:
         return
-    ui_section_header(mono_icon_badge("target", color="#9CA3AF"), "급등 전 매집 · 돌파 임박", "icon-violet", "title-violet")
-    m, f = res["metrics"], res["factors"]
-    sdot = {"임박": "dot-up", "준비": "dot-up", "관찰": "dot-yellow"}.get(res["stage"], "dot-blue")
+    f = res["factors"]
+    sdot = {"임박": "up", "준비": "up", "관찰": "neu"}.get(res["stage"], "neu")
     cap_txt = f" · 상한 {res['cap']}점({_safe_html(res['cap_reason'])})" if res.get("cap") else ""
-    rows = [
-        (sdot, f"<strong>{res['stage']} · {res['score']:.0f}점</strong>{cap_txt} — {_safe_html(res['why'])}"),
-        ("dot-blue", f"변동성 축소 {f['contraction']:.2f} · 거래량 선행 {f['accumulation']:.2f} · "
-                     f"20일선 직전 {f['ma20']:.2f} · 미과열 {f['notext']:.2f} (각 0~1, 곱셈형이라 낮은 항목이 점수를 끌어내림)"),
-    ]
+    body = _v5d_row(sdot, f"<strong>{res['stage']} · {res['score']:.0f}점</strong>{cap_txt} "
+                          f"— {_safe_html(res['why'])}")
+    cells = (
+        _v5d_stat("변동성 축소", f"{f['contraction']:.2f}")
+        + _v5d_stat("거래량 선행", f"{f['accumulation']:.2f}")
+        + _v5d_stat("20일선 직전", f"{f['ma20']:.2f}")
+        + _v5d_stat("미과열", f"{f['notext']:.2f}")
+    )
+    body += f'<div class="v5d-grid" style="margin-top:10px;">{cells}</div>'
+    body += '<div class="v5d-foot">각 요소 0~1 · 곱셈형이라 낮은 항목이 점수를 끌어내립니다.</div>'
     if res["warn"]:
-        rows.append(("dot-down", f"<strong>경고</strong> {_safe_html(res['warn'])}"))
-    items = "".join(f'<div class="status-item"><div class="status-dot {d}"></div><div class="status-text">{t}</div></div>' for d, t in rows)
-    st.markdown(f'<div class="glass-card"><div class="status-row">{items}</div></div>', unsafe_allow_html=True)
+        body += _v5d_row("down", f"<strong>경고</strong> {_safe_html(res['warn'])}")
+    st.markdown(_v5d_card("급등 전 매집 · 돌파 임박", body), unsafe_allow_html=True)
 
 
 
@@ -9555,13 +9545,6 @@ if st.session_state.get("has_searched"):
                 f'<div class="v5-tick-label" style="left:{p}%">{lbl} {p}</div>'
                 for p, lbl in ((45, "관찰"), (60, "준비"), (75, "임박"))
             )
-            _score_html = (
-                '<div class="v5-score">'
-                f'<div class="v5-score-num">{_score_txt}<span class="v5-score-unit">점</span></div>'
-                f'<div class="v5-stage">{_stage_txt}</div>'
-                f'<div class="v5-scale"><div class="v5-scale-fill" style="width:{_fill}%"></div>{_ticks}</div>'
-                '</div>'
-            )
             # 경고는 상한 사유를 맨 앞에 둔다 ("20일선 하락 중"보다 "이미 급등"이 먼저 보여야 한다)
             _warns = [w for w in _warn_txt.split(" · ") if w] if _warn_txt else []
             if _cap_reason:
@@ -9595,43 +9578,51 @@ if st.session_state.get("has_searched"):
                     f'<p class="v5-line">프리마켓 갭 <strong>{float(_pm["gap"]):+.1f}%</strong>'
                     f' · 프리마켓 거래량 <strong>{int(_pm["volume"]):,}주</strong></p>'
                 )
-            _sum_html = (
-                '<div class="v5-summary">'
-                f'<p class="v5-line"><strong>오늘 {pct_change_now:+.1f}%</strong> · 거래량 20일 평균 대비 <span class="num">{_fmt_vol_ratio(vol_ma20_ratio)}</span></p>'
+            # 점수 + 핵심 요약을 히어로 카드 1장으로 합친다 (가격·등락·점수·등급·주의 한눈에)
+            _price_cls = "v5d-up" if pct_change_now >= 0 else "v5d-down"
+            _hero_html = (
+                '<div class="v5d-card v5d-hero">'
+                '<div class="v5d-hero-top">'
+                '<div><div class="v5d-label">돌파 임박 점수</div>'
+                f'<div class="v5d-score-num">{_score_txt}<span>점</span></div>'
+                f'<div><span class="v5-stage">{_safe_html(_stage_txt)}</span></div></div>'
+                '<div class="v5d-hero-lines">'
+                f'<div class="v5d-label">{_safe_html(active_ticker)} · 핵심 요약</div>'
+                f'<p class="v5-line"><strong>${float(today["Close"]):.2f}</strong> '
+                f'<span class="{_price_cls}"><strong>오늘 {pct_change_now:+.1f}%</strong></span>'
+                f' · 거래량 20일 평균 대비 {_fmt_vol_ratio(vol_ma20_ratio)}</p>'
                 + _setup_line
                 + _pm_line
                 + _caution_html
-                + '<p class="v5-guide">점수는 후보를 고르기 위한 참고값입니다. 아래 상세 분석과 함께 보고 판단하세요.</p>'
+                + '</div></div>'
+                f'<div class="v5-scale"><div class="v5-scale-fill" style="width:{_fill}%"></div>{_ticks}</div>'
+                '<p class="v5-guide">점수는 후보를 고르기 위한 참고값입니다. 아래 상세 분석과 함께 보고 판단하세요.</p>'
                 '</div>'
             )
-            _vc1, _vc2 = st.columns([1, 2], gap="large")
-            with _vc1:
-                st.markdown(_score_html, unsafe_allow_html=True)
-            with _vc2:
-                st.markdown(_sum_html, unsafe_allow_html=True)
-            top_cards_front, top_cards_end = build_top_summary_cards_html(
-                today, yesterday, hist, vol_ma20_ratio, score=ticker_score
-            )
-            render_technical_analysis(
-                active_ticker, hist, today, yesterday,
-                vol_ratio, vol_ma20_ratio,
-                trading_value_krw_eok, TRADING_THRESHOLD,
-                high_52w, low_52w,
-                spike_df, offering_list, nasdaq_compliance,
-                top_cards_front=top_cards_front, top_cards_end=top_cards_end,
-            )
-            st.markdown("---")
-            info_view = st.segmented_control(
-                "정보 보기",
-                ["뉴스 & 호재", "소셜 미디어", "차트 해석"],
-                default="뉴스 & 호재",
-                required=True,
-                key="info_view",
-                label_visibility="collapsed",
-            )
-            if info_view == "뉴스 & 호재":
-                render_news_section(active_ticker)
-            elif info_view == "소셜 미디어":
-                render_social_section(active_ticker)
-            else:
-                render_chart_interpretation(active_ticker, hist, float(today['Close']))
+            with st.container(key="ticker_detail"):
+                st.markdown(_hero_html, unsafe_allow_html=True)
+                top_cards_front, top_cards_end = build_top_summary_cards_html(
+                    today, yesterday, hist, vol_ma20_ratio, score=ticker_score
+                )
+                render_technical_analysis(
+                    active_ticker, hist, today, yesterday,
+                    vol_ratio, vol_ma20_ratio,
+                    trading_value_krw_eok, TRADING_THRESHOLD,
+                    high_52w, low_52w,
+                    spike_df, offering_list, nasdaq_compliance,
+                    top_cards_front=top_cards_front, top_cards_end=top_cards_end,
+                )
+                info_view = st.segmented_control(
+                    "정보 보기",
+                    ["뉴스 & 호재", "소셜 미디어", "차트 해석"],
+                    default="뉴스 & 호재",
+                    required=True,
+                    key="info_view",
+                    label_visibility="collapsed",
+                )
+                if info_view == "뉴스 & 호재":
+                    render_news_section(active_ticker)
+                elif info_view == "소셜 미디어":
+                    render_social_section(active_ticker)
+                else:
+                    render_chart_interpretation(active_ticker, hist, float(today['Close']))
