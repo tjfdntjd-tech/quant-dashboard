@@ -991,6 +991,91 @@ def fetch_ticker_info(ticker: str) -> dict:
         _log_err("fetch_ticker_info", _e)
         return {}
 
+@st.cache_data(ttl=60, show_spinner=False)
+def fetch_display_quote(ticker: str) -> dict:
+    """종목 카드 표시 전용 최신가 — 프리마켓/애프터/데이장 시간외 체결까지 반영한다.
+
+    분석·점수 입력(hist)은 건드리지 않는다. 소스는 Yahoo 1분봉(prepost)의
+    마지막 체결 + info의 pre/postMarketPrice. 야간 ATS(토스 데이마켓,
+    20:00~04:00 ET) 체결은 Yahoo에 안 잡히므로, 그 시간대에는 마지막
+    애프터 체결가와 시각을 '데이장 미반영' 라벨과 함께 돌려준다.
+    반환: {price, base, pct, label, asof, note} 또는 {} (실패 시)."""
+    try:
+        tk = yf.Ticker(ticker)
+        info = tk.info or {}
+        bars = tk.history(period="5d", interval="1m", prepost=True)
+    except Exception as _e:
+        _log_err("fetch_display_quote:" + ticker, _e)
+        return {}
+    try:
+        now_et = pd.Timestamp.now(tz="America/New_York")
+        reg = float(info.get("regularMarketPrice") or 0)
+        prev = float(info.get("regularMarketPreviousClose") or 0)
+        pre = float(info.get("preMarketPrice") or 0)
+        post = float(info.get("postMarketPrice") or 0)
+        state = str(info.get("marketState") or "").upper()
+
+        bar_px, bar_ts = 0.0, None
+        if bars is not None and not bars.empty:
+            bars = bars.dropna(subset=["Close"])
+            if not bars.empty:
+                bar_px = float(bars["Close"].iloc[-1])
+                bar_ts = pd.Timestamp(bars.index[-1])
+                if bar_ts.tzinfo is None:
+                    bar_ts = bar_ts.tz_localize("America/New_York")
+                else:
+                    bar_ts = bar_ts.tz_convert("America/New_York")
+
+        def _session_of(ts):
+            m = ts.hour * 60 + ts.minute
+            if 240 <= m < 570:
+                return "프리마켓"
+            if 570 <= m < 960:
+                return "정규장"
+            if 960 <= m < 1200:
+                return "애프터"
+            return "데이장"
+
+        now_m = now_et.hour * 60 + now_et.minute
+        price, base, label, note = 0.0, 0.0, "", ""
+        if state == "REGULAR" or (now_et.weekday() < 5 and 570 <= now_m < 960):
+            price = bar_px if (bar_ts is not None and bar_ts.date() == now_et.date()) else reg
+            base, label = prev, "정규장"
+        elif 240 <= now_m < 570 and now_et.weekday() < 5:
+            # 프리마켓: info preMarketPrice 우선, 없으면 마지막 프리마켓 봉
+            price = pre or (bar_px if bar_ts is not None and _session_of(bar_ts) == "프리마켓"
+                            and bar_ts.date() == now_et.date() else 0.0)
+            base, label = reg, "프리마켓"
+            if not price:
+                price, label = reg, "전일 종가"
+                note = "프리마켓 체결 없음"
+        elif 960 <= now_m < 1200 and now_et.weekday() < 5:
+            price = post or bar_px
+            base, label = reg, "애프터"
+        else:
+            # 야간(데이장)·주말: Yahoo는 야간 ATS 체결을 주지 않는다.
+            # 마지막 봉이 야간 시간대면 데이장 체결로 보고, 아니면 애프터 종가로 정직하게 라벨링.
+            if bar_ts is not None and _session_of(bar_ts) == "데이장" and bar_px > 0:
+                price, base, label = bar_px, reg, "데이장"
+            elif post > 0 or bar_px > 0:
+                price = post or bar_px
+                base, label = reg, "애프터 종가"
+                note = "데이장(야간) 미반영" if now_et.weekday() < 5 else "주말 · 마지막 체결"
+            else:
+                price, base, label = reg, prev, "전일 종가"
+        if price <= 0:
+            return {}
+        pct = (price / base - 1) * 100 if base > 0 else None
+        asof = ""
+        if bar_ts is not None and label != "정규장":
+            asof = bar_ts.tz_convert("Asia/Seoul").strftime("%m/%d %H:%M KST")
+        return {"price": price, "base": base, "pct": pct, "label": label,
+                "asof": asof, "note": note}
+    except Exception as _e:
+        _log_err("fetch_display_quote:" + ticker, _e)
+        return {}
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def fetch_spike_history(ticker: str) -> pd.DataFrame:
     """
@@ -5125,6 +5210,9 @@ html body .stApp .st-key-run_unified.stButton button:hover{
 .v5d-hero .v5-guide{font-size:12px;margin:0;}
 /* ── 트레이딩 카드 한 장 (포켓몬 카드처럼 핵심이 한 장에, .v5tc-*) ──
  * 테두리 색 = 돌파 단계(임박 금/준비 은/관찰 동/그 외 흑연), 등락 색 규칙과 분리 */
+/* 상단 툴바(Share·별·메뉴)가 카드 위에 겹쳐 보이지 않게: 헤더에 불투명 배경 + 본문 상단 여백 */
+[data-testid="stHeader"]{background:rgba(0,0,0,0.92)!important;backdrop-filter:blur(6px);}
+[data-testid="stMainBlockContainer"]{padding-top:3.4rem!important;}
 .v5tc-wrap{max-width:520px;margin:0 auto 14px;}
 .v5tc{position:relative;border-radius:22px;padding:3px;overflow:hidden;
   background:linear-gradient(145deg,#6B7280,#2A2A2A 40%,#9CA3AF 70%,#1F1F1F);
@@ -5153,12 +5241,14 @@ html body .stApp .st-key-run_unified.stButton button:hover{
 .v5tc-art{position:relative;margin:14px 0 12px;border-radius:14px;padding:14px 16px 10px;
   border:1px solid rgba(255,255,255,0.14);overflow:hidden;
   background:linear-gradient(160deg,#1B2432 0%,#10151F 60%,#0B0F16 100%);}
+.v5tc-art-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
 .v5tc-price{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-0.02em;
   font-variant-numeric:tabular-nums;}
-.v5tc-pct{font-size:18px;font-weight:800;margin-left:8px;font-variant-numeric:tabular-nums;}
-.v5tc-art-sub{font-size:12px;color:#9CA3AF;margin-top:2px;}
+.v5tc-pct{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.v5tc-art-sub{font-size:12px;color:#9CA3AF;margin-top:4px;line-height:1.5;}
 .v5tc-spark{display:block;width:100%;height:56px;margin-top:8px;}
-.v5tc-badge{position:absolute;top:12px;right:12px;padding:4px 10px;border-radius:999px;
+/* 배지는 절대배치 대신 가격 행 오른쪽에 흐름 배치 — 등락 글자와 겹치지 않게 */
+.v5tc-badge{margin-left:auto;padding:4px 10px;border-radius:999px;
   font-size:12px;font-weight:800;background:rgba(0,0,0,0.55);
   border:1px solid rgba(255,255,255,0.22);color:#FFFFFF;white-space:nowrap;}
 .v5tc-moves{border-top:1px solid rgba(255,255,255,0.10);}
@@ -5176,9 +5266,11 @@ html body .stApp .st-key-run_unified.stButton button:hover{
 .v5tc-stat .v5d-label{margin:0;}
 .v5tc-stat-val{font-size:16px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.v5tc-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;
-  font-size:11px;color:#9CA3AF;}
-.v5tc .v5-scale{margin:16px 4px 22px;}
+.v5tc-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-top:2px;
+  font-size:11px;color:#9CA3AF;line-height:1.5;}
+/* 눈금 라벨(관찰 45 등)이 아래 안내 문구와 겹치지 않게 스케일 아래 여백 확보 */
+.v5tc .v5-scale{margin:18px 4px 38px;}
+.v5tc .v5-tick-label{font-size:11px;}
 @media (max-width:640px){
   .v5tc-inner{padding:14px 14px 12px;}
   .v5tc-ticker{font-size:28px;}
@@ -5200,6 +5292,246 @@ html body .stApp .st-key-run_unified.stButton button:hover{
   .v5d-score-num{font-size:34px;}
   .v5d-hero-lines .v5-line{font-size:14px;}
 }
+"""
+
+
+BRIGHT_THEME_CSS = r"""
+/* ════════════════════════════════════════════════════════════════
+   BRIGHT HOLO — 밝고 화려한 최종 테마 (포켓몬 카드처럼 선명한 색감)
+   · 배경: 크림/하늘/핑크 그라데이션, 카드: 흰색 + 컬러 그림자
+   · 상승 #FF3B30 / 하락 #2E7CF6 유지 — 큰 글씨·채움·테두리는 원색 그대로,
+     작은 글씨는 밝은 배경 대비 4.5:1을 위해 같은 계열 진한 톤(#D92D20/#1565D8)
+   · 검색 카드·스캔 실행 버튼 스타벅스 틸 #00704A 유지
+   · 섹터 히트맵 솔리드 타일 색상 규칙 무변경 (인라인 색상 그대로)
+   ════════════════════════════════════════════════════════════════ */
+:root{
+  --m-bg:#FFF7E6; --m-card:#FFFFFF; --m-line:rgba(23,35,59,0.12); --m-line-2:rgba(23,35,59,0.08);
+  --m-ink:#17233B; --m-sub:#33415E; --m-mute:#52607A;
+  --m-accent:#FF3B30; --m-up:#D92D20; --m-down:#1565D8;
+  --m-up-bg:rgba(255,59,48,0.10); --m-up-line:rgba(255,59,48,0.40);
+  --m-down-bg:rgba(46,124,246,0.10); --m-down-line:rgba(46,124,246,0.40);
+  --m-warn:#8A5A00; --m-warn-bg:rgba(255,203,5,0.18); --m-warn-line:rgba(184,134,11,0.45);
+  --m-info:#17233B; --m-info-bg:rgba(46,124,246,0.10); --m-info-line:rgba(46,124,246,0.35);
+  --pm-bg:#FFF7E6; --pm-surface:#FFFFFF; --pm-surface-soft:#FFFDF7;
+  --pm-text:#17233B; --pm-text-2:#52607A; --pm-text-3:#52607A;
+  --pm-border:rgba(23,35,59,0.12);
+}
+html,body,[data-testid="stAppViewContainer"],.stApp{
+  background:linear-gradient(160deg,#FFF3D6 0%,#E8F4FF 42%,#FFEAF3 78%,#FFF7E6 100%) !important;
+  background-attachment:fixed !important;color:#17233B !important;}
+[data-testid="stHeader"]{background:rgba(255,255,255,0.88) !important;backdrop-filter:blur(8px);}
+[data-testid="stToolbar"],[data-testid="stToolbar"] *,[data-testid="stHeader"] button,
+[data-testid="stHeader"] button *,[data-testid="stSidebarCollapseButton"] *,
+[data-testid="stExpandSidebarButton"] *{color:#17233B !important;fill:#17233B !important;opacity:1 !important;}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#FFFFFF,#FFF3D6) !important;
+  border-right:1px solid rgba(23,35,59,0.12) !important;}
+[data-testid="stSidebar"] :is(label,p,span,h1,h2,h3,li,small,a,div){color:#17233B !important;}
+body,.stApp,h1,h2,h3,h4{color:#17233B !important;}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] *{color:#52607A !important;}
+.stMarkdown p,.stMarkdown span,.stMarkdown li{color:#17233B;}
+[data-testid="stWidgetLabel"],[data-testid="stWidgetLabel"] *,label{color:#17233B !important;}
+/* 인라인 하드코딩 흰/회색 글자 → 밝은 배경용 잉크 (히트맵 타일 내부 제외) */
+[style*="color:#FFFFFF"]:not(.sector-cell):not(.sector-cell *),
+[style*="color: #FFFFFF"]:not(.sector-cell):not(.sector-cell *),
+[style*="color:#fff"]:not(.sector-cell):not(.sector-cell *){color:#17233B !important;}
+[style*="color:#9CA3AF"]:not(.sector-cell):not(.sector-cell *),
+[style*="color: #9CA3AF"]:not(.sector-cell):not(.sector-cell *){color:#52607A !important;}
+
+/* 상단 헤더: 노랑→핑크→하늘 그라데이션 배너 */
+.app-header{background:linear-gradient(100deg,#FFCB05 0%,#FF9F1C 38%,#FF6B9D 72%,#4CC9F0 100%) !important;
+  border:2px solid rgba(23,35,59,0.85) !important;border-radius:18px !important;
+  box-shadow:0 8px 22px rgba(255,159,28,0.35) !important;}
+.app-header h1{color:#17233B !important;}
+.app-header p{color:#33415E !important;font-weight:600 !important;}
+
+/* 공통 카드: 흰 면 + 컬러 그림자 */
+.glass-card,.metric-card,.news-card,.social-card,.alert-banner,.scan-header,.v5-summary,.v5-hm-card,
+.v5d-card,.status-item,[data-testid="stExpander"] details{
+  background:rgba(255,255,255,0.94) !important;border:1px solid rgba(23,35,59,0.12) !important;
+  border-radius:16px !important;box-shadow:0 6px 18px rgba(76,201,240,0.18) !important;color:#17233B !important;}
+.metric-card:hover,.news-card:hover,.glass-card:hover,.social-card:hover{
+  border-color:rgba(255,159,28,0.65) !important;box-shadow:0 10px 24px rgba(255,159,28,0.28) !important;}
+.v5-line,.section-title{color:#17233B !important;}
+.v5-guide,.metric-label,.news-meta,.status-text{color:#52607A !important;}
+.metric-value{color:#17233B !important;}
+.news-title,.news-link{color:#17233B !important;}
+.section-header{border-bottom:2px solid rgba(255,203,5,0.85) !important;}
+.liquid-icon,.section-icon{background:linear-gradient(145deg,#FFCB05,#FF9F1C) !important;
+  border:1px solid rgba(23,35,59,0.25) !important;box-shadow:0 4px 10px rgba(255,159,28,0.35) !important;}
+.liquid-icon svg,.section-icon svg{stroke:#17233B !important;}
+.liquid-icon-outline{background:#FFFFFF !important;border:1px solid rgba(23,35,59,0.18) !important;}
+.liquid-icon-outline svg{stroke:#17233B !important;}
+
+/* 상승/하락: 작은 글씨는 진한 톤으로 대비 확보, 채움·테두리는 원색 */
+.metric-delta.up,.metric-value.up,.delta-up,.v5d-up{color:#D92D20 !important;}
+.metric-delta.down,.metric-value.down,.delta-down,.v5d-down{color:#1565D8 !important;}
+.pos-card,.social-bull{border-left:4px solid #FF3B30 !important;}
+.neg-card,.social-bear{border-left:4px solid #2E7CF6 !important;}
+.sent-pos,.bull-badge{background:rgba(255,59,48,0.12) !important;color:#C81E1E !important;border-color:rgba(255,59,48,0.45) !important;}
+.sent-neg,.bear-badge{background:rgba(46,124,246,0.12) !important;color:#0B4EA2 !important;border-color:rgba(46,124,246,0.45) !important;}
+.sent-neu{background:rgba(255,203,5,0.20) !important;color:#7C4A03 !important;border-color:rgba(184,134,11,0.45) !important;}
+
+/* 점수 히어로/스케일 */
+.v5-score{background:linear-gradient(150deg,#FFFFFF,#FFF3D6) !important;
+  border:2px solid #FFCB05 !important;box-shadow:0 8px 22px rgba(255,203,5,0.35) !important;color:#17233B !important;}
+.v5-score-num{color:#17233B !important;}
+.v5-score-unit{color:#52607A !important;}
+.v5-stage{background:linear-gradient(90deg,#FFCB05,#FF9F1C) !important;color:#17233B !important;
+  border:1px solid rgba(23,35,59,0.35) !important;}
+.v5-scale{background:rgba(23,35,59,0.12) !important;}
+.v5-scale-fill{background:linear-gradient(90deg,#FF9F1C,#FF3B30) !important;}
+.v5-tick{background:rgba(23,35,59,0.45) !important;}
+.v5-tick-label{color:#52607A !important;}
+.v5-caution,.alert-banner{background:#FFF3D6 !important;border:1px solid rgba(184,134,11,0.55) !important;
+  border-left:4px solid #FF9F1C !important;color:#7C4A03 !important;}
+
+/* 세그먼트: 흰 트랙 + 노랑 선택 필 */
+[data-testid="stSegmentedControl"] > div{
+  background:rgba(255,255,255,0.92) !important;border:1px solid rgba(23,35,59,0.16) !important;
+  border-radius:999px !important;padding:4px !important;box-shadow:0 4px 14px rgba(76,201,240,0.20) !important;}
+[data-testid="stSegmentedControl"] button{border-radius:999px !important;color:#52607A !important;
+  font-weight:700 !important;border:none !important;background:transparent !important;}
+[data-testid="stSegmentedControl"] button[aria-checked="true"],
+[data-testid="stSegmentedControl"] button[aria-pressed="true"],
+[data-testid="stSegmentedControl"] button[aria-selected="true"]{
+  background:linear-gradient(90deg,#FFCB05,#FF9F1C) !important;color:#17233B !important;
+  box-shadow:0 3px 10px rgba(255,159,28,0.45) !important;}
+[data-testid="stSegmentedControl"] button[aria-checked="true"] *,
+[data-testid="stSegmentedControl"] button[aria-pressed="true"] *,
+[data-testid="stSegmentedControl"] button[aria-selected="true"] *{
+  color:#17233B !important;-webkit-text-fill-color:#17233B !important;}
+
+/* 버튼: 선명한 블루 그라데이션 + 흰 글자 (검색/스캔 틸 버튼은 아래에서 재확정) */
+html body .stApp .stButton button,html body .stApp [data-testid="stButton"] button,
+html body .stApp [data-testid="stDownloadButton"] button,
+html body .stApp [data-testid="stBaseButton-secondary"],
+html body .stApp [data-testid="stBaseButton-primary"],
+html body .stApp [data-testid="stBaseButton-secondaryFormSubmit"],
+html body .stApp [data-testid="stBaseButton-primaryFormSubmit"]{
+  background:linear-gradient(90deg,#1565D8,#0B4EA2) !important;color:#FFFFFF !important;
+  border:none !important;border-radius:999px !important;min-height:44px !important;
+  font-weight:700 !important;box-shadow:0 6px 16px rgba(21,101,216,0.35) !important;}
+html body .stApp .stButton button p,html body .stApp [data-testid="stBaseButton-secondary"] p,
+html body .stApp [data-testid="stBaseButton-primary"] p,
+html body .stApp [data-testid="stBaseButton-secondaryFormSubmit"] p{color:#FFFFFF !important;}
+/* 즐겨찾기 칩 */
+.st-key-hero_search [data-testid="stPills"] button{background:#FFFFFF !important;color:#17233B !important;
+  border:1px solid rgba(23,35,59,0.20) !important;border-radius:999px !important;min-height:36px !important;}
+.st-key-hero_search [data-testid="stPills"] button[aria-checked="true"],
+.st-key-hero_search [data-testid="stPills"] button[aria-pressed="true"]{
+  background:linear-gradient(90deg,#FFCB05,#FF9F1C) !important;color:#17233B !important;border-color:#FF9F1C !important;}
+.st-key-hero_search [data-testid="stPills"] button[aria-checked="true"] *{color:#17233B !important;}
+
+/* 입력창·선택·팝오버 */
+[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,
+[data-baseweb="input"] input,[data-baseweb="textarea"] textarea{
+  background:#FFFFFF !important;color:#17233B !important;-webkit-text-fill-color:#17233B !important;
+  border:1px solid rgba(23,35,59,0.22) !important;border-radius:12px !important;caret-color:#17233B !important;}
+[data-testid="stTextInput"] input:focus{background:#FFFFFF !important;border-color:#2E7CF6 !important;
+  box-shadow:0 0 0 3px rgba(46,124,246,0.30) !important;}
+[data-baseweb="select"] > div,[data-baseweb="popover"],[data-baseweb="menu"],ul[role="listbox"]{
+  background:#FFFFFF !important;color:#17233B !important;border-color:rgba(23,35,59,0.18) !important;}
+[data-baseweb="menu"] li:hover,ul[role="listbox"] li:hover{background:#FFF3D6 !important;}
+[data-baseweb="tag"]{background:#FFEAF3 !important;border:1px solid rgba(255,107,157,0.55) !important;}
+[data-baseweb="tag"] *{color:#17233B !important;-webkit-text-fill-color:#17233B !important;}
+[data-testid="stFileUploaderDropzone"]{background:#FFFFFF !important;border:1px dashed #FF9F1C !important;}
+[data-testid="stFileUploaderDropzone"] *{color:#17233B !important;}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] summary *{color:#17233B !important;}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] details[open] summary{background:#FFF3D6 !important;}
+[data-testid="stAlert"],[data-testid="stAlert"] [data-testid="stAlertContainer"]{
+  background:#FFF3D6 !important;border:1px solid rgba(184,134,11,0.50) !important;}
+[data-testid="stAlert"] *{color:#7C4A03 !important;}
+[data-testid="stCheckbox"] svg,label[data-baseweb="checkbox"] svg{color:#17233B !important;fill:#17233B !important;}
+[data-testid="stDataFrame"],[data-testid="stTable"]{background:#FFFFFF !important;border-radius:12px !important;}
+.stTabs [data-baseweb="tab-highlight"]{background:#FF9F1C !important;}
+.stTabs [aria-selected="true"]{color:#17233B !important;font-weight:700 !important;}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #1565D8;outline-offset:2px;}
+
+/* 검색 카드·스캔 실행: 스타벅스 틸 #00704A 유지 (밝은 테마 위에서도 동일) */
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-secondaryFormSubmit"],
+html body .stApp .st-key-hero_search [data-testid="stBaseButton-primaryFormSubmit"],
+html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button,
+html body .stApp .st-key-run_unified [data-testid="stBaseButton-primary"],
+html body .stApp .st-key-run_unified.stButton button{
+  background:#00704A !important;background-color:#00704A !important;background-image:none !important;
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;border:none !important;
+  box-shadow:0 6px 16px rgba(0,112,74,0.35) !important;}
+html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button *,
+html body .stApp .st-key-run_unified [data-testid="stBaseButton-primary"] *{
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;fill:#FFFFFF !important;}
+.st-key-hero_search [data-testid="stTextInput"] input{border:2px solid #00704A !important;background:#FFFFFF !important;}
+.st-key-hero_search [data-testid="stTextInput"] input:focus{background:#FFFFFF !important;
+  border-color:#00704A !important;box-shadow:0 0 0 3px rgba(0,112,74,0.30) !important;}
+
+/* 종목 상세 카드 (.v5d-*) */
+.v5d-card{color:#17233B !important;}
+.v5d-title,.v5d-value,.v5d-row,.v5d-row strong,.v5d-score-num{color:#17233B !important;}
+.v5d-sub,.v5d-label,.v5d-note,.v5d-foot{color:#52607A !important;}
+.v5d-stat{background:linear-gradient(150deg,#FFFFFF,#E8F4FF) !important;
+  border:1px solid rgba(76,201,240,0.45) !important;}
+.v5d-row{border-top:1px solid rgba(23,35,59,0.08) !important;}
+.v5d-row a{color:#0B4EA2 !important;}
+.v5d-chip{background:#FFF3D6 !important;border:1px solid rgba(255,159,28,0.55) !important;color:#17233B !important;}
+.v5d-bar{background:rgba(23,35,59,0.12) !important;}
+.st-key-ticker_detail [data-testid="stExpander"] summary{color:#17233B !important;}
+.ai-result{background:#FFFFFF !important;border:1px solid rgba(76,201,240,0.50) !important;
+  box-shadow:0 6px 18px rgba(76,201,240,0.18) !important;}
+.ai-result,.ai-result *{color:#17233B !important;}
+
+/* 통합 스캐너 행 (.ur-*) — 변수 재정의로 대부분 전환, 등급 배지만 선명하게 */
+.ur{color:#17233B !important;}
+.g-A{background:linear-gradient(90deg,#FFCB05,#FF9F1C) !important;color:#17233B !important;border-color:#FF9F1C !important;}
+.g-B{background:rgba(46,124,246,0.14) !important;color:#0B4EA2 !important;border-color:rgba(46,124,246,0.50) !important;}
+.g-C{background:rgba(255,203,5,0.22) !important;color:#7C4A03 !important;border-color:rgba(184,134,11,0.50) !important;}
+.g-N{background:#E8EDF5 !important;color:#52607A !important;}
+.ur-c{background:#E8F4FF !important;color:#33415E !important;}
+.ur-cw{background:rgba(255,203,5,0.22) !important;color:#7C4A03 !important;border-color:rgba(184,134,11,0.50) !important;}
+.ur-bar{background:rgba(23,35,59,0.12) !important;}
+.ur-bar i{background:linear-gradient(90deg,#FF9F1C,#FF3B30) !important;}
+
+/* 섹터 히트맵: 타일 솔리드 색상은 인라인 그대로, 카드 껍데기만 밝게 */
+.sector-cell{border-radius:16px !important;box-shadow:0 5px 14px rgba(23,35,59,0.18) !important;}
+.legend-title,.legend-item{color:#33415E !important;}
+
+/* ── 트레이딩 카드: 밝은 홀로 카드 ───────────────────────────── */
+.v5tc{padding:4px;border-radius:24px;
+  background:linear-gradient(145deg,#FFCB05,#FF6B9D 30%,#4CC9F0 55%,#80ED99 78%,#FFCB05);
+  box-shadow:0 16px 36px rgba(255,107,157,0.35),0 6px 18px rgba(76,201,240,0.30);}
+.v5tc-gold{background:linear-gradient(145deg,#FFE873,#FFB703 30%,#FFF3B0 52%,#FB8500 78%,#FFE873);
+  box-shadow:0 16px 38px rgba(255,183,3,0.50),0 6px 18px rgba(251,133,0,0.35);}
+.v5tc-silver{background:linear-gradient(145deg,#F8FAFC,#B8C6DB 30%,#FFFFFF 52%,#8ECAE6 78%,#F8FAFC);
+  box-shadow:0 16px 36px rgba(142,202,230,0.50);}
+.v5tc-bronze{background:linear-gradient(145deg,#FFC49B,#E07A3E 30%,#FFE5D4 52%,#B85C1E 78%,#FFC49B);
+  box-shadow:0 16px 36px rgba(224,122,62,0.45);}
+.v5tc-inner{border-radius:20px;color:#17233B;
+  background:radial-gradient(120% 90% at 15% 0%,#FFF8E1 0%,#FFFFFF 45%,#E8F4FF 100%);
+  border:1px solid rgba(255,255,255,0.85);}
+.v5tc-inner::after{background:linear-gradient(115deg,transparent 25%,rgba(255,203,5,0.20) 40%,
+  rgba(255,107,157,0.16) 50%,rgba(76,201,240,0.20) 60%,transparent 75%);}
+.v5tc-ticker,.v5tc-hp-num,.v5tc-price{color:#17233B;}
+.v5tc-company,.v5tc-hp-label,.v5tc-hp-num span{color:#52607A;}
+.v5tc-stage{background:linear-gradient(90deg,#FFCB05,#FF9F1C);color:#17233B;
+  border:1px solid rgba(23,35,59,0.35);box-shadow:0 3px 8px rgba(255,159,28,0.40);}
+/* 일러스트 창: 하늘→핑크→노랑 그라데이션 (포켓몬 카드 일러스트 느낌) */
+.v5tc-art{border:2px solid rgba(23,35,59,0.75);
+  background:linear-gradient(160deg,#BDEBFF 0%,#E8F9FF 38%,#FFEAF3 72%,#FFF3D6 100%);
+  box-shadow:inset 0 2px 10px rgba(255,255,255,0.85);}
+.v5tc-pct.v5d-up{color:#FF3B30 !important;text-shadow:0 1px 0 rgba(255,255,255,0.9);}
+.v5tc-pct.v5d-down{color:#2E7CF6 !important;text-shadow:0 1px 0 rgba(255,255,255,0.9);}
+.v5tc-art-sub{color:#33415E;font-weight:600;}
+.v5tc-badge{background:#17233B;color:#FFCB05;border:1px solid #17233B;
+  box-shadow:0 4px 10px rgba(23,35,59,0.30);}
+.v5tc-moves{border-top:1px solid rgba(23,35,59,0.12);}
+.v5tc-move{border-bottom:1px solid rgba(23,35,59,0.08);color:#17233B;}
+.v5tc-move-tag{color:#52607A;}
+.v5tc-move-body strong{color:#17233B;}
+.v5tc-warn{color:#8A5A00;font-weight:700;}
+.v5tc-stat{background:rgba(255,255,255,0.82);border:1px solid rgba(76,201,240,0.50);
+  box-shadow:0 3px 8px rgba(76,201,240,0.18);}
+.v5tc-stat-val{color:#17233B;}
+.v5tc-foot{color:#52607A;}
+.v5tc .v5-scale{background:rgba(23,35,59,0.14) !important;}
+.v5tc .v5-tick-label{color:#52607A !important;}
 """
 
 
@@ -5355,7 +5687,7 @@ def inject_css(dark: bool = True):
     }}
     """
 
-    st.markdown(f"\n<style>{narrow_metric_cards_css}{unified_contrast_css}</style>\n<style>{MINIMAL_CSS}</style>\n<style>{V5_THEME_CSS}</style>\n<style>{MOBILE_DENSE_CSS}</style>\n<style>{MOBILE_REDESIGN_CSS}</style>\n{css}\n<style>{PREMIUM_LAYER_CSS}</style>\n", unsafe_allow_html=True)
+    st.markdown(f"\n<style>{narrow_metric_cards_css}{unified_contrast_css}</style>\n<style>{MINIMAL_CSS}</style>\n<style>{V5_THEME_CSS}</style>\n<style>{MOBILE_DENSE_CSS}</style>\n<style>{MOBILE_REDESIGN_CSS}</style>\n{css}\n<style>{PREMIUM_LAYER_CSS}</style>\n<style>{BRIGHT_THEME_CSS}</style>\n", unsafe_allow_html=True)
 
 inject_css(True)    # 로빈후드 미니멀 다크 고정 (라이트 팔레트는 inject_css(False)일 때만 적용)
 
@@ -9644,7 +9976,14 @@ if st.session_state.get("has_searched"):
                     f' · 프리마켓 거래량 <strong>{int(_pm["volume"]):,}주</strong></p>'
                 )
             # ── 트레이딩 카드 한 장: 검색 직후 첫 화면 (포켓몬 카드처럼 핵심이 한 장에) ──
-            _price_cls = "v5d-up" if pct_change_now >= 0 else "v5d-down"
+            # 표시 가격은 시간외(프리/애프터/데이장) 최신 체결 반영 — 점수 입력 hist는 그대로
+            _dq = fetch_display_quote(active_ticker)
+            _disp_px = float(_dq.get("price") or today["Close"])
+            _disp_pct = _dq.get("pct")
+            if _disp_pct is None:
+                _disp_pct = pct_change_now
+            _disp_label = str(_dq.get("label") or "정규장")
+            _price_cls = "v5d-up" if _disp_pct >= 0 else "v5d-down"
             _rarity = ("v5tc-gold" if _stage == "임박" and _stage_ok else
                        "v5tc-silver" if _stage == "준비" and _stage_ok else
                        "v5tc-bronze" if _stage == "관찰" and _stage_ok else "")
@@ -9653,13 +9992,17 @@ if st.session_state.get("has_searched"):
             except Exception:
                 _info = {}
             _company = str(_info.get("longName") or _info.get("shortName") or "").strip()
-            _mc_raw = _info.get("marketCap") or 0
+            # 시총은 표시 가격 기준 재계산 (시간외 급등 시 정규장 종가 기준 시총과 어긋나는 것 방지)
+            _shares_out = _info.get("sharesOutstanding") or 0
+            _mc_raw = (_shares_out * _disp_px) if _shares_out > 0 else (_info.get("marketCap") or 0)
             _mc_txt = (f"${_mc_raw/1e12:.2f}T" if _mc_raw >= 1e12 else
                        f"${_mc_raw/1e9:.2f}B" if _mc_raw >= 1e9 else
-                       f"${_mc_raw/1e6:.1f}M" if _mc_raw > 0 else "N/A")
-            _fl_raw = _info.get("floatShares") or _info.get("sharesOutstanding") or 0
+                       f"${_mc_raw/1e6:.1f}M" if _mc_raw >= 1e6 else
+                       f"${_mc_raw/1e4:.0f}만" if _mc_raw > 0 else "N/A")
+            _fl_raw = _info.get("floatShares") or _shares_out or 0
             _fl_txt = (f"{_fl_raw/1e9:.2f}B주" if _fl_raw >= 1e9 else
-                       f"{_fl_raw/1e6:.1f}M주" if _fl_raw > 0 else "N/A")
+                       f"{_fl_raw/1e6:.1f}M주" if _fl_raw >= 1e6 else
+                       f"{_fl_raw/1e4:.1f}만주" if _fl_raw > 0 else "N/A")
             _rsi_txt = f"{current_rsi:.1f}" if current_rsi is not None else "—"
             # 재료(촉매) 한 줄 — 최근 7일 분류 요약, 실패하면 '확인 불가'로 카드만 유지
             try:
@@ -9678,7 +10021,7 @@ if st.session_state.get("has_searched"):
                     _pts = " ".join(
                         f"{k/(len(_closes)-1)*100:.1f},{34-(v-_lo)/_rng*30:.1f}"
                         for k, v in enumerate(_closes))
-                    _spark_color = "#FF3B30" if pct_change_now >= 0 else "#2E7CF6"
+                    _spark_color = "#FF3B30" if _disp_pct >= 0 else "#2E7CF6"
                     _spark = (f'<svg class="v5tc-spark" viewBox="0 0 100 36" preserveAspectRatio="none">'
                               f'<polyline points="{_pts}" fill="none" stroke="{_spark_color}" '
                               f'stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>')
@@ -9716,6 +10059,20 @@ if st.session_state.get("has_searched"):
                 f'<div class="v5tc-stat"><div class="v5d-label">52주 최저가</div>'
                 f'<div class="v5tc-stat-val">${low_52w:.2f}</div></div>'
             )
+            # 세션·기준 안내: 시간외 가격이면 기준 종가와 체결 시각, 데이장 미반영이면 그 사실을 표시
+            _disp_sub = ""
+            if _disp_label != "정규장":
+                _sub_bits = []
+                if _dq.get("base"):
+                    _sub_bits.append(f"정규장 종가 ${float(_dq['base']):.2f} 대비")
+                if _dq.get("asof"):
+                    _sub_bits.append(f"{_dq['asof']} 체결")
+                if _dq.get("note"):
+                    _sub_bits.append(str(_dq["note"]))
+                if _sub_bits:
+                    _disp_sub = _safe_html(" · ".join(_sub_bits)) + "<br>"
+            # 52주 고가가 현재가의 10배를 넘으면 역분할 조정 가격이라 주석으로 구분
+            _hi_note = " · 52주 고가는 분할 조정 가격" if _disp_px > 0 and high_52w > _disp_px * 10 else ""
             _hero_html = (
                 '<div class="v5tc-wrap">'
                 f'<div class="v5tc {_rarity}"><div class="v5tc-inner">'
@@ -9725,16 +10082,18 @@ if st.session_state.get("has_searched"):
                 + '</div><div class="v5tc-hp"><div class="v5tc-hp-label">돌파 임박</div>'
                 f'<div class="v5tc-hp-num">{_score_txt}<span>점</span></div>'
                 f'<div><span class="v5tc-stage">{_safe_html(_stage_txt)}</span></div></div></div>'
-                '<div class="v5tc-art">'
-                f'<span class="v5tc-price">${float(today["Close"]):.2f}</span>'
-                f'<span class="v5tc-pct {_price_cls}">오늘 {pct_change_now:+.1f}%</span>'
-                f'<div class="v5tc-art-sub">거래량 20일 평균 대비 {_fmt_vol_ratio(vol_ma20_ratio)}'
+                '<div class="v5tc-art"><div class="v5tc-art-top">'
+                f'<span class="v5tc-price">${_disp_px:.2f}</span>'
+                f'<span class="v5tc-pct {_price_cls}">{_safe_html(_disp_label)} {_disp_pct:+.1f}%</span>'
+                + _setup_badge + '</div>'
+                f'<div class="v5tc-art-sub">{_disp_sub}'
+                f'거래량 20일 평균 대비 {_fmt_vol_ratio(vol_ma20_ratio)}'
                 f' · 당일 {int(today["Volume"]):,}주</div>'
-                + _spark + _setup_badge + '</div>'
+                + _spark + '</div>'
                 f'<div class="v5tc-moves">{_moves}</div>'
                 f'<div class="v5tc-stats">{_tc_stats}</div>'
                 f'<div class="v5-scale"><div class="v5-scale-fill" style="width:{_fill}%"></div>{_ticks}</div>'
-                '<div class="v5tc-foot"><span>점수는 후보를 고르기 위한 참고값입니다</span>'
+                f'<div class="v5tc-foot"><span>점수는 후보를 고르기 위한 참고값입니다{_hi_note}</span>'
                 f'<span>{_safe_html(active_ticker)} · {_safe_html(_stage_txt)}</span></div>'
                 '</div></div></div>'
             )
