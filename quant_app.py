@@ -326,7 +326,7 @@ def save_favorites(favorites: list) -> None:
 # ════════════════════════════════════════════════════════════════
 # 1. 페이지 설정 — set_page_config는 반드시 가장 먼저
 # ════════════════════════════════════════════════════════════════
-st.set_page_config(page_title="급등주 실시간 검증기 V5", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="급등주 검증기 V5", page_icon="📈", layout="wide", initial_sidebar_state="auto")
 
 # ════════════════════════════════════════════════════════════════
 # #1 session_state 초기화 — 단일 위치, 중복 제거
