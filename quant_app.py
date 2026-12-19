@@ -5559,7 +5559,7 @@ GAME_THEME_CSS = r"""
   --pm-text:#FFFFFF; --pm-text-2:#C7D8DF; --pm-text-3:#93ADB8;
   --pm-border:rgba(242,193,78,0.45);
   --g-gold:#F2C14E; --g-gold-2:#D9A441; --g-yellow:#FFD83D;
-  --g-green-1:#3BE37C; --g-green-2:#0FBF6B; --g-green-dark:#0A7A44;
+  --g-green-1:#35A37C; --g-green-2:#176B4F; --g-green-dark:#0B4A36;
   --g-card-1:#334A56; --g-card-2:#243842; --g-pill:#122129;
   --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --font-display:"Jua","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
@@ -5567,7 +5567,7 @@ GAME_THEME_CSS = r"""
 }
 html,body,[data-testid="stAppViewContainer"],.stApp{
   background:
-    radial-gradient(90% 55% at 85% -5%,rgba(59,227,124,0.16) 0%,transparent 55%),
+    radial-gradient(90% 55% at 85% -5%,rgba(53,163,124,0.16) 0%,transparent 55%),
     radial-gradient(70% 45% at 0% 8%,rgba(242,193,78,0.12) 0%,transparent 55%),
     linear-gradient(180deg,#1C303A 0%,#16262E 45%,#122129 100%) !important;
   background-attachment:fixed !important;color:#FFFFFF !important;
@@ -5596,9 +5596,9 @@ h1,h2,h3,h4{color:#FFFFFF !important;font-family:var(--font-display) !important;
 [style*="color:#9ca3af"]:not(.sector-cell):not(.sector-cell *){color:#93ADB8 !important;}
 
 /* 상단 헤더: 밝은 초록 그라데이션 메인 카드 (잔액 카드 느낌) */
-.app-header{background:linear-gradient(135deg,#3BE37C 0%,#17C964 55%,#0AA85C 100%) !important;
+.app-header{background:linear-gradient(135deg,#35A37C 0%,#1E7F5F 55%,#125C43 100%) !important;
   border:3px solid var(--g-gold) !important;border-radius:26px !important;
-  box-shadow:0 8px 0 rgba(0,0,0,0.35),0 18px 34px rgba(15,191,107,0.35),
+  box-shadow:0 8px 0 rgba(0,0,0,0.35),0 18px 34px rgba(30,127,95,0.35),
     inset 0 2px 0 rgba(255,255,255,0.45) !important;padding:1.1rem 1.3rem !important;}
 .app-header::before,.app-header::after{display:none !important;}
 .app-header h1{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
@@ -5652,22 +5652,22 @@ h1,h2,h3,h4{color:#FFFFFF !important;font-family:var(--font-display) !important;
 .sentiment-badge,.impact-badge,.platform-badge,.signal-chip{border-radius:999px !important;font-weight:900 !important;}
 
 /* 점수 히어로: 초록 메인 카드 + 큰 흰 숫자 + 검은 알약 진행바 */
-.v5-score{background:linear-gradient(150deg,#3BE37C 0%,#17C964 55%,#0AA85C 100%) !important;
+.v5-score{background:linear-gradient(150deg,#35A37C 0%,#1E7F5F 55%,#125C43 100%) !important;
   border:3px solid var(--g-gold) !important;border-radius:26px !important;
-  box-shadow:0 8px 0 rgba(0,0,0,0.35),0 18px 34px rgba(15,191,107,0.35),
+  box-shadow:0 8px 0 rgba(0,0,0,0.35),0 18px 34px rgba(30,127,95,0.35),
     inset 0 2px 0 rgba(255,255,255,0.45) !important;color:#FFFFFF !important;padding:18px 20px 10px !important;}
 .v5-score-num{color:#FFFFFF !important;font-family:var(--font-display) !important;font-weight:400 !important;
   text-shadow:0 3px 0 rgba(6,80,45,0.55),0 6px 14px rgba(6,80,45,0.35);}
-.v5-score-unit{color:#E6FFF0 !important;font-weight:900 !important;}
+.v5-score-unit{color:#D8F0E4 !important;font-weight:900 !important;}
 .v5-stage{background:linear-gradient(180deg,#FFE873,#FFC93D) !important;color:#4A3500 !important;
   border:2px solid #8A6508 !important;border-radius:999px !important;font-weight:900 !important;
   box-shadow:0 3px 0 rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.70) !important;}
 .v5-scale{background:var(--g-pill) !important;height:16px !important;border-radius:999px !important;
   box-shadow:inset 0 3px 6px rgba(0,0,0,0.65);overflow:visible;}
-.v5-scale-fill{background:linear-gradient(90deg,#FFD83D,#3BE37C) !important;border-radius:999px !important;
+.v5-scale-fill{background:linear-gradient(90deg,#FFD83D,#35A37C) !important;border-radius:999px !important;
   box-shadow:inset 0 2px 0 rgba(255,255,255,0.55);}
 .v5-tick{background:rgba(255,255,255,0.75) !important;}
-.v5-tick-label{color:#E6FFF0 !important;font-weight:700 !important;}
+.v5-tick-label{color:#D8F0E4 !important;font-weight:700 !important;}
 .v5-caution,.alert-banner{background:linear-gradient(180deg,#3A3423,#2E2A1C) !important;
   border:2px solid rgba(242,193,78,0.65) !important;border-left:8px solid var(--g-yellow) !important;
   border-radius:20px !important;color:#FFE9A8 !important;font-weight:700 !important;}
@@ -5684,7 +5684,7 @@ h1,h2,h3,h4{color:#FFFFFF !important;font-family:var(--font-display) !important;
 [data-testid="stSegmentedControl"] button[aria-checked="true"],
 [data-testid="stSegmentedControl"] button[aria-pressed="true"],
 [data-testid="stSegmentedControl"] button[aria-selected="true"]{
-  background:linear-gradient(180deg,#3BE37C,#0FBF6B) !important;color:#FFFFFF !important;
+  background:linear-gradient(180deg,#35A37C,#176B4F) !important;color:#FFFFFF !important;
   box-shadow:0 4px 0 var(--g-green-dark),inset 0 2px 0 rgba(255,255,255,0.50) !important;
   text-shadow:0 1px 0 rgba(6,80,45,0.55);}
 [data-testid="stSegmentedControl"] button[aria-checked="true"] *,
@@ -5709,9 +5709,9 @@ html body .stApp [data-testid="stBaseButton-primary"],
 html body .stApp [data-testid="stBaseButton-primaryFormSubmit"],
 html body .stApp [data-testid="stBaseButton-secondaryFormSubmit"],
 html body .stApp [data-testid="stFormSubmitButton"] button{
-  background:linear-gradient(180deg,#3BE37C,#0FBF6B) !important;color:#FFFFFF !important;
-  border:2px solid #0A7A44 !important;
-  box-shadow:0 5px 0 var(--g-green-dark),0 12px 22px rgba(15,191,107,0.35),
+  background:linear-gradient(180deg,#35A37C,#176B4F) !important;color:#FFFFFF !important;
+  border:2px solid #0B4A36 !important;
+  box-shadow:0 5px 0 var(--g-green-dark),0 12px 22px rgba(30,127,95,0.35),
     inset 0 2px 0 rgba(255,255,255,0.50) !important;
   text-shadow:0 1px 0 rgba(6,80,45,0.55);}
 html body .stApp [data-testid="stBaseButton-secondary"],
@@ -5734,10 +5734,10 @@ html body .stApp .st-key-hero_search [data-testid="stBaseButton-primaryFormSubmi
 html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button,
 html body .stApp .st-key-run_unified [data-testid="stBaseButton-primary"],
 html body .stApp .st-key-run_unified.stButton button{
-  background:linear-gradient(180deg,#3BE37C,#0FBF6B) !important;
+  background:linear-gradient(180deg,#35A37C,#176B4F) !important;
   color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
-  border:2px solid #0A7A44 !important;border-radius:18px !important;
-  box-shadow:0 5px 0 var(--g-green-dark),0 12px 22px rgba(15,191,107,0.40),
+  border:2px solid #0B4A36 !important;border-radius:18px !important;
+  box-shadow:0 5px 0 var(--g-green-dark),0 12px 22px rgba(30,127,95,0.40),
     inset 0 2px 0 rgba(255,255,255,0.50) !important;}
 html body .stApp .st-key-hero_search [data-testid="stFormSubmitButton"] button *,
 html body .stApp .st-key-run_unified [data-testid="stBaseButton-primary"] *{
@@ -5756,27 +5756,97 @@ html body .stApp .st-key-run_unified [data-testid="stBaseButton-primary"] *{
   border:2px solid rgba(242,193,78,0.50) !important;border-radius:16px !important;color:#FFFFFF !important;
   box-shadow:0 4px 0 rgba(0,0,0,0.40) !important;font-weight:900 !important;}
 
-/* 입력창·선택·팝오버: 검은 알약 + 골드 테두리 */
-[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,
-[data-baseweb="input"] input,[data-baseweb="textarea"] textarea{
-  background:var(--g-pill) !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
+/* 입력창·선택·팝오버: 검은 알약 + 골드 테두리 + 흰 글자
+ * ⚠️ 2026-12-19 폰 실화면 버그: 입력창이 흰 배경인데 글자만 흰색이라 안 보임.
+ * 원인: Streamlit이 그리는 입력 껍데기(stTextInputRootElement / baseweb input
+ * 컨테이너) 배경이 앞 레이어·기본 테마의 흰색으로 남고, 안쪽 input 글자색만
+ * 흰색으로 바뀜. 그래서 껍데기까지 포함해 고특이도(html body .stApp …)로
+ * 배경·글자색을 함께 확정한다. 이 블록을 약하게 만들지 말 것. */
+html body .stApp [data-testid="stTextInputRootElement"],
+html body .stApp [data-testid="stNumberInputContainer"],
+html body .stApp [data-testid="stTextAreaRootElement"],
+html body .stApp [data-baseweb="input"],
+html body .stApp [data-baseweb="base-input"],
+html body .stApp [data-baseweb="textarea"]{
+  background:#122129 !important;background-color:#122129 !important;background-image:none !important;
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
   border:2px solid rgba(242,193,78,0.55) !important;border-radius:16px !important;
-  caret-color:var(--g-yellow) !important;font-weight:700 !important;
   box-shadow:inset 0 3px 7px rgba(0,0,0,0.55) !important;}
-[data-testid="stTextInput"] input::placeholder{color:#93ADB8 !important;-webkit-text-fill-color:#93ADB8 !important;}
-[data-testid="stTextInput"] input:focus{border-color:#3BE37C !important;
-  box-shadow:inset 0 3px 7px rgba(0,0,0,0.55),0 0 0 3px rgba(59,227,124,0.35) !important;}
-.st-key-hero_search [data-testid="stTextInput"] input{border:3px solid var(--g-gold) !important;
-  background:var(--g-pill) !important;border-radius:18px !important;}
-.st-key-hero_search [data-testid="stTextInput"] input:focus{border-color:#3BE37C !important;
-  box-shadow:inset 0 3px 7px rgba(0,0,0,0.55),0 0 0 3px rgba(59,227,124,0.35) !important;}
-[data-baseweb="select"] > div{background:var(--g-pill) !important;color:#FFFFFF !important;
-  border:2px solid rgba(242,193,78,0.55) !important;border-radius:16px !important;font-weight:700 !important;}
+html body .stApp [data-testid="stTextInput"] input,
+html body .stApp [data-testid="stNumberInput"] input,
+html body .stApp [data-testid="stTextArea"] textarea,
+html body .stApp [data-testid="stDateInput"] input,
+html body .stApp [data-testid="stTimeInput"] input,
+html body .stApp [data-baseweb="input"] input,
+html body .stApp [data-baseweb="base-input"] input,
+html body .stApp [data-baseweb="textarea"] textarea,
+html body .stApp [data-testid="stSidebar"] [data-testid="stTextInput"] input{
+  background:#122129 !important;background-color:#122129 !important;background-image:none !important;
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
+  border:none !important;border-radius:14px !important;
+  caret-color:#FFD83D !important;font-weight:700 !important;opacity:1 !important;
+  box-shadow:none !important;}
+html body .stApp [data-testid="stTextInput"] input::placeholder,
+html body .stApp [data-testid="stNumberInput"] input::placeholder,
+html body .stApp [data-testid="stTextArea"] textarea::placeholder,
+html body .stApp [data-baseweb="input"] input::placeholder{
+  color:#93ADB8 !important;-webkit-text-fill-color:#93ADB8 !important;opacity:1 !important;}
+/* "Press Enter to submit form" 등 입력창 안 안내문 */
+html body .stApp [data-testid="stTextInputRootElement"] [data-testid="InputInstructions"],
+html body .stApp [data-testid="stTextInput"] [data-testid="InputInstructions"]{
+  color:#93ADB8 !important;-webkit-text-fill-color:#93ADB8 !important;}
+html body .stApp [data-testid="stTextInputRootElement"]:focus-within,
+html body .stApp [data-testid="stNumberInputContainer"]:focus-within,
+html body .stApp [data-baseweb="input"]:focus-within,
+html body .stApp [data-baseweb="textarea"]:focus-within{
+  border-color:#35A37C !important;
+  box-shadow:inset 0 3px 7px rgba(0,0,0,0.55),0 0 0 3px rgba(53,163,124,0.35) !important;}
+html body .stApp [data-testid="stTextInput"] input:focus,
+html body .stApp [data-testid="stNumberInput"] input:focus,
+html body .stApp [data-testid="stTextArea"] textarea:focus{
+  background:#122129 !important;background-color:#122129 !important;
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;outline:none !important;}
+/* 자동완성(autofill) 때도 흰 글자 유지 */
+html body .stApp [data-testid="stTextInput"] input:-webkit-autofill,
+html body .stApp [data-testid="stNumberInput"] input:-webkit-autofill,
+html body .stApp [data-baseweb="input"] input:-webkit-autofill{
+  -webkit-text-fill-color:#FFFFFF !important;color:#FFFFFF !important;caret-color:#FFD83D !important;
+  -webkit-box-shadow:inset 0 0 0 1000px #122129 !important;
+  box-shadow:inset 0 0 0 1000px #122129 !important;transition:background-color 9999s ease-in-out 0s;}
+/* 숫자 입력 +/- 버튼 */
+html body .stApp [data-testid="stNumberInput"] button{
+  background:#243842 !important;color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
+  border:none !important;}
+html body .stApp [data-testid="stNumberInput"] button svg{fill:#FFFFFF !important;color:#FFFFFF !important;}
+/* 종목 검색 입력창: 골드 테두리 3px로 더 눈에 띄게 */
+html body .stApp .st-key-hero_search [data-testid="stTextInputRootElement"]{
+  border:3px solid #F2C14E !important;border-radius:18px !important;background:#122129 !important;
+  background-color:#122129 !important;}
+html body .stApp .st-key-hero_search [data-testid="stTextInputRootElement"]:focus-within{
+  border-color:#35A37C !important;
+  box-shadow:inset 0 3px 7px rgba(0,0,0,0.55),0 0 0 3px rgba(53,163,124,0.35) !important;}
+html body .stApp .st-key-hero_search [data-testid="stTextInput"] input{
+  background:#122129 !important;background-color:#122129 !important;
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;
+  font-size:16px !important;min-height:48px !important;}
+html body .stApp [data-baseweb="select"] > div,
+html body .stApp [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+html body .stApp [data-testid="stMultiSelect"] [data-baseweb="select"] > div{
+  background:#122129 !important;background-color:#122129 !important;color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
+  border:2px solid rgba(242,193,78,0.55) !important;border-radius:16px !important;font-weight:700 !important;
+  box-shadow:inset 0 3px 7px rgba(0,0,0,0.55) !important;}
+html body .stApp [data-baseweb="select"] > div *,
+html body .stApp [data-testid="stSelectbox"] input,
+html body .stApp [data-testid="stMultiSelect"] input{
+  color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;background:transparent !important;
+  background-color:transparent !important;caret-color:#FFD83D !important;}
+html body .stApp [data-baseweb="select"] svg{fill:#FFD83D !important;color:#FFD83D !important;}
 [data-baseweb="popover"],[data-baseweb="menu"],ul[role="listbox"]{
   background:#243842 !important;color:#FFFFFF !important;
   border:2px solid rgba(242,193,78,0.55) !important;border-radius:16px !important;}
 [data-baseweb="menu"] li,ul[role="listbox"] li{color:#FFFFFF !important;font-weight:700 !important;}
-[data-baseweb="menu"] li:hover,ul[role="listbox"] li:hover{background:rgba(59,227,124,0.18) !important;}
+[data-baseweb="menu"] li:hover,ul[role="listbox"] li:hover{background:rgba(53,163,124,0.18) !important;}
 [data-baseweb="tag"]{background:linear-gradient(180deg,#FFE873,#FFC93D) !important;
   border:2px solid #8A6508 !important;border-radius:999px !important;}
 [data-baseweb="tag"] *{color:#4A3500 !important;-webkit-text-fill-color:#4A3500 !important;font-weight:900 !important;}
@@ -5796,7 +5866,7 @@ html body .stApp .st-key-run_unified [data-testid="stBaseButton-primary"] *{
   border:2px solid rgba(242,193,78,0.40) !important;overflow:hidden;}
 [data-testid="stProgress"] > div > div{background:var(--g-pill) !important;border-radius:999px !important;}
 [data-testid="stProgress"] > div > div > div{
-  background:linear-gradient(90deg,#FFD83D,#3BE37C) !important;border-radius:999px !important;}
+  background:linear-gradient(90deg,#FFD83D,#35A37C) !important;border-radius:999px !important;}
 [data-baseweb="slider"] [role="slider"]{background:var(--g-yellow) !important;border:2px solid #8A6508 !important;}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--g-yellow);outline-offset:2px;}
 hr{border-color:rgba(242,193,78,0.35) !important;}
@@ -5816,7 +5886,7 @@ hr{border-color:rgba(242,193,78,0.35) !important;}
   color:#FFFFFF !important;border-radius:999px !important;font-weight:900 !important;}
 .v5d-bar{background:var(--g-pill) !important;border-radius:999px !important;height:12px !important;
   box-shadow:inset 0 2px 5px rgba(0,0,0,0.60);}
-.v5d-bar-fill{background:linear-gradient(90deg,#FFD83D,#3BE37C) !important;border-radius:999px !important;}
+.v5d-bar-fill{background:linear-gradient(90deg,#FFD83D,#35A37C) !important;border-radius:999px !important;}
 .st-key-ticker_detail [data-testid="stExpander"] summary{color:#FFFFFF !important;}
 .ai-result{background:linear-gradient(180deg,var(--g-card-1),var(--g-card-2)) !important;
   border:2px solid rgba(242,193,78,0.50) !important;border-radius:22px !important;
@@ -5845,7 +5915,7 @@ hr{border-color:rgba(242,193,78,0.35) !important;}
 .ur-lg{color:#93ADB8 !important;border:1px solid rgba(255,255,255,0.20) !important;border-radius:999px !important;}
 .ur-bar{background:var(--g-pill) !important;height:10px !important;border-radius:999px !important;
   box-shadow:inset 0 2px 5px rgba(0,0,0,0.60);}
-.ur-bar i{background:linear-gradient(90deg,#FFD83D,#3BE37C) !important;border-radius:999px !important;}
+.ur-bar i{background:linear-gradient(90deg,#FFD83D,#35A37C) !important;border-radius:999px !important;}
 .ur-bar.b-B i{background:linear-gradient(90deg,#6FA8FF,#2E7CF6) !important;}
 .ur-bar.b-C i{background:linear-gradient(90deg,#FFE873,#F2C14E) !important;}
 .ur-bar.b-N i{background:#5B7280 !important;}
@@ -5889,7 +5959,7 @@ hr{border-color:rgba(242,193,78,0.35) !important;}
   background:radial-gradient(120% 90% at 15% 0%,#3A5563 0%,#2B3F49 50%,#1E303A 100%);
   border:2px solid rgba(255,255,255,0.16);}
 .v5tc-inner::after{background:linear-gradient(115deg,transparent 25%,rgba(255,216,61,0.10) 40%,
-  rgba(59,227,124,0.08) 52%,rgba(255,255,255,0.06) 62%,transparent 78%);}
+  rgba(53,163,124,0.08) 52%,rgba(255,255,255,0.06) 62%,transparent 78%);}
 .v5tc-ticker{color:#FFFFFF;font-family:var(--font-display);font-weight:400;
   text-shadow:0 3px 0 rgba(0,0,0,0.45);}
 .v5tc-hp-num{color:var(--g-yellow);font-family:var(--font-display);font-weight:400;
@@ -5900,7 +5970,7 @@ hr{border-color:rgba(242,193,78,0.35) !important;}
   box-shadow:0 3px 0 rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.70);}
 /* 일러스트 창: 밝은 초록 메인 카드 + 검은 알약 등락 배지 */
 .v5tc-art{border:3px solid rgba(242,193,78,0.75);border-radius:20px;
-  background:linear-gradient(150deg,#3BE37C 0%,#17C964 55%,#0AA85C 100%);
+  background:linear-gradient(150deg,#35A37C 0%,#1E7F5F 55%,#125C43 100%);
   box-shadow:inset 0 2px 0 rgba(255,255,255,0.45),0 6px 0 rgba(0,0,0,0.30);}
 .v5tc-price{color:#FFFFFF;font-family:var(--font-display);font-weight:400;
   text-shadow:0 3px 0 rgba(6,80,45,0.55),0 6px 14px rgba(6,80,45,0.35);}
