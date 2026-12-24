@@ -8441,17 +8441,20 @@ def render_delist_banner(ticker: str):
 # 기존 종합점수는 등락률·거래량처럼 '이미 터진 뒤'의 값을 더해서, 급등한 종목일수록 점수가 높았습니다.
 # 이 점수는 반대로 "아직 안 올랐는데 터질 준비가 된 자리"를 찾습니다 (일봉 기준).
 #
-#   ① 변동성 축소 (30%) : 볼린저밴드 폭이 최근 6개월 중 얼마나 좁은지 + 최근 5일 일중 변동폭이 이전 20일보다 줄었는지
-#   ② 거래량 선행·매집 (30%) : 가격은 조용한데 거래량이 먼저 늘었는가 (5일/이전 평균 배율, 상승일/하락일 거래량 비,
+#   ① 변동성 축소 (25%) : 볼린저밴드 폭이 최근 6개월 중 얼마나 좁은지 + 최근 5일 일중 변동폭이 이전 20일보다 줄었는지
+#   ② 거래량 선행·매집 (35%) : 가격은 조용한데 거래량이 먼저 늘었는가 (5일/이전 평균 배율, 상승일/하락일 거래량 비,
 #                              OBV 20일 변화)
 #   ③ 20일선 직전 (25%) : 20일선 바로 아래~위 2% 이내인지, 20일선이 꺾이지 않았는지, 20일 고점까지 거리가 가까운지
 #   ④ 미과열 (15%)      : 최근 5일·당일 상승률이 작고 RSI가 과열(75↑)이 아닌지
 #   → 가중 기하평균(곱셈형): 한 요소라도 약하면 전체가 낮아집니다.
-#   게이트: 이미 급등(당일 +10% 또는 5일 +25% 이상)이면 상한 30점, 20일 평균 거래대금 $30만 미만이면 상한 40점
+#   게이트: 이미 급등(당일 +10% 또는 5일 +25% 이상)이면 상한 30점, 20일 평균 거래대금 $50만 미만이면 상한 40점
 #   단계: 75↑ 임박 / 60↑ 준비 / 45↑ 관찰 / 미만 해당없음
 # 구간·가중치는 경험칙입니다. '급등 전 스캐너' 하단의 기록으로 단계별 5일 내 +10% 적중률을 확인하며 보정하세요.
+# 2026-12-24 가중치·필터 감사 승인 개정: contraction 30→25, accumulation 30→35 (거래량 선행·매집 비중 확대, 합계 1.00 유지),
+#   '이미 급등' 상한 45→30(주석과 일치), 유동성 게이트 평균 거래대금 $30만→$50만.
 # ════════════════════════════════════════════════════════════════
-PREBREAK_WEIGHTS = {"contraction": 0.30, "accumulation": 0.30, "ma20": 0.25, "notext": 0.15}
+PREBREAK_WEIGHTS = {"contraction": 0.25, "accumulation": 0.35, "ma20": 0.25, "notext": 0.15}
+PREBREAK_MIN_ADV = 500_000     # 20일 평균 거래대금($) 하한 — 미만이면 상한 40점 (2026-12-24: $30만→$50만)
 PREBREAK_CUTS = (("임박", 75), ("준비", 60), ("관찰", 45))
 
 
@@ -8531,7 +8534,7 @@ def calc_prebreakout_score(hist: pd.DataFrame) -> dict:
         r5 = (price / float(c.iloc[-6]) - 1) * 100
         if today_pct > 10 or r5 > 25:
             n_ext = 0.1
-            caps.append((45, "이미 급등"))
+            caps.append((30, "이미 급등"))
             warn.append(f"이미 급등(당일 {today_pct:+.0f}% · 5일 {r5:+.0f}%)")
         elif r5 > 12 or today_pct > 6:
             n_ext = 0.4
@@ -8551,7 +8554,7 @@ def calc_prebreakout_score(hist: pd.DataFrame) -> dict:
 
         # ── 게이트: 유동성 ────────────────────────────────
         adv = float((c * v).tail(20).mean())                       # 20일 평균 거래대금($)
-        if adv < 300_000:
+        if adv < PREBREAK_MIN_ADV:
             caps.append((40, "거래대금 부족"))
             warn.append(f"20일 평균 거래대금 ${adv / 1000:,.0f}K")
 
@@ -9476,10 +9479,13 @@ def render_gapgo_log_panel():
 # ════════════════════════════════════════════════════════════════
 UNI_SESSION_LABEL = {"pre": "프리마켓", "regular": "정규장", "after": "마감 후(내일 준비)"}
 # 섹터 모멘텀 5점: move 비중을 10→5로 줄이고(프리마켓·정규장), 마감 후 세션은 move가 이미 5라 accum 30→25로 조정해 총합 100 유지.
+# 2026-12-24 승인 개정(정규장·소형): 촉매 25→30, 활동 20→15, 수급 15→10, 섹터 5→10 (합계 100 유지).
+#   → 촉매는 로그상 유일한 일관 +신호(평균 +11.7%·83% 상승), 활동은 1~3배가 최적(5배↑ 과열), 섹터는 0~2% 선형 보간으로 전환.
+#   다른 프리셋(프리마켓·마감 후·대형)은 이번 개정 대상이 아니므로 유지(각 합계 100). 프리마켓은 calc_unified_score에서 유효 항목 재정규화.
 UNI_WEIGHTS = {
     "pre": {"small": {"catalyst": 25, "activity": 25, "strength": 15, "move": 5, "accum": 15, "struct": 10, "sector": 5},
             "large": {"catalyst": 25, "activity": 20, "strength": 15, "move": 5, "accum": 15, "struct": 15, "sector": 5}},
-    "regular": {"small": {"catalyst": 25, "activity": 20, "strength": 20, "move": 5, "accum": 10, "struct": 15, "sector": 5},  # 2026-12-06 승인 개정: 촉매 20→25, 활동 25→20 (촉매 확인 6행 평균 +11.7%/83% 상승이 유일한 일관 +신호; 합계 100 유지)
+    "regular": {"small": {"catalyst": 30, "activity": 15, "strength": 20, "move": 5, "accum": 10, "struct": 10, "sector": 10},  # 2026-12-24 개정(위 주석): 촉매 25→30, 활동 20→15, 수급 15→10, 섹터 5→10 (2026-12-06: 촉매 20→25, 활동 25→20)
                 "large": {"catalyst": 20, "activity": 20, "strength": 20, "move": 5, "accum": 10, "struct": 20, "sector": 5}},
     "after": {"small": {"catalyst": 25, "activity": 15, "strength": 10, "move": 5, "accum": 25, "struct": 15, "sector": 5},
               "large": {"catalyst": 25, "activity": 10, "strength": 10, "move": 5, "accum": 25, "struct": 20, "sector": 5}},
@@ -9503,6 +9509,16 @@ UNI_OPEN_PULLBACK_LAST_MIN = 600 # 개장 후 30분(09:30~10:00 ET)까지만 적
 # 로는 같은 구간 효과가 사라져(+0.04%, n=51) 개장 초반에만 적용한다.
 # 2026-12-17 사용자 승인 파일럿: 아침 검토에서 감점 적용 행의 반사실 성과를 추적하고,
 # 2주간 감점 행이 감점 없는 최종픽보다 우세하면 원복을 제안한다.
+# 고점 대비 꺾임 등급 상한 B + 점수 감점 (2026-12-24 승인 개정: 등급·점수 괴리 해소)
+# 기존 규칙(프리마켓·정규장에서 세션 고점 대비 -10% 이하 → 등급 상한 B)은 그대로 두고,
+# 같은 조건이 걸리면 점수에서도 -10%에 -5점, 깊어질수록 선형으로 -25% 이하에서 -8점 cap을 뺀다.
+UNI_HIGH_PULLBACK_PCT = -10.0
+UNI_HIGH_PULLBACK_PENALTY_MIN = 5.0
+UNI_HIGH_PULLBACK_PENALTY_MAX = 8.0
+UNI_HIGH_PULLBACK_CAP_PCT = -25.0
+# 소형 플로트 미확인 시 수급(플로트) 점수 보수값 — 중립 0.5를 주면 플로트 초과 제외를 피해가는 역전이 생겨,
+# 확인된 소형 플로트의 최저값(상한 20M·회전 0 → 0.42)보다 낮은 0.25로 깎고 경고를 남긴다.
+UNI_FLOAT_UNKNOWN_FACTOR = 0.25
 
 
 def detect_session(now_et=None) -> str:
@@ -9647,8 +9663,10 @@ def calc_unified_score(r: dict) -> dict:
     # ── 점수 ──────────────────────────────────────────
     # 야후 프리마켓 봉은 거래량이 0으로 내려와 프리마켓 거래량(vol)이 사실상 항상 0이다.
     # 거래량을 0점으로 매기면 전 종목이 활동 점수를 일률로 잃으므로, 프리마켓에서
-    # 거래량을 모를 때는 예상 거래량을 표시하지 않고 활동 점수를 중립(0.5)으로 처리한다.
+    # 거래량(또는 평균 거래량)을 모를 때는 예상 거래량을 표시하지 않고 activity 항목을
+    # 채점·가중치 분모에서 아예 뺀 뒤 나머지 유효 항목으로 재정규화한다(중립 0.5로 공짜 점수를 주지 않는다).
     _pm_vol_unknown = (sess == "pre" and vol <= 0)
+    _activity_unknown = _pm_vol_unknown or (sess == "pre" and not avg_vol)
     proj = None if _pm_vol_unknown else uni_project_volume(sess, vol, last_min)
     proj_ratio = (proj / float(avg_vol)) if (proj is not None and avg_vol) else None
     start_min = 240.0 if sess == "pre" else 570.0
@@ -9658,18 +9676,23 @@ def calc_unified_score(r: dict) -> dict:
     stale = cat_s > 0 and cat_h is not None and cat_h > 24
     day2 = (r.get("daily_cap_reason") == "이미 급등")
     daily_f = gapgo_daily_factor(r.get("daily_score"), px, r.get("hi20"), day2)
+    _fl_unknown = (not large) and (fl is None or not fl)
     parts = {
         "catalyst": cat_s * (0.7 if stale else 1.0),
-        "activity": (0.5 if _pm_vol_unknown else uni_activity_factor(sess, proj, avg_vol, large)),
+        "activity": (0.5 if _activity_unknown else uni_activity_factor(sess, proj, avg_vol, large)),
         "strength": uni_strength_factor(sess, {"price": px, "vwap": r.get("vwap"), "high": r.get("high"),
                                                "vol30": r.get("vol_30"), "volume": vol, "elapsed": elapsed,
                                                "close_pos": r.get("close_pos"), "ah_pct": r.get("ah_pct")}),
         "move": uni_move_factor(sess, move, large),
         "accum": uni_accum_factor(r.get("vol_surge_ratio"), daily_f),
+        # 소형 수급(플로트): 플로트를 모르면 중립 0.5 대신 보수값 0.25 — 모른다는 이유로
+        # 플로트 초과 제외를 피해가거나 확인된 소형주보다 유리해지지 않게 한다(경고도 남김).
         "struct": (gapgo_market_factor(r.get("mkt_chg")) if large
-                   else gapgo_float_factor(fl, proj if proj is not None else 0, 0.25 if sess == "pre" else 1.0)),
-        # 섹터 모멘텀: 해당 섹터가 시장 대비 +2% 이상 강하면 만점. 데이터가 없으면(프리마켓 포함) 0으로 조용히 넘어간다.
-        "sector": (1.0 if (r.get("sector_rel") or 0) >= 2 else 0.0),
+                   else (UNI_FLOAT_UNKNOWN_FACTOR if _fl_unknown
+                         else gapgo_float_factor(fl, proj if proj is not None else 0, 0.25 if sess == "pre" else 1.0))),
+        # 섹터 모멘텀(0~1): 시장 대비 0%→0, +2% 이상→1로 0~2% 구간 선형 보간(계단 함수 제거).
+        # 데이터가 없으면 0이고, 프리마켓은 아래에서 가중치 분모에서 제외한다.
+        "sector": _gg_clamp(float(r.get("sector_rel") or 0.0) / 2.0),
     }
     W = UNI_WEIGHTS[sess]["large" if large else "small"]
     if move < 0:
@@ -9678,7 +9701,17 @@ def calc_unified_score(r: dict) -> dict:
         parts["activity"] *= UNI_FALLING_VOL_FACTOR
         parts["accum"] *= UNI_FALLING_VOL_FACTOR
         warn.append(f"당일 {move:+.1f}% 하락 중 거래량 급증(매도 물량 가능) → 거래량 점수 절반")
-    score = sum(W[k] * parts[k] for k in W)
+    # 동적 재정규화: 데이터가 없는 항목은 가중치 분모에서 빼고 남은 유효 항목 가중치 합으로 100점 환산.
+    #  · 프리마켓 거래량 미상(activity 데이터 없음) → activity 제외 (기존 중립 0.5로 12.5점 공짜 지급 제거)
+    #  · 프리마켓은 섹터 당일 등락이 없음 → sector 제외
+    _drop = set()
+    if _activity_unknown:
+        _drop.add("activity")
+    if sess == "pre":
+        _drop.add("sector")
+    W_eff = {k: w for k, w in W.items() if k not in _drop}
+    _wsum = sum(W_eff.values())
+    score = (sum(W_eff[k] * parts[k] for k in W_eff) * (100.0 / _wsum)) if _wsum > 0 else 0.0
     # 개장 꺾임 감점(파일럿): 개장 후 30분 안에 프리마켓 포함 고점 대비 -25% 이상 꺾인
     # 종목은 이미 고점을 찍고 무너지는 중일 가능성이 높아 15점 감점 + 등급 상한 C.
     _scan_hi = r.get("scan_high") or r.get("high")
@@ -9690,12 +9723,30 @@ def calc_unified_score(r: dict) -> dict:
             _open_pullback = _pb
             score = max(0.0, score - UNI_OPEN_PULLBACK_PENALTY)
             warn.append(f"개장 고점 대비 {_pb:.0f}% 꺾임 → {UNI_OPEN_PULLBACK_PENALTY:.0f}점 감점(파일럿)")
+    # 고점 대비 꺾임 감점(2026-12-24 승인): 기존 등급 상한 B 규칙(프리마켓·정규장, 고점 대비 -10% 이하)은
+    # 그대로 두고 점수에도 비례 감점 — -10%에서 -5점, 깊어질수록 선형으로 -25% 이하에서 -8점 cap.
+    hi_px = r.get("high")
+    _high_pb = None
+    if sess in ("pre", "regular") and hi_px and px and float(hi_px) > 0:
+        _hpb = (px / float(hi_px) - 1) * 100
+        if _hpb <= UNI_HIGH_PULLBACK_PCT + 1e-9:
+            _high_pb = _hpb
+            _span = (-UNI_HIGH_PULLBACK_CAP_PCT) - (-UNI_HIGH_PULLBACK_PCT)   # 15%p
+            _over = max(0.0, min(-_hpb, -UNI_HIGH_PULLBACK_CAP_PCT) + UNI_HIGH_PULLBACK_PCT)  # 0~15%p
+            _pen = UNI_HIGH_PULLBACK_PENALTY_MIN + _over / _span * (UNI_HIGH_PULLBACK_PENALTY_MAX - UNI_HIGH_PULLBACK_PENALTY_MIN)
+            score = max(0.0, score - _pen)
+            warn.append(f"{'프리마켓' if sess == 'pre' else '당일'} 고점 대비 {_hpb:.0f}% (꺾이는 중) → {_pen:.1f}점 감점 + 등급 상한 B")
     grade = gapgo_grade(score)
     if _open_pullback is not None:
         grade = _gg_cap_grade(grade, "C")
+    if _high_pb is not None:
+        grade = _gg_cap_grade(grade, "B")
 
     # ── 근거·경고, 등급 상한 ───────────────────────────
     why.append(f"{'갭' if sess == 'pre' else '등락'} {move:+.1f}%")
+    if _drop:
+        _drop_ko = {"activity": "거래활동", "sector": "섹터"}
+        why.append("가중치 재정규화(" + "·".join(_drop_ko.get(k, k) for k in W if k in _drop) + " 제외)")
     if proj_ratio is not None:
         label = "프리마켓" if sess == "pre" else ("하루" if sess == "regular" else "당일")
         why.append(f"예상 {label} 거래량 평균의 {proj_ratio * 100:.0f}%")
@@ -9729,8 +9780,8 @@ def calc_unified_score(r: dict) -> dict:
         if float(r["active60"]) / den < 0.20:
             warn.append("최근 1시간 체결이 듬성듬성(가격 신뢰↓)")
             grade = _gg_cap_grade(grade, "B")
-    if (fl is None or not fl) and not large:
-        warn.append("플로트 확인 필요")
+    if _fl_unknown:
+        warn.append(f"플로트 미확인 → 수급 점수 보수 처리({UNI_FLOAT_UNKNOWN_FACTOR:.2f})")
     if day2 and sess == "pre":
         warn.append("전일 급등(2일차 갭)")
     if px and px < NASDAQ_MIN_BID:
@@ -9743,10 +9794,7 @@ def calc_unified_score(r: dict) -> dict:
         # 2026-12-06 백테스트 개정: 역분할 30일 이내 종목은 제외하지 않고 등급 상한 B를 적용한다.
         warn.append(f"역분할 뉴스({GAPGO_REVERSE_SPLIT_DAYS}일 이내) → 등급 상한 B")
         grade = _gg_cap_grade(grade, "B")
-    hi_px = r.get("high")
-    if sess in ("pre", "regular") and hi_px and px and float(hi_px) > 0 and px < float(hi_px) * 0.90:
-        warn.append(f"{'프리마켓' if sess == 'pre' else '당일'} 고점 대비 {(px / float(hi_px) - 1) * 100:.0f}% (꺾이는 중)")
-        grade = _gg_cap_grade(grade, "B")
+    # (고점 대비 -10% 꺾임 경고·점수 감점·등급 상한 B는 위 점수 계산 직후에 적용)
     top = (20 if large else 30) if sess == "pre" else (20 if large else 50)
     if move > top:
         warn.append(f"{'갭' if sess == 'pre' else '등락'} {top}% 초과(소진 위험)")
@@ -9767,6 +9815,8 @@ def calc_unified_score(r: dict) -> dict:
         grade = _gg_demote(grade)
     return {"excluded": "", "score": round(score, 1), "grade": grade, "session": sess, "mode": mode_name,
             "proj_ratio": proj_ratio, "parts": {k: round(v, 2) for k, v in parts.items()},
+            "weights": ({k: round(w * 100.0 / _wsum, 1) for k, w in W_eff.items()} if _wsum > 0 else {}),
+            "dropped": [k for k in W if k in _drop],
             "why": " · ".join(why), "warn": " · ".join(warn)}
 
 
@@ -10124,6 +10174,7 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                         en.get("last_pct") if session == "pre" else None)
         rows.append({**r, "u_score": res["score"], "u_grade": res["grade"], "u_parts": res["parts"], "u_why": res["why"],
                      "u_warn": res["warn"], "u_tags": " ".join(tags), "u_mode": res["mode"], "u_proj": res["proj_ratio"],
+                     "u_weights": res.get("weights"), "u_dropped": res.get("dropped"),
                      "u_vsr": vsr, "u_daily": d.get("score"), "u_hi20": hi20, "u_regime": regime.get("label")})
     rows.sort(key=lambda x: x["u_score"], reverse=True)
     # ── StockTwits SNS 언급 파일럿(2026-12-17): 점수에 넣지 않고 표시+기록만. 상위 15개만 조회(API 한도 보호) ──
@@ -10326,6 +10377,8 @@ def _uni_row_html(r: dict, sess: str) -> str:
         sec.append(f"급증 {r['u_vsr']:.1f}x")
     if r.get("float_shares"):
         sec.append(f"플로트 {r['float_shares'] / 1e6:.1f}M")
+    elif not large:
+        sec.append("플로트 미확인")
     if sess == "after" and r.get("u_ah_pct") is not None:
         sec.append(f"시간외 {r['u_ah_pct']:+.1f}%")
     if r.get("u_daily") is not None:
@@ -10334,10 +10387,15 @@ def _uni_row_html(r: dict, sess: str) -> str:
         _bp = f"·강세{r['st_bull_pct']:.0f}%" if r.get("st_bull_pct") is not None else ""
         sec.append(f"SNS {r['st_msgs_24h']}건/24h{_bp}")
     warns = [w for w in (r.get("u_warn") or "").split(" · ") if w]
-    # 상세(펼침): 점수 구성 + 근거 + 촉매 + 경고
-    W = UNI_WEIGHTS[sess]["large" if large else "small"]
+    # 상세(펼침): 점수 구성 + 근거 + 촉매 + 경고 — 프리마켓 재정규화 시 유효 가중치(u_weights)·제외 항목(u_dropped)을 쓴다
+    W_full = UNI_WEIGHTS[sess]["large" if large else "small"]
+    W = r.get("u_weights") or W_full
+    dropped = set(r.get("u_dropped") or [])
     parts = r.get("u_parts") or {}
-    pgrid = "".join(f"<span>{_UNI_PART_LABEL.get(k, k)} <b>{parts.get(k, 0) * w:.0f}/{w}</b></span>" for k, w in W.items())
+    pgrid = "".join(
+        (f"<span>{_UNI_PART_LABEL.get(k, k)} <b>제외</b></span>" if k in dropped
+         else f"<span>{_UNI_PART_LABEL.get(k, k)} <b>{parts.get(k, 0) * W.get(k, 0):.0f}/{W.get(k, 0):.0f}</b></span>")
+        for k in W_full)
     detail = f'<div class="ur-parts">{pgrid}</div>'
     if r.get("u_why"):
         detail += f'<div>{esc(r["u_why"])}</div>'
