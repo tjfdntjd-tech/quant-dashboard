@@ -2790,7 +2790,7 @@ def render_breakout_probability(calc: dict):
                     unsafe_allow_html=True)
         return
 
-    tier_style = {"high": ("#FF3B30", "up"), "mid": ("#9CA3AF", "neu"), "low": ("#2E7CF6", "down")}
+    tier_style = {"high": ("#E63946", "up"), "mid": ("#8A8A8A", "neu"), "low": ("#1D3557", "down")}
     fill_color, dot = tier_style.get(calc["tier"], ("#9CA3AF", "neu"))
     score = calc["score"]
     body = (
@@ -3649,15 +3649,9 @@ def render_chart_interpretation(ticker: str, hist_daily: pd.DataFrame, current_p
     elif same_ticker and result_txt:
         # 결과 전체를 하나의 st.markdown 안에서 흰 박스 + 검정 글씨로 표시
         # (st.markdown을 나눠 호출하면 div가 분리되어 빈 박스가 생기므로 한 번에 출력)
-        _ai_html = (
-            "<style>"
-            ".ai-result{background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:16px 18px;margin:8px 0 16px 0;box-shadow:none;}"
-            ".ai-result, .ai-result *{color:#FFFFFF !important;}"
-            "</style>"
-            '<div class="ai-result">\n\n'
-            + _safe_html(result_txt)
-            + "\n\n</div>"
-        )
+        _ai_html = ('<div class="ai-result">\n\n'
+                    + _safe_html(result_txt)
+                    + "\n\n</div>")
         st.markdown(_ai_html, unsafe_allow_html=True)
 
         age_min = int((datetime.now().timestamp() - meta.get("ts", 0)) // 60)
@@ -6423,6 +6417,20 @@ hr{border-color:rgba(217,164,65,0.40) !important;}
 """
 
 
+def _load_swiss_grid_css() -> str:
+    """스위스 그리드 UI 스타일시트(styles/swiss_grid.css)를 읽는다. 디자인 계층 전용."""
+    css_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "styles", "swiss_grid.css")
+    try:
+        with open(css_path, "r", encoding="utf-8") as f:
+            return f.read()
+    except Exception as _e:
+        _log_err("load_swiss_grid_css", _e)
+        return ""
+
+
+SWISS_GRID_CSS = _load_swiss_grid_css()
+
+
 def inject_css(dark: bool = True):
     if dark:
         bg_main      = "#000000"
@@ -6575,7 +6583,10 @@ def inject_css(dark: bool = True):
     }}
     """
 
-    st.markdown(f"\n<style>{narrow_metric_cards_css}{unified_contrast_css}</style>\n<style>{MINIMAL_CSS}</style>\n<style>{V5_THEME_CSS}</style>\n<style>{MOBILE_DENSE_CSS}</style>\n<style>{MOBILE_REDESIGN_CSS}</style>\n{css}\n<style>{PREMIUM_LAYER_CSS}</style>\n<style>{BRIGHT_THEME_CSS}</style>\n<style>{GAME_THEME_CSS}</style>\n<style>{WHITE_THEME_CSS}</style>\n", unsafe_allow_html=True)
+    if SWISS_GRID_CSS:
+        st.markdown(f"\n<style>{SWISS_GRID_CSS}</style>\n", unsafe_allow_html=True)
+    else:
+        st.markdown(f"\n<style>{narrow_metric_cards_css}{unified_contrast_css}</style>\n<style>{MINIMAL_CSS}</style>\n<style>{V5_THEME_CSS}</style>\n<style>{MOBILE_DENSE_CSS}</style>\n<style>{MOBILE_REDESIGN_CSS}</style>\n{css}\n<style>{PREMIUM_LAYER_CSS}</style>\n<style>{BRIGHT_THEME_CSS}</style>\n<style>{GAME_THEME_CSS}</style>\n<style>{WHITE_THEME_CSS}</style>\n", unsafe_allow_html=True)
 
 inject_css(True)    # 로빈후드 미니멀 다크 고정 (라이트 팔레트는 inject_css(False)일 때만 적용)
 
@@ -6620,7 +6631,7 @@ if st.session_state.scan_results:
         </div>
         """, unsafe_allow_html=True)
 
-    if st.button("✕ 스캔 결과 닫기", key="close_scan"):
+    if st.button("스캔 결과 닫기", key="close_scan"):
         st.session_state.scan_results = []
         st.rerun()
     st.markdown("---")
@@ -6843,7 +6854,7 @@ def render_excel_scan_results():
             file_name="섹터별_분석결과.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
-    if st.button("✕ 엑셀 분석 결과 닫기", key="close_excel_scan"):
+    if st.button("엑셀 분석 결과 닫기", key="close_excel_scan"):
         st.session_state["excel_scan"] = None
         st.rerun()
     st.markdown("---")
@@ -6890,7 +6901,7 @@ if st.session_state.favorites:
                         st.rerun()
             with del_col:
                 with st.container(key=f"fav_action_del_{idx}"):
-                    if st.button("✕", key=f"del_{fav}", use_container_width=True, help=f"{fav} 삭제"):
+                    if st.button("×", key=f"del_{fav}", use_container_width=True, help=f"{fav} 삭제"):
                         st.session_state.favorites.remove(fav)
                         save_favorites(st.session_state.favorites)
                         st.rerun()
@@ -6989,7 +7000,7 @@ if st.session_state.favorites:
         st.rerun()
 else:
     st.sidebar.markdown("---")
-    st.sidebar.caption("☆ 버튼으로 즐겨찾기를 추가하세요")
+    st.sidebar.caption("저장 버튼으로 즐겨찾기를 추가하세요")
 
 # ════════════════════════════════════════════════════════════════
 # AI 차트 해석 — Gemini API 키 설정
@@ -7486,15 +7497,15 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
         mc_star        = False
         shares_star    = False
 
-    mc_star_html     = ' <span style="color:#9CA3AF;" title="소형주 최적 구간 ($4M~$500M)">★</span>' if mc_star else ""
-    shares_star_html = ' <span style="color:#9CA3AF;" title="저부동주 조건 (20M주 이하)">★</span>' if shares_star else ""
+    mc_star_html     = ""
+    shares_star_html = ""
 
     stat_cells = (
         top_cards_front
         + _v5d_stat("시가총액", f"{market_cap_str}{mc_star_html}",
-                    '<span class="v5d-up">$4M~$500M 최적 구간 ✓</span>' if mc_star else "Market Cap")
+                    '<span class="v5d-up">$4M~$500M 최적 구간</span>' if mc_star else "Market Cap")
         + _v5d_stat("유통주식수", f"{shares_str}{shares_star_html}",
-                    '<span class="v5d-up">20M주 이하 저부동주 ✓</span>' if shares_star else "Float Shares")
+                    '<span class="v5d-up">20M주 이하 저부동주</span>' if shares_star else "Float Shares")
         + _v5d_stat("52주 최고가", f"${high_52w:.2f}", f"↓ {gap_52w_high:.1f}% 하단")
         + _v5d_stat("52주 최저가", f"${low_52w:.2f}",
                     f'<span class="v5d-up">↑ {gap_52w_low:.1f}% 상단</span>')
@@ -7717,24 +7728,23 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
 # 렌더링 함수 — 섹터 히트맵
 # ════════════════════════════════════════════════════════════════
 def _sector_color(pct: float) -> tuple[str, str]:
-    """등락률에 따른 (배경색, 글자색). 한국 관례: 상승=빨강 #FF3B30, 하락=파랑 #2E7CF6.
-    참고 앱(토스증권 증시 동향 타일)처럼 불투명 솔리드 타일: 폭이 클수록 같은 색이 진해진다.
-    검은 배경 위 반투명 틴트는 너무 어두워 타일이 검게 보여서 솔리드로 바꿨다.
-    밝은 솔리드는 검정 글자, 어두운 솔리드는 흰 글자로 대비를 맞췄다 (전부 4.5:1 이상)."""
+    """등락률에 따른 (배경색, 글자색) — 스위스 그리드 팔레트.
+    상승은 단일 액센트 #E63946의 명도 단계, 하락은 #1D3557과 회색 단계로 표현한다.
+    등락률 구간 기준은 기존과 동일하며 색상만 UI 팔레트에 맞춘 것이다."""
     if pct >= 3.0:
-        return "#FF3B30", "#000000"
+        return "#E63946", "#111111"
     elif pct >= 1.5:
-        return "#C62828", "#FFFFFF"
+        return "#F3A5AB", "#111111"
     elif pct >= 0.3:
-        return "#7A1F1A", "#FFFFFF"
+        return "#FBE3E4", "#111111"
     elif pct >= -0.3:
-        return "#1A1A1A", "#9CA3AF"
+        return "#F7F7F7", "#555555"
     elif pct >= -1.5:
-        return "#1E3A5F", "#FFFFFF"
+        return "#E8EBEF", "#111111"
     elif pct >= -3.0:
-        return "#1D4ED8", "#FFFFFF"
+        return "#C9D0D9", "#111111"
     else:
-        return "#2E7CF6", "#000000"
+        return "#1D3557", "#FFFFFF"
 def render_sector_heatmap():
     """S&P 500 섹터 히트맵 (당일/1주/1개월 탭)"""
     ui_section_header(mono_icon_badge("grid", color="#9CA3AF"), "S&P 500 섹터 히트맵")
@@ -8964,7 +8974,7 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
     base = [dict(r) for r in base if r.get("pm_gap", 0) <= max_gap]
     _dsn = data_source_notice()
     if _dsn:
-        st.caption("ℹ️ " + _dsn)
+        st.caption("안내 · " + _dsn)
     mins_seen = [r["pm_last_min"] for r in base if r.get("pm_last_min") is not None]
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx_pm": idx_pm,
               "n_base": len(base), "data_min": (max(mins_seen) if mins_seen else None)}
@@ -10369,7 +10379,7 @@ def render_unified_scanner():
     """통합 스캐너 — 급등주 검색기 + 거래량 급증 + 급등 전 매집을 종목별 점수 하나로 합친 화면 (모바일: 촘촘한 리스트).
     시간대(프리마켓/정규장/마감 후)를 자동으로 감지하고, 직접 바꿀 수도 있다."""
     ui_section_header(mono_icon_badge("target", color="#9CA3AF"), "통합 스캐너", "icon-violet", "title-violet")
-    with st.expander("ℹ 이 화면은 무엇인가요?", expanded=False):
+    with st.expander("이 화면은 무엇인가요?", expanded=False):
         st.caption("급등 신호(갭·등락률), 거래량 급증, 매집 흔적(일봉 수축·돌파 임박)을 종목별 점수 하나로 합쳤습니다. "
                    "프리마켓·정규장·마감 후(내일 준비)에 따라 점수 가중치가 달라지고, 증자·인수확정·상장폐지 종목은 먼저 제외하고, 역분할 종목은 등급 상한 B를 적용합니다. "
                    "점수는 후보 선별용이며, 진입은 프리마켓 고점·VWAP 같은 가격 반응을 확인한 뒤에 판단하세요. "
@@ -10468,7 +10478,7 @@ def render_unified_scanner():
             st.dataframe(pd.DataFrame(out["excluded"]), use_container_width=True, hide_index=True)
             st.caption("뉴스·공시 키워드 기반이라 오탐이 있을 수 있습니다. 증자 공시는 야후가 제공하는 SEC 서식 목록 기준이며 8-K 5.03(정관 변경) 같은 항목은 감지하지 못합니다.")
     for _note in out.get("notices") or []:
-        st.caption("ℹ️ " + _note)
+        st.caption("안내 · " + _note)
     for _msg in out.get("errors") or []:
         st.error(_msg + " (잠시 후 다시 실행하세요. 같은 오류가 계속되면 Manage app → Logs를 확인하세요.)")
     _fun = out.get("funnel") or []
@@ -10493,7 +10503,7 @@ def render_unified_scanner():
             fl = r.get("float_shares")
             hi_, vw_, px_ = r.get("u_high"), r.get("u_vwap"), r.get("u_price")
             row = {
-                "★": "★" if r["ticker"] in st.session_state.favorites else "",
+                "관심": "저장됨" if r["ticker"] in st.session_state.favorites else "",
                 "신호": r.get("u_tags", ""), "티커": r["ticker"], "종목명": (r.get("name") or "")[:24],
                 "모드": "대형·중형" if r.get("u_mode") == "large" else "소형", "등급": r["u_grade"], "점수": r["u_score"],
                 "가격": px_, "갭/등락(%)": r.get("u_move"),
@@ -10639,7 +10649,7 @@ def render_news_section(ticker_input):
                 sent_html = '<span class="sentiment-badge sent-neu">중립</span>'
             else:
                 card_cls  = "news-card"
-                sent_html = '<span style="color:rgba(156,163,175,0.6);font-size:0.72rem;">⚪ 분석 대기</span>'
+                sent_html = '<span style="color:rgba(156,163,175,0.6);font-size:0.72rem;">분석 대기</span>'
 
             impact_html = ' <span class="impact-badge">HIGH IMPACT</span>' if n['impact'] == "High Impact" else ""
 
@@ -10712,7 +10722,7 @@ if _cur_screen == _SCREEN_MAIN:
             with col_star:
                 is_fav = ticker_input in st.session_state.favorites
                 fav_button_clicked = st.form_submit_button(
-                    "★" if is_fav else "☆", use_container_width=True, help="즐겨찾기 추가/제거"
+                    "저장됨" if is_fav else "저장", use_container_width=True, help="즐겨찾기 추가/제거"
                 )
 
         if st.session_state.favorites:
@@ -10909,7 +10919,7 @@ if st.session_state.get("has_searched"):
                     _pts = " ".join(
                         f"{k/(len(_closes)-1)*100:.1f},{34-(v-_lo)/_rng*30:.1f}"
                         for k, v in enumerate(_closes))
-                    _spark_color = "#FF3B30" if _disp_pct >= 0 else "#2E7CF6"
+                    _spark_color = "#E63946" if _disp_pct >= 0 else "#1D3557"
                     _spark = (f'<svg class="v5tc-spark" viewBox="0 0 100 36" preserveAspectRatio="none">'
                               f'<polyline points="{_pts}" fill="none" stroke="{_spark_color}" '
                               f'stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>')
