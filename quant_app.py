@@ -7725,30 +7725,175 @@ def render_technical_analysis(ticker_input, hist, today, yesterday, vol_ratio,
 
 
 # ════════════════════════════════════════════════════════════════
-# 렌더링 함수 — 섹터 히트맵
+# 렌더링 함수 — 섹터 히트맵 (비례 면적 트리맵)
 # ════════════════════════════════════════════════════════════════
-def _sector_color(pct: float) -> tuple[str, str]:
-    """등락률에 따른 (배경색, 글자색) — 스위스 그리드 팔레트.
-    상승은 단일 액센트 #E63946의 명도 단계, 하락은 #1D3557과 회색 단계로 표현한다.
-    등락률 구간 기준은 기존과 동일하며 색상만 UI 팔레트에 맞춘 것이다."""
-    if pct >= 3.0:
-        return "#E63946", "#111111"
-    elif pct >= 1.5:
-        return "#F3A5AB", "#111111"
-    elif pct >= 0.3:
-        return "#FBE3E4", "#111111"
-    elif pct >= -0.3:
-        return "#F7F7F7", "#555555"
-    elif pct >= -1.5:
-        return "#E8EBEF", "#111111"
-    elif pct >= -3.0:
-        return "#C9D0D9", "#111111"
-    else:
-        return "#1D3557", "#FFFFFF"
-def render_sector_heatmap():
-    """S&P 500 섹터 히트맵 (당일/1주/1개월 탭)"""
-    ui_section_header(mono_icon_badge("grid", color="#9CA3AF"), "S&P 500 섹터 히트맵")
+# 타일 면적 기준: S&P 500 11개 섹터의 시가총액 비중(근사치, %). 합계 대비 비율만 쓴다.
+# (yfinance 섹터 ETF 시세에는 비중 데이터가 없어 시각화용 상수로 둔다 — 등락률 계산·수집과는 무관.)
+SECTOR_WEIGHT_PCT = {
+    "XLK": 33.6, "XLF": 13.0, "XLY": 10.4, "XLC": 9.5, "XLV": 9.4,
+    "XLI": 8.6, "XLP": 5.9, "XLE": 3.0, "XLU": 2.4, "XLRE": 2.1, "XLB": 2.1,
+}
+# 한국식 등락 색: 상승 = 레드(연한 코랄 → 진한 크림슨), 하락 = 블루(연한 블루 → 딥 블루), 보합 = 회색.
+_SECTOR_UP_LIGHT, _SECTOR_UP_DARK = "#F25C66", "#C81E2E"
+_SECTOR_DOWN_LIGHT, _SECTOR_DOWN_DARK = "#60A5FA", "#1D4ED8"
+_SECTOR_FLAT = "#737373"
+_SECTOR_TILE_FG = "#FFFFFF"
+# 트리맵 캔버스(px) — swiss_grid.css의 .hm-treemap 비율(padding-bottom)과 같은 값.
+# 타일 좌표(%)와 글자 크기 단계(xl/lg/md/sm/xs) 산정에만 쓴다.
+_HEATMAP_CANVAS = {"d": (1072.0, 456.0), "m": (369.0, 380.0)}
 
+
+def _hex_mix(c1: str, c2: str, t: float) -> str:
+    """두 #RRGGBB 색을 t(0~1) 비율로 선형 혼합."""
+    t = max(0.0, min(1.0, float(t)))
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(a[i] + (b[i] - a[i]) * t):02X}" for i in range(3))
+
+
+def _sector_color(pct: float) -> tuple[str, str]:
+    """등락률에 따른 (배경색, 글자색) — 한국식 등락 색(상승 레드·하락 블루).
+    |등락률| 0.3% 미만은 보합 회색(범례 ±0.3%와 일치), 그 외에는 0.3~3%를
+    연한 색 → 진한 색으로 보간한다."""
+    p = float(pct or 0.0)
+    if abs(p) < 0.3:
+        return _SECTOR_FLAT, _SECTOR_TILE_FG
+    t = min((abs(p) - 0.3) / 2.7, 1.0) ** 0.6
+    if p > 0:
+        return _hex_mix(_SECTOR_UP_LIGHT, _SECTOR_UP_DARK, t), _SECTOR_TILE_FG
+    return _hex_mix(_SECTOR_DOWN_LIGHT, _SECTOR_DOWN_DARK, t), _SECTOR_TILE_FG
+
+
+def _fmt_sector_pct(pct: float) -> str:
+    """표시용 부호 포함 등락률 — '-0.0%'가 나오지 않게 반올림 뒤 0을 정리한다."""
+    p = float(pct or 0.0)
+    if abs(p) < 0.05:
+        return "0.0%"
+    return f"{p:+.1f}%"
+
+
+def _sector_dir_class(pct: float) -> str:
+    """글자색 클래스 — 타일 색 기준(±0.3% 보합)과 같은 구간."""
+    p = float(pct or 0.0)
+    if abs(p) < 0.3:
+        return "hm-flat"
+    return "hm-pos" if p > 0 else "hm-neg"
+
+
+def _sector_treemap_layout(items, width: float, height: float):
+    """Squarified treemap(Bruls·Huizing·van Wijk, 2000).
+    items: [(key, weight)] — weight 큰 순서. 반환: [(key, fx, fy, fw, fh)] (0~1 비율 좌표)."""
+    vals = [(k, float(w)) for k, w in items if w is not None and float(w) > 0]
+    total = sum(w for _, w in vals)
+    if not vals or total <= 0:
+        return []
+    W, H = float(width), float(height)
+    x, y, w, h = 0.0, 0.0, W, H
+    scale = (W * H) / total
+    areas = [(k, wt * scale) for k, wt in vals]
+    out = []
+
+    def _worst(row, side):
+        s = sum(a for _, a in row)
+        mx = max(a for _, a in row)
+        mn = min(a for _, a in row)
+        return max((side * side * mx) / (s * s), (s * s) / (side * side * mn))
+
+    i, n = 0, len(areas)
+    while i < n:
+        side = min(w, h)
+        row = [areas[i]]
+        j = i + 1
+        while j < n and _worst(row + [areas[j]], side) <= _worst(row, side):
+            row.append(areas[j])
+            j += 1
+        s = sum(a for _, a in row)
+        if w >= h:                       # 남은 영역이 가로로 길면 오른쪽에 세로 띠
+            strip = s / h
+            ty = y
+            for k, a in row:
+                th = a / strip
+                out.append((k, x / W, ty / H, strip / W, th / H))
+                ty += th
+            x += strip
+            w -= strip
+        else:                            # 세로로 길면 아래쪽에 가로 띠
+            strip = s / w
+            tx = x
+            for k, a in row:
+                tw = a / strip
+                out.append((k, tx / W, y / H, tw / W, strip / H))
+                tx += tw
+            y += strip
+            h -= strip
+        i = j
+    return out
+
+
+def _sector_tile_tier(share: float, wpx: float, hpx: float) -> str:
+    """타일 면적 비중과 픽셀 크기로 글자 단계를 정한다 (xs = 이름만 표시)."""
+    if wpx < 56 or hpx < 38:
+        return "xs"
+    if share >= 0.20:
+        return "xl"
+    if share >= 0.08:
+        return "lg"
+    if share >= 0.05:
+        return "md"
+    return "sm"
+
+
+def _sector_treemap_html(tiles: list, key: str, cls: str, W: float, H: float) -> str:
+    """타일 절대배치 HTML. key: 등락률 키(d1/w1/m1), cls: 'hm-d'(데스크톱) / 'hm-m'(모바일).
+    흰 바탕 위에 2px 흰 간격을 남기려고 각 타일을 1px 안쪽으로 넣고 2px씩 줄인다."""
+    items = [(str(t["ticker"]), float(SECTOR_WEIGHT_PCT.get(t["ticker"], 5.0))) for t in tiles]
+    by_key = {str(t["ticker"]): t for t in tiles}
+    total = sum(w for _, w in items) or 1.0
+    out = ""
+    for tk, fx, fy, fw, fh in _sector_treemap_layout(items, W, H):
+        t = by_key[tk]
+        pct = float(t.get(key, 0.0) or 0.0)
+        bg, _fg = _sector_color(pct)
+        share = float(SECTOR_WEIGHT_PCT.get(tk, 5.0)) / total
+        tier = _sector_tile_tier(share, fw * W, fh * H)
+        tip = (f"{t['sector']} ({tk}) · 당일 {_fmt_sector_pct(t.get('d1', 0))} · "
+               f"1주 {_fmt_sector_pct(t.get('w1', 0))} · 1개월 {_fmt_sector_pct(t.get('m1', 0))} · "
+               f"${t.get('price', '')}")
+        pct_html = "" if tier == "xs" else f'<div class="hm-pct">{_fmt_sector_pct(pct)}</div>'
+        out += (
+            f'<div class="hm-tile {cls} hm-{tier}" title="{_safe_html(tip)}" '
+            f'style="left:calc({fx * 100:.3f}% + 1px);top:calc({fy * 100:.3f}% + 1px);'
+            f'width:calc({fw * 100:.3f}% - 2px);height:calc({fh * 100:.3f}% - 2px);'
+            f'background:{bg} !important;">'
+            f'<div class="hm-nm">{_safe_html(t["sector"])}</div>{pct_html}</div>'
+        )
+    return out
+
+
+def _sector_solo_html(t: dict, key: str) -> str:
+    """섹터 필터로 한 섹터만 골랐을 때의 확대 타일 — 그 섹터의 당일/1주/1개월을 함께 보여 준다."""
+    pct = float(t.get(key, 0.0) or 0.0)
+    bg, _fg = _sector_color(pct)
+    cells = ""
+    for _lb, _k in (("당일", "d1"), ("1주", "w1"), ("1개월", "m1")):
+        _p = float(t.get(_k, 0.0) or 0.0)
+        _cur = " hm-cur" if _k == key else ""
+        cells += (f'<div class="hm-solo-cell{_cur}"><span>{_lb}</span>'
+                  f'<b>{_fmt_sector_pct(_p)}</b></div>')
+    return (
+        '<div class="hm-treemap hm-solo-wrap">'
+        f'<div class="hm-tile hm-solo" style="left:1px;top:1px;width:calc(100% - 2px);'
+        f'height:calc(100% - 2px);background:{bg} !important;">'
+        f'<div class="hm-solo-name">{_safe_html(t["sector"])} <span>{_safe_html(t["ticker"])}</span></div>'
+        f'<div class="hm-solo-pct">{_fmt_sector_pct(pct)}</div>'
+        f'<div class="hm-solo-price">${_safe_html(t.get("price", ""))}</div>'
+        f'<div class="hm-solo-row">{cells}</div>'
+        '</div></div>'
+    )
+
+
+def render_sector_heatmap():
+    """S&P 500 섹터 히트맵 — 비례 면적 트리맵 (당일/1주/1개월)"""
     with st.spinner("섹터 ETF 데이터 로딩 중..."):
         sector_data = fetch_sector_data()
 
@@ -7756,56 +7901,91 @@ def render_sector_heatmap():
         st.warning("섹터 데이터를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.")
         return
 
-
-    def _render_grid(key: str, label: str):
-        sorted_data = sorted(sector_data, key=lambda x: x[key], reverse=True)
-        cells_html = ""
-        for s in sorted_data:
-            pct = s[key]
-            bg, color = _sector_color(pct)
-            arrow = "▲" if pct >= 0 else "▼"
-            cells_html += f"""
-            <div class="sector-cell" style="background:{bg} !important; border-color:{color}55 !important;">
-                <div class="sector-name" style="color:{color} !important;font-weight:700;">{_safe_html(s['sector'])}</div>
-                <div class="sector-ticker" style="color:{color} !important;font-weight:600;">{_safe_html(s['ticker'])}</div>
-                <div class="sector-pct" style="color:{color} !important;font-weight:800;">{arrow} {abs(pct):.2f}%</div>
-                <div class="sector-sub" style="color:{color} !important;font-weight:600;">${s['price']}</div>
-            </div>"""
-
-        _LEG = [("≥ +3%", 3.5), ("+1.5~3%", 2.0), ("+0.3~1.5%", 0.8), ("±0.3%", 0.0),
-                ("-0.3~-1.5%", -0.8), ("-1.5~-3%", -2.0), ("≤ -3%", -3.5)]
-        _leg_items = ""
-        for _lb, _sv in _LEG:
-            _lbg, _lc = _sector_color(_sv)
-            _leg_items += (f'<div class="legend-item"><div class="legend-dot" '
-                           f'style="background:{_lbg} !important;border:1px solid rgba(0,0,0,.35);"></div>{_lb}</div>')
-        legend_html = f'<div class="sector-legend"><span class="legend-title">강도</span>{_leg_items}</div>'
-
-        top = sorted_data[0]
-        bot = sorted_data[-1]
-        top_bg, top_c = _sector_color(top[key])
-        bot_bg, bot_c = _sector_color(bot[key])
-        def _hm_card(title, s, bg_c, txt_c, arrow):
-            return (
-                f'<div class="v5-hm-card" style="background:{bg_c} !important;border-color:{txt_c}55 !important;margin:0 0 .6rem;">'
-                f'<div class="v5-hm-label" style="color:{txt_c} !important;font-weight:600;">{title}</div>'
-                f'<div class="v5-hm-name" style="color:{txt_c} !important;font-weight:700;">{_safe_html(s["sector"])} ({_safe_html(s["ticker"])})</div>'
-                f'<div class="v5-hm-val" style="color:{txt_c} !important;font-weight:800;">{arrow} {abs(s[key]):.2f}%</div>'
-                '</div>'
-            )
-        _hc1, _hc2 = st.columns(2, gap="medium")
-        with _hc1:
-            st.markdown(_hm_card("최강 섹터", top, top_bg, top_c, "▲"), unsafe_allow_html=True)
-        with _hc2:
-            st.markdown(_hm_card("최약 섹터", bot, bot_bg, bot_c, "▼"), unsafe_allow_html=True)
-        st.markdown(legend_html + f'<div class="sector-grid">{cells_html}</div>', unsafe_allow_html=True)
-
     _period_map = {"당일": "d1", "1주": "w1", "1개월": "m1"}
-    _period = st.segmented_control(
-        "기간", list(_period_map), default="당일", key="heatmap_period",
-        required=True, label_visibility="collapsed",
-    ) or "당일"
-    _render_grid(_period_map[_period], _period)
+
+    # ── 헤더: 제목(좌) + 기간 세그먼트(우) ──
+    with st.container(key="heat_head"):
+        _hc_l, _hc_r = st.columns([2.4, 1], vertical_alignment="center")
+        with _hc_l:
+            st.markdown('<div class="hm-title">증시 동향</div>', unsafe_allow_html=True)
+        with _hc_r:
+            _period = st.segmented_control(
+                "기간", list(_period_map), default="당일", key="heatmap_period",
+                required=True, label_visibility="collapsed",
+            ) or "당일"
+    _key = _period_map[_period]
+
+    sorted_data = sorted(sector_data, key=lambda x: float(x.get(_key, 0.0) or 0.0), reverse=True)
+    _top, _bot = sorted_data[0], sorted_data[-1]
+    st.markdown(
+        f'<div class="hm-sub">S&amp;P 500 섹터 ETF · 최강 '
+        f'<b class="{_sector_dir_class(_top[_key])}">{_safe_html(_top["sector"])} {_fmt_sector_pct(_top[_key])}</b>'
+        f' · 최약 '
+        f'<b class="{_sector_dir_class(_bot[_key])}">{_safe_html(_bot["sector"])} {_fmt_sector_pct(_bot[_key])}</b></div>',
+        unsafe_allow_html=True,
+    )
+
+    # ── 섹터 필터 칩(가로 스크롤): 전체 + 등락률 내림차순 섹터 ──
+    _chip_map = {}
+    _chips = ["전체"]
+    for s in sorted_data:
+        _lb = f'{s["sector"]} {_fmt_sector_pct(s[_key])}'
+        _chip_map[_lb] = s["ticker"]
+        _chips.append(_lb)
+    with st.container(key="heat_chips"):
+        _picked = st.pills(
+            "섹터 필터", _chips, selection_mode="single", default="전체",
+            key="heat_sector_filter", label_visibility="collapsed",
+        )
+    _sel_ticker = _chip_map.get(_picked) if _picked and _picked != "전체" else None
+
+    # ── 트리맵: 선택 섹터가 있으면 확대 1장, 없으면 11개 전체 ──
+    if _sel_ticker:
+        _sel = next((s for s in sorted_data if s["ticker"] == _sel_ticker), None)
+        if _sel:
+            st.markdown(_sector_solo_html(_sel, _key), unsafe_allow_html=True)
+    else:
+        _tiles = sorted(sector_data, key=lambda x: SECTOR_WEIGHT_PCT.get(x["ticker"], 5.0), reverse=True)
+        _dw, _dh = _HEATMAP_CANVAS["d"]
+        _mw, _mh = _HEATMAP_CANVAS["m"]
+        st.markdown(
+            '<div class="hm-treemap">'
+            + _sector_treemap_html(_tiles, _key, "hm-d", _dw, _dh)
+            + _sector_treemap_html(_tiles, _key, "hm-m", _mw, _mh)
+            + '</div>',
+            unsafe_allow_html=True,
+        )
+
+    # ── 색상 범례 (한국식: 상승 레드 · 하락 블루 · 보합 회색) ──
+    _LEG = [("≥ +3%", 3.5), ("+1.5~3%", 2.0), ("+0.3~1.5%", 0.8), ("±0.3%", 0.0),
+            ("-0.3~-1.5%", -0.8), ("-1.5~-3%", -2.0), ("≤ -3%", -3.5)]
+    _leg_items = ""
+    for _lb, _sv in _LEG:
+        _lbg, _ = _sector_color(_sv)
+        _leg_items += (f'<div class="legend-item"><div class="legend-dot" '
+                       f'style="background:{_lbg} !important;"></div>{_lb}</div>')
+    st.markdown(
+        f'<div class="sector-legend"><span class="legend-title">강도</span>{_leg_items}'
+        f'<span class="hm-legend-note">타일 크기 = S&amp;P 500 섹터 비중(근사)</span></div>',
+        unsafe_allow_html=True,
+    )
+
+    # ── 종목 더 보기: 11개 섹터 상세 표 (접힘) ──
+    _rows = ""
+    for s in sorted_data:
+        _cells = ""
+        for _k in ("d1", "w1", "m1"):
+            _p = float(s.get(_k, 0.0) or 0.0)
+            _cells += f'<td class="{_sector_dir_class(_p)}">{_fmt_sector_pct(_p)}</td>'
+        _rows += (f'<tr><td class="hm-td-name">{_safe_html(s["sector"])} '
+                  f'<span>{_safe_html(s["ticker"])}</span></td>{_cells}'
+                  f'<td>${_safe_html(s.get("price", ""))}</td></tr>')
+    st.markdown(
+        '<details class="hm-more"><summary>종목 더 보기 <span class="hm-more-ar">›</span></summary>'
+        '<table class="hm-table"><thead><tr><th>섹터</th><th>당일</th><th>1주</th><th>1개월</th>'
+        f'<th>가격</th></tr></thead><tbody>{_rows}</tbody></table></details>',
+        unsafe_allow_html=True,
+    )
 
 
 # ════════════════════════════════════════════════════════════════
