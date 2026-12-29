@@ -1,0 +1,3030 @@
+{
+ "generated_at": "2026-12-29",
+ "source": "research_notes 전수 추출",
+ "tickers": {
+  "272210": [
+   {
+    "date": "2026-12-11",
+    "verdict": "트랩 아님 — 중립·관망",
+    "price": "67,500원",
+    "confirm": "70,000원",
+    "invalidate": "62,800원",
+    "catalyst": "선반영·재탕",
+    "risk": "수주잔고 2개 분기 연속 감소·순이익 왜곡, 2주 +52% 반등 자리 추격 금지",
+    "upside": "실적·수주 실재 대형 방산주, EDGE 본계약 시 목표가 상단 돌파 근거",
+    "report": "research_notes/hanwha-systems-value-or-trap-20261211/report.md",
+    "slug": "",
+    "company": "한화시스템"
+   }
+  ],
+  "AAME": [
+   {
+    "date": "2026-12-22",
+    "verdict": "관망/회피 우세",
+    "price": "$1.67",
+    "confirm": "$1.74",
+    "invalidate": "$1.46",
+    "catalyst": "선반영·재탕",
+    "risk": "Q2·Q3 10-Q 미제출로 2027-04-10까지 상장유지 조건이 걸렸고 내부통제 약점이 미해소다.",
+    "upside": "P/B 0.28 저평가 외형이나 지배구조·공시 리스크 할인이 크다.",
+    "report": "research_notes/aame-20261222/report.md",
+    "slug": "",
+    "company": "Atlantic American Corporation"
+   }
+  ],
+  "ABTS": [
+   {
+    "date": "2026-12-07",
+    "verdict": "트랩 (1순위)",
+    "price": "$2.4398",
+    "confirm": "$4.4726",
+    "invalidate": "$1.8348",
+    "catalyst": "미확인",
+    "risk": "1:22 역분할 첫날 재료 없는 갭에 재판매 오버행·$250M 에쿼티라인·전환사채가 눌러 앉아 있다.",
+    "upside": "극소 플로트라 과거 +86~116% 급등 이력은 있으나 매번 1~3일 내 반납됐다.",
+    "report": "research_notes/ABTS_20261207/report.md",
+    "slug": "",
+    "company": "Abits Group Inc."
+   }
+  ],
+  "AIMD": [
+   {
+    "date": "2026-12-22",
+    "verdict": "회피 (관망 이하)",
+    "price": "$0.5861",
+    "confirm": "$1.00",
+    "invalidate": "$0.434",
+    "catalyst": "선반영·재탕",
+    "risk": "자기자본 결함·최소호가 임박·2027 상반기 $15.6M 부채 만기와 계속기업 의문이 가격을 누른다.",
+    "upside": "플로트 약 2.19M주·시총 $4.4M이라 ASE 선수금 등 확인 재료에 +100~200% 이력이 있다.",
+    "report": "research_notes/aimd-20261222/report.md",
+    "slug": "aimd-juga-bunseog",
+    "company": "Ainos, Inc."
+   },
+   {
+    "date": "2026-12-23",
+    "verdict": "관망/회피 우세",
+    "price": "$0.7103",
+    "confirm": "$0.77~0.85",
+    "invalidate": "$0.63",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매가 MOU·과거 데이터 업데이트로 약하고 나스닥 자본결핍·희석 겹침",
+    "upside": "플로트 2.19M주에 거래량 10배 회전, 고점 돌파 시 모멘텀 가능",
+    "report": "research_notes/aimd-20261223-0130/report.md",
+    "slug": "",
+    "company": "Ainos, Inc."
+   }
+  ],
+  "AMOD": [
+   {
+    "date": "2026-12-03",
+    "verdict": "트랩 우세",
+    "price": "$0.424",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "매출 0·계속기업 경고·관련자 채무 디폴트, 1:40 역분할 후 $1 재결핍 시 유예 없는 상장폐지 구조다.",
+    "upside": "제한적이나 3,170 BTC 보유로 시총 대비 장부가가 커 제한 해제 시 재평가 여지가 있다.",
+    "report": "research_notes/amod-value-or-trap-20261203-20261202-1514/report.md",
+    "slug": "",
+    "company": "Alpha Modus Holdings, Inc."
+   }
+  ],
+  "ANTD": [
+   {
+    "date": "2026-12-04",
+    "verdict": "트랩",
+    "price": "$7.23",
+    "confirm": "ANT $111.78 이탈",
+    "invalidate": "ANT $121.04 회복",
+    "catalyst": "미확인",
+    "risk": "-2배 일간 리셋 ETF라 보유가 길수록 변동성 감쇠로 녹고 나스닥-100 강제 매수가 앞에 있다.",
+    "upside": "ANT 락업 해제(12/15~)로 기초자산 하락 압력이 오면 당일 한정 반등 재료는 있다.",
+    "report": "research_notes/antd-value-or-trap-20261204/report.md",
+    "slug": "",
+    "company": "Direxion Daily Anthropic Bear 2X ETF"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "1순위 관망 / 2순위 트랩 (갭 추격)",
+    "price": "$6.9743",
+    "confirm": "$7.08",
+    "invalidate": "$6.34",
+    "catalyst": "신규",
+    "risk": "ANT 장전 하락의 -2배 거울상일 뿐이며 낙폭 축소와 나스닥-100 강제 매수가 갭을 되돌릴 수 있다.",
+    "upside": "ANT 급락 시 하루 +20% 이상도 가능하나 100~200%는 ANT의 -50%급 하드 악재가 필요하다.",
+    "report": "research_notes/ANTD_20261207/report.md",
+    "slug": "antd-juga-bunseog",
+    "company": "Direxion Daily Anthropic Bear 2X ETF"
+   }
+  ],
+  "AUID": [
+   {
+    "date": "2026-12-09",
+    "verdict": "",
+    "price": "$0.3987",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "신규",
+    "risk": "신제품 발표에 고객·계약·가격 언급이 없고 현금 $954K·담보부채 $5.8M·계속기업 의문 상태다.",
+    "upside": "재료 발표 당일 +75.6% 종가 급등처럼 모멘텀은 있으나 이미 달린 종목이다.",
+    "report": "research_notes/missed-surge-20261208/report.md",
+    "slug": "",
+    "company": "authID"
+   },
+   {
+    "date": "2026-12-17",
+    "verdict": "회피/관망",
+    "price": "$0.3266",
+    "confirm": "$0.38",
+    "invalidate": "$0.302",
+    "catalyst": "선반영·재탕",
+    "risk": "스캔의 계약은 희석 오퍼링이며 전환·워런트 오버행이 발행주식수의 약 3배 규모다.",
+    "upside": "무재료 +160% 전력과 작은 플로트·공매도 구조로 헤드라인 시 재점화 여지는 있다.",
+    "report": "research_notes/auid-20261217/report.md",
+    "slug": "auid-juga-bunseog",
+    "company": "authID Inc."
+   }
+  ],
+  "BENF": [
+   {
+    "date": "2026-12-04",
+    "verdict": "트랩",
+    "price": "$0.709",
+    "confirm": "$1.00",
+    "invalidate": "$0.63",
+    "catalyst": "무촉매",
+    "risk": "going-concern·나스닥 결핍·Yorkville 희석 3중 오버행에 신규 재료 없음",
+    "upside": "끼는 확실하나 재료는 소송 청구액뿐",
+    "report": "research_notes/benf-value-or-trap-20261204/report.md",
+    "slug": "",
+    "company": "Beneficient"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "트랩 (관망 — 진입 보류)",
+    "price": "$0.6658",
+    "confirm": "$1.00",
+    "invalidate": "$0.584",
+    "catalyst": "무촉매",
+    "risk": "HCLP 재료 소진 후 새 재료 없는 갭, 고잉컨선·나스닥·희석 3중 오버행",
+    "upside": "HCLP 본안 승소 시 밸런스시트 정상화라는 실질 상방 존재",
+    "report": "research_notes/BENF_20261207/report.md",
+    "slug": "",
+    "company": "Beneficient"
+   }
+  ],
+  "BIAF": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽에 가까움",
+    "price": "$2.875",
+    "confirm": "$3.03",
+    "invalidate": "$2.16",
+    "catalyst": "선반영·재탕",
+    "risk": "현금·계약 없는 전임상 특허 소식이 이미 +79%로 반영됐고 $37.1M 셸프·워런트 오버행이 크다.",
+    "upside": "플로트 173만주 극소 물량과 반복 +60~98% 급등 이력으로 재차 튈 구조는 살아 있다.",
+    "report": "research_notes/biaf-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "bioAffinity Technologies, Inc."
+   }
+  ],
+  "BNAI": [
+   {
+    "date": "2026-12-01",
+    "verdict": "함정 쪽 강하게 기움",
+    "price": "$10.72",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "신규",
+    "risk": "8-K는 신규 현금·매출 0인 지분 확인 건이고 현금 $59만·계속기업 의문에 희석이 진행형이다.",
+    "upside": "이미 한 주 +179% 오른 뒤라 모멘텀 외 상승 근거는 약하다.",
+    "report": "research_notes/bnai-value-or-trap-20261201/report.md",
+    "slug": "",
+    "company": "Brand Engagement Network Inc."
+   }
+  ],
+  "BNKK": [
+   {
+    "date": "2026-12-10",
+    "verdict": "회피",
+    "price": "$0.909",
+    "confirm": "$1.00",
+    "invalidate": "$0.622",
+    "catalyst": "무촉매",
+    "risk": "현금 $90,507·계속기업 의문·$100M 셸프와 나스닥 30일 시계 속 무재료 급등이다.",
+    "upside": "연 3회 20~40%+ 급등 끼는 있으나 BONK 반등 등 펀더멘털 트리거 없이는 반납 패턴이 반복됐다.",
+    "report": "research_notes/bnkk-20261210/report.md",
+    "slug": "bnkk-juga-bunseog",
+    "company": "Bonk, Inc."
+   }
+  ],
+  "BOXL": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$0.20",
+    "confirm": "$0.277",
+    "invalidate": "$0.1892",
+    "catalyst": "무촉매",
+    "risk": "상장폐지 결정을 받은 상태에 재판매 등록 47.5M주와 death-spiral 전환우선주가 얹혀 있다.",
+    "upside": "나스닥 청문회 계속상장 인정이 나오면 단기 최대 상승 촉매가 될 수 있다.",
+    "report": "research_notes/boxl-value-or-trap-20261209/report.md",
+    "slug": "",
+    "company": "Boxlight Corporation"
+   },
+   {
+    "date": "2026-12-29",
+    "verdict": "회피/관망 우세",
+    "price": "$0.145",
+    "confirm": "$1.78",
+    "invalidate": "$1.42",
+    "catalyst": "선반영·재탕",
+    "risk": "1:12 역분할 효력 임박, 희석 오버행이 발행주식의 수 배, 나스닥 청문 결과가 미확정이다.",
+    "upside": "역분할 후 약 52.9만주 극소 플로트·공매도 약 18%로 단기 스퀴즈 가능성만 열려 있다.",
+    "report": "research_notes/boxl-20261229-0130/report.md",
+    "slug": "",
+    "company": "Boxlight Corporation"
+   }
+  ],
+  "CCTG": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽이 강하다",
+    "price": "$5.005",
+    "confirm": "$9.34",
+    "invalidate": "$5.005",
+    "catalyst": "무촉매",
+    "risk": "누적 200:1 역분할과 주식수 폭증, 나스닥 유예 소진, 무뉴스 폭등 반복이 핵심이다.",
+    "upside": "유통주식 약 65만 주 극소 플로트로 무뉴스 급등 끼가 강하나 장전 추격은 실패 패턴이다.",
+    "report": "research_notes/ccsc-value-or-trap-20261203/report.md",
+    "slug": "cctg-juga-bunseog",
+    "company": "CCSC Technology International Holdings Ltd"
+   }
+  ],
+  "CENN": [
+   {
+    "date": "2026-12-03",
+    "verdict": "미준비 — 최하",
+    "price": "$0.0951",
+    "confirm": "$0.14",
+    "invalidate": "$0.089",
+    "catalyst": "선반영·재탕",
+    "risk": "12개월 종가 +20% 단 하루, 베이스 아래 -22.5%·52주 저점 코앞",
+    "upside": "공매도 비중 높아 스퀴즈 연료 있으나 이미 한 번 소진",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "Cenntro"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽이 강하다",
+    "price": "$0.0951",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "역분할 후 7개월 만에 주식수 폭증, ATM이 시총의 약 8배인 희석 머신",
+    "upside": "실제 전기차 인도 매출은 있으나 주주 환원 경로 안 보임",
+    "report": "research_notes/cenn-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "Cenntro Inc."
+   }
+  ],
+  "CHGA": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 (강함)",
+    "price": "$1.3002",
+    "confirm": "$1.61",
+    "invalidate": "$1.00",
+    "catalyst": "신규",
+    "risk": "급등 당일 저녁 발행주식 5.3배 재판매 S-1 접수, 계속기업 의심·매출 $0·현금 $30만 수준이다.",
+    "upside": "플로트 148만주 초소형이라 '끼'는 확실하나 S-1 물량 소화가 선행돼야 한다.",
+    "report": "research_notes/chga_20261208/report.md",
+    "slug": "",
+    "company": "Change Agents Corporation"
+   }
+  ],
+  "CIGL": [
+   {
+    "date": "2026-12-07",
+    "verdict": "트랩",
+    "price": "$7.40",
+    "confirm": "$7.80",
+    "invalidate": "$6.678",
+    "catalyst": "무촉매",
+    "risk": "15:1 역분할 착시 갭, 이미 11거래일 +156% 랠리 후반, 현금 부족·대출 약정 위반·집단소송이 겹쳤다.",
+    "upside": "역분할로 나스닥 $1 준수 회복 가능성과 반복 급등 '끼'가 있으나 고점권이라 기대값이 낮다.",
+    "report": "research_notes/CIGL_20261207/report.md",
+    "slug": "",
+    "company": "Concorde International Group Ltd."
+   }
+  ],
+  "CJMB": [
+   {
+    "date": "2026-12-24",
+    "verdict": "회피 우세 / 관망",
+    "price": "$0.2866",
+    "confirm": "$0.3543",
+    "invalidate": "$0.2333",
+    "catalyst": "선반영·재탕",
+    "risk": "상폐 유예는 현금 유입 없는 방어적 재료이고 ATM·에쿼티라인 희석 구조가 급등을 흡수한다.",
+    "upside": "헤드라인 당일 +275% 폭발 이력의 끼는 확실하나 페이드도 빠르다.",
+    "report": "research_notes/cjmb-20261224/report.md",
+    "slug": "",
+    "company": "Callan JMB Inc."
+   }
+  ],
+  "CLIK": [
+   {
+    "date": "2026-12-11",
+    "verdict": "트랩 (Trap) — 관망",
+    "price": "$0.5605",
+    "confirm": "$0.63",
+    "invalidate": "$0.50",
+    "catalyst": "무촉매",
+    "risk": "$200M 희석 시설이 시총의 약 48배이고 나스닥 결핍·현금 부족이 겹친 무재료 갭이다.",
+    "upside": "급등 끼는 있으나 6개월간 모든 급등이 1~3거래일 만에 반납돼 매도자에게 유리했다.",
+    "report": "research_notes/clik-20261211/report.md",
+    "slug": "clik-juga-bunseog",
+    "company": "Click Holdings Limited"
+   }
+  ],
+  "CLRO": [
+   {
+    "date": "2026-12-24",
+    "verdict": "회피/관망 우세",
+    "price": "$4.965",
+    "confirm": "$6.40",
+    "invalidate": "$4.92",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매 선반영에 매출 0·현금 $18K 셸, 합병·나스닥 하드 데드라인과 수배 희석",
+    "upside": "플로트 374,477주로 작아 승인 공시 동반 시 재평가",
+    "report": "research_notes/clro-20261224/report.md",
+    "slug": "",
+    "company": "ClearOne, Inc."
+   }
+  ],
+  "CNEY": [
+   {
+    "date": "2026-12-12",
+    "verdict": "트랩 (관망)",
+    "price": "$2.3301",
+    "confirm": "$2.74",
+    "invalidate": "$1.85",
+    "catalyst": "무촉매",
+    "risk": "$0.135 유상증자 1,629만 주 마감 임박, 현금 $130K·계속기업 의심·나스닥 기한이 겹쳤다.",
+    "upside": "+595% 수급 폭등의 끼는 있으나 숏 잔고 0이라 스퀴즈 연료가 없다.",
+    "report": "research_notes/CNEY_20261212/report.md",
+    "slug": "",
+    "company": "CN Energy Group Inc."
+   },
+   {
+    "date": "2026-12-15",
+    "verdict": "회피",
+    "price": "$3.00",
+    "confirm": "$3.33",
+    "invalidate": "$2.23",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 +595% 3일차에 $0.135 신주 16.3M주가 풀리는 구조, 계속기업 의문과 나스닥 기한이 겹쳤다.",
+    "upside": "계약 후속 공시와 물량 소화 확인 시에만 재평가할 수 있는 자리다.",
+    "report": "research_notes/cney-20261215/report.md",
+    "slug": "",
+    "company": "CN Energy Group Inc."
+   }
+  ],
+  "CODX": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$1.2899",
+    "confirm": "$1.24",
+    "invalidate": "$0.99",
+    "catalyst": "신규",
+    "risk": "실질 재료에도 프리마켓 고점 대비 -64% 되돌려 종가 유지에 실패한 패턴이다.",
+    "upside": "프리마켓 +216%까지 간 급등 끼는 있으나 과거 패턴상 익일 반납이 반복됐다.",
+    "report": "research_notes/codx-tracking-20261209.md",
+    "slug": "codx-juga-bunseog",
+    "company": ""
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$1.15",
+    "confirm": "$1.24",
+    "invalidate": "$0.99",
+    "catalyst": "미확인",
+    "risk": "현금 $71만·계속기업 의심에 셸프 효력과 공모가 진행 중이라 희석이 현재진행형이다.",
+    "upside": "플로트 517K주·차입료 22~27%로 에볼라급 실질 재료가 나오면 멀티데이 런이 가능하다.",
+    "report": "research_notes/codx-value-or-trap-20261209/report.md",
+    "slug": "",
+    "company": "Co-Diagnostics, Inc."
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 매우 강함 — 회피 (유지)",
+    "price": "$1.2899",
+    "confirm": "$1.24",
+    "invalidate": "$0.99",
+    "catalyst": "미확인",
+    "risk": "재료가 실재했음에도 프리마켓 고점 대비 -64% 되돌려 종가 유지에 실패 중이다.",
+    "upside": "12/16 파이어사이드 챗에서 인도 출시 매출 가이던스가 나오는지가 다음 확인 포인트다.",
+    "report": "research_notes/codx-value-or-trap-20261209/tracking-20261209.md",
+    "slug": "",
+    "company": "Co-Diagnostics, Inc."
+   },
+   {
+    "date": "2026-12-10",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$1.36",
+    "confirm": "$1.36",
+    "invalidate": "$1.24",
+    "catalyst": "신규",
+    "risk": "현금 $714,803·계속기업 의심과 진행 중 희석, 급등 당일 -62% 페이드가 핵심이다.",
+    "upside": "플로트 약 517K주·차입료 상승·대차 고갈로 +200% 스파이크 구조는 갖춰져 있다.",
+    "report": "research_notes/codx-value-or-trap-20261209/deep-analysis-20261210.md",
+    "slug": "codx-juga-bunseog",
+    "company": "Co-Diagnostics, Inc."
+   }
+  ],
+  "CPHI": [
+   {
+    "date": "2026-12-23",
+    "verdict": "1순위 회피 / 2순위 관망 / 3순위 조건부 관심",
+    "price": "$0.8101",
+    "confirm": "$0.94",
+    "invalidate": "$0.72",
+    "catalyst": "무촉매",
+    "risk": "무뉴스 급등 2일차에 계속기업 의문·주식수 +177% 희석·역분할 승인이 겹쳤다.",
+    "upside": "플로트 2.4M주라 무뉴스 수십~수백 % 급등 끼가 확실하나 당일·익일 페이드가 패턴이다.",
+    "report": "research_notes/cphi-20261223/report.md",
+    "slug": "cphi-juga-bunseog",
+    "company": "China Pharma Holdings, Inc."
+   }
+  ],
+  "CPOP": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 (Watch)",
+    "price": "$2.45",
+    "confirm": "$2.63",
+    "invalidate": "$2.17",
+    "catalyst": "무촉매",
+    "risk": "재료·거래량 없는 얇은 오름, 급등 뒤 할인 공모 반복 패턴",
+    "upside": "플로트 ~157만 주·+322% 이력으로 재료 붙으면 가장 크게 튈 구조",
+    "report": "research_notes/cpop-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Pop Culture Group Co., Ltd."
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 — 지켜볼 1순위",
+    "price": "$2.23",
+    "confirm": "$2.63",
+    "invalidate": "$2.17",
+    "catalyst": "무촉매",
+    "risk": "급등 뒤 할인 공모가 두 번 반복됐고 $500M 셸프·ATM이 가동 중이다.",
+    "upside": "12/15~18 실적이 진짜 트리거이고 6월 실적 때 +322%를 만든 전례가 있다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "팝 컬처 그룹"
+   }
+  ],
+  "CSAI": [
+   {
+    "date": "2026-12-24",
+    "verdict": "1순위 회피 / 2순위 관망",
+    "price": "$1.94",
+    "confirm": "$2.36",
+    "invalidate": "$1.69",
+    "catalyst": "신규",
+    "risk": "합병으로 기존 주주 지분이 약 20%로 축소되고 발표 후 +408%까지 선반영이 진행됐다.",
+    "upside": "헬륨 인수 클로징 조건이 확정 공시되면 모멘텀 연장이 가능하나 가격은 이미 반영됐다.",
+    "report": "research_notes/csai-20261224/report.md",
+    "slug": "csai-juga-bunseog",
+    "company": "Cloudastructure Inc."
+   }
+  ],
+  "CTNT": [
+   {
+    "date": "2026-12-23",
+    "verdict": "관망/회피 우세",
+    "price": "$1.62",
+    "confirm": "$1.83",
+    "invalidate": "$1.50",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 연속 급등에 극단적 희석·역분할 이력과 회수 불확실 채권이 겹쳤다.",
+    "upside": "시총 약 $2.15M 초소형주라 수급만으로 100%+ 변동이 가능한 구조다.",
+    "report": "research_notes/ctnt-20261223-2020/report.md",
+    "slug": "",
+    "company": "Cheetah Net Supply Chain Service Inc."
+   }
+  ],
+  "CWD": [
+   {
+    "date": "2026-12-17",
+    "verdict": "1순위 회피/관망 / 2순위 단기 모멘텀 관찰만",
+    "price": "$0.3081",
+    "confirm": "$0.322",
+    "invalidate": "$0.22",
+    "catalyst": "무촉매",
+    "risk": "계속기업 문구와 현금 $1.8M 대비 12개월 만기 $18.6M, 우선주 전환 오버행이 핵심이다.",
+    "upside": "시총 약 $3.5M의 가벼움과 LINK·토큰화 키워드 급등 이력으로 재료 시 수백 % 반응이 가능하다.",
+    "report": "research_notes/cwd-20261217/report.md",
+    "slug": "cwd-juga-bunseog",
+    "company": "CaliberCos Inc."
+   }
+  ],
+  "DAIC": [
+   {
+    "date": "2026-12-03",
+    "verdict": "미준비",
+    "price": "$0.58",
+    "confirm": "$0.69",
+    "invalidate": "$0.50",
+    "catalyst": "무촉매",
+    "risk": "거래량 완전 실종, 12/14 주총은 공급 촉매, 완전희석 발행의 3배 대기",
+    "upside": "무뉴스 +306% 포함 급등 3회의 끼 최상급",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "CID HoldCo"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "trap — strongly trap-leaning",
+    "price": "$0.58",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "미확인",
+    "risk": "본업 매출 $0·현금 $75,014·고잉컨선, 희석 벽 뒤 Envoy 옵션뿐",
+    "upside": "Envoy 실재 매출·현금 조달 확인 시 판정 변경 가능",
+    "report": "research_notes/daic-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "CID HoldCo Inc."
+   }
+  ],
+  "DBGI": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$0.1336",
+    "confirm": "$0.20",
+    "invalidate": "$0.1142",
+    "catalyst": "무촉매",
+    "risk": "역분할 4회 누적 5,000,000:1에도 $0.13, 계속기업 의문·전환사채 디폴트·발행주식 폭증이 겹쳤다.",
+    "upside": "급등 '끼'는 있으나 매번 ATM·전환 물량이 쏟아져 보유 근거는 약하다.",
+    "report": "research_notes/dbgi-value-or-trap-20261208/report.md",
+    "slug": "",
+    "company": "Digital Brands Group, Inc."
+   }
+  ],
+  "DKI": [
+   {
+    "date": "2026-12-01",
+    "verdict": "트랩 (trap, not value)",
+    "price": "$1.04",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "$30M 헤드라인이 $3M으로 정정됐고 무현금 워런트로 주식수가 3주 만에 약 22배 늘었다.",
+    "upside": "매출은 실재하고 성장 중이며 Cine3.AI 상용화가 되면 옵션 가치가 있다.",
+    "report": "research_notes/dki-value-or-trap-20261201-0127/report.md",
+    "slug": "",
+    "company": "DarkIris Inc."
+   }
+  ],
+  "DOGZ": [
+   {
+    "date": "2026-12-04",
+    "verdict": "함정 쪽에 무게 (TRAP-LEANING)",
+    "price": "$0.6564",
+    "confirm": "$0.79",
+    "invalidate": "$0.543",
+    "catalyst": "무촉매",
+    "risk": "$300M 셸프와 계속기업 의문, 순손실 -$27.63M, 나스닥 $1 미준수가 겹친 구조다.",
+    "upside": "작은 유통주식과 반복 스파이크 이력은 있으나 숏 잔고가 적어 스퀴즈 재료는 약하다.",
+    "report": "research_notes/DOGZ_20261204/report.md",
+    "slug": "dogz-juga-bunseog",
+    "company": "Dogness International Corp"
+   }
+  ],
+  "DPU": [
+   {
+    "date": "2026-12-05",
+    "verdict": "함정 (Trap-leaning)",
+    "price": "$1.22",
+    "confirm": "$1.23",
+    "invalidate": "$1.00",
+    "catalyst": "신규",
+    "risk": "$800K 조건부 계약에 +49% 급등했고 50:1 역분할과 40M 워런트 오버행이 앞섰다.",
+    "upside": "회전율이 극단적으로 높아 뉴스 한 방에 ±30~50%는 가능하나 숏스퀴즈 재료는 없다.",
+    "report": "research_notes/dpu-value-or-trap-20261205/report.md",
+    "slug": "dpu-juga-bunseog",
+    "company": "Nexpu Ltd."
+   }
+  ],
+  "DUO": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 (Watch)",
+    "price": "$0.45",
+    "confirm": "$0.58~0.60",
+    "invalidate": "$0.45",
+    "catalyst": "무촉매",
+    "risk": "종목 재료 없는 섹터 동반 상승, 거래량·구조가 바운스 뒷받침 못 함",
+    "upside": "낙폭은 충분하나 바운스 준비 완료 아님",
+    "report": "research_notes/duo-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Fangdd Network Group"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망",
+    "price": "$0.53",
+    "confirm": "$0.58~0.60",
+    "invalidate": "$0.45",
+    "catalyst": "무촉매",
+    "risk": "종목 재료 없는 섹터 동반 상승이고 12/17 임시주총에서 1:10 역분할 표결이 있다.",
+    "upside": "정책 기대 랠리 때도 +4.3%에 그친 종목이라 끼는 중간 수준이다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "팡둬둬 네트워크 그룹 (Fangdd)"
+   }
+  ],
+  "DXST": [
+   {
+    "date": "2026-12-18",
+    "verdict": "관망",
+    "price": "$0.7396",
+    "confirm": "$0.899",
+    "invalidate": "$0.670",
+    "catalyst": "선반영·재탕",
+    "risk": "재탕 촉매에 플로트 압도 희석 오버행과 나스닥 결핍통지 임박",
+    "upside": "과거 +50% 급등 최소 6회의 끼 확실, 거래량 급증 시 재평가",
+    "report": "research_notes/DXST_20261218/report.md",
+    "slug": "",
+    "company": "Decent Holding Inc."
+   },
+   {
+    "date": "2026-12-23",
+    "verdict": "1순위 회피 / 2순위 관망",
+    "price": "$0.6826",
+    "confirm": "$0.816",
+    "invalidate": "$0.65",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매는 12/14~18 공시의 선반영·재탕, 비구속 프레임워크와 연환산 런레이트 숫자가 실체를 과장한다.",
+    "upside": "플로트 1.18M·시총 $1.9M이라 수급만으로 큰 변동이 가능한 구조다.",
+    "report": "research_notes/dxst-20261223/report.md",
+    "slug": "",
+    "company": "Decent Holding Inc."
+   }
+  ],
+  "EHGO": [
+   {
+    "date": "2026-12-24",
+    "verdict": "1순위 회피 / 2순위 관망",
+    "price": "$2.81",
+    "confirm": "$4.12",
+    "invalidate": "$2.81",
+    "catalyst": "무촉매",
+    "risk": "무뉴스 수급 급등이라 신규 공시·보도가 없고 역분할 후에도 흘러내린 이력이 핵심 리스크다.",
+    "upside": "무뉴스 +95% 급등의 끼는 있으나 숏 잔고가 작아 스퀴즈 연료는 제한적이다.",
+    "report": "research_notes/ehgo-20261224/report.md",
+    "slug": "ehgo-juga-bunseog",
+    "company": "Eshallgo International Inc."
+   },
+   {
+    "date": "2026-12-28",
+    "verdict": "1순위 관망/회피 우세",
+    "price": "$4.17",
+    "confirm": "$4.57",
+    "invalidate": "$3.44",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 모멘텀 급등 연장선으로 이미 +190% 구간이며 $100M 선반등록 오버행이 있다.",
+    "upside": "저플로트 33.9만 주와 +95~125% 급등 이력으로 $4.57 돌파 시 추가 스파이크 여지는 있다.",
+    "report": "research_notes/ehgo-20261228/report.md",
+    "slug": "ehgo-juga-bunseog",
+    "company": "Eshallgo International Inc."
+   }
+  ],
+  "ELAB": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩-관망 (회피 우세)",
+    "price": "$1.20",
+    "confirm": "$1.47",
+    "invalidate": "$1.08",
+    "catalyst": "무촉매",
+    "risk": "6번 역분할·지속 희석·고잉컨선·나스닥 시총 요건 미달 리스크",
+    "upside": "하루 +134% 급등의 끼 확인, 52주 저점 부근 과매도",
+    "report": "research_notes/elab-bounce-20261208/report.md",
+    "slug": "",
+    "company": "PMGC Holdings Inc."
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩-관망, 회피 우세",
+    "price": "$1.20",
+    "confirm": "$1.47",
+    "invalidate": "$1.08",
+    "catalyst": "미확인",
+    "risk": "2년간 역분할 6번·1년 -99.9%에 시총이 신규 MVLS 요건의 28%뿐이다.",
+    "upside": "과매도(RSI 27)이나 트리거가 없다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "PMGC Holdings"
+   }
+  ],
+  "ELPW": [
+   {
+    "date": "2026-12-04",
+    "verdict": "함정 쪽 강함",
+    "price": "$1.06",
+    "confirm": "$1.25",
+    "invalidate": "$0.77",
+    "catalyst": "선반영·재탕",
+    "risk": "신규 재료 없는 +40%, 누적 역분할 57,600:1, 플로트 약 4배 워런트 오버행과 나스닥 MVLS 미달이 핵심이다.",
+    "upside": "극소 플로트·고대차료로 $1.25 돌파 시 숏커버성 단기 스퀴즈 가능성은 있다.",
+    "report": "research_notes/ELPW_20261204/report.md",
+    "slug": "",
+    "company": "Elong Power Holding Limited"
+   },
+   {
+    "date": "2026-12-05",
+    "verdict": "함정 쪽 강함",
+    "price": "$1.06",
+    "confirm": "$1.28",
+    "invalidate": "$0.77",
+    "catalyst": "신규",
+    "risk": "워런트 오버행 발행주식 대비 약 216%, 누적 역분할 57,600:1, 나스닥 MVLS 86일 연속 미달이다.",
+    "upside": "12-04 인도 진전($2.3M)과 2027-01 첫 구매계약 트리거, 현금 약 $8.9M이 버팀목이다.",
+    "report": "research_notes/elpw-value-or-trap-20261205/report.md",
+    "slug": "",
+    "company": "Elong Power Holding Limited"
+   },
+   {
+    "date": "2026-12-06",
+    "verdict": "함정 쪽 강함",
+    "price": "$1.06",
+    "confirm": "$1.28",
+    "invalidate": "$0.77",
+    "catalyst": "선반영·재탕",
+    "risk": "워런트 오버행 발행주식 대비 ~216%, 재판매 등록 기한 경과·나스닥 MVLS 미달이 구조적 리스크다.",
+    "upside": "2027-01 RMB 3억 첫 구매계약이 실제 체결되면 재료의 급이 달라진다.",
+    "report": "research_notes/ELPW_20261206/report.md",
+    "slug": "",
+    "company": "Elong Power Holding Limited"
+   }
+  ],
+  "EROC": [
+   {
+    "date": "2026-12-03",
+    "verdict": "혼합 (Mixed)",
+    "price": "$7.90",
+    "confirm": "$8.07",
+    "invalidate": "$6.61",
+    "catalyst": "신규",
+    "risk": "12/7 IPO 락업 해제로 플로트의 수 배 물량이 매도 가능해지고 고객 집중이 심하다.",
+    "upside": "실체 있는 사업에 실질 계약 뉴스가 있고 애널리스트 목표가가 현 주가 대비 +131%다.",
+    "report": "research_notes/eroc-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "ERock, Inc."
+   }
+  ],
+  "EXYN": [
+   {
+    "date": "2026-12-07",
+    "verdict": "1순위 트랩 (Trap) / 2순위 단기 반등 관망",
+    "price": "$1.05",
+    "confirm": "$1.07",
+    "invalidate": "$0.86",
+    "catalyst": "선반영·재탕",
+    "risk": "현금 1.5개월분·계속기업 의문·재무 재작성·전 CEO 사임과 워런트 오버행이 겹쳤다.",
+    "upside": "플로트 4.54M주 초소형주라 금액 붙은 국방·DOE 계약이나 자금조달 시 급등 여지는 있다.",
+    "report": "research_notes/EXYN_20261207/report.md",
+    "slug": "exyn-juga-bunseog",
+    "company": "Exyn Technologies, Inc."
+   }
+  ],
+  "FAMI": [
+   {
+    "date": "2026-12-09",
+    "verdict": "",
+    "price": "$0.3791",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "확인된 당일 뉴스 없는 무재료 급등, 고점 대비 종가 -31.1% 되돌림이 나왔다.",
+    "upside": "장중 폭발형으로 정오 스캔이 있었다면 포착 가능했으나 촉매 0점 관망 워치 수준이다.",
+    "report": "research_notes/missed-surge-20261208/report.md",
+    "slug": "",
+    "company": "Farmmi"
+   },
+   {
+    "date": "2026-12-10",
+    "verdict": "trap-leaning strong (avoid에 가까움)",
+    "price": "$0.6147",
+    "confirm": "$0.85",
+    "invalidate": "$0.55",
+    "catalyst": "무촉매",
+    "risk": "무재료 폭등과 금액 없는 협력계약, 현금 $249K·계속기업 의문·반복 할인 증자가 핵심이다.",
+    "upside": "플로트 8.57M주와 숏 구조로 외부 관심 재점화 시 장중 +300% 재현이 물리적으로 가능하다.",
+    "report": "research_notes/fami_20261210/report.md",
+    "slug": "fami-juga-bunseog",
+    "company": "Farmmi, Inc."
+   }
+  ],
+  "FFAI": [
+   {
+    "date": "2026-11-30",
+    "verdict": "",
+    "price": "$0.1013",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "랠리마다 희석이 쏟아지고 현금 $7.2M 대 운전자본 적자 $74.6M, 나스닥 상장폐지 위협이 임박했다.",
+    "upside": "자회사 FFR 가치가 주가에 반영되지 않았다는 논리는 있으나 락업·희석이 가로막는다.",
+    "report": "research_notes/ffai-why-not-rising-20261130-0803/report.md",
+    "slug": "",
+    "company": "Faraday Future"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "미준비",
+    "price": "$0.0980",
+    "confirm": "$0.1072",
+    "invalidate": "$0.0930",
+    "catalyst": "무촉매",
+    "risk": "9번 튀고 한 번도 붙은 적 없음, $0.10 카운트와 병합 투표가 먼저",
+    "upside": "장중 +25% 이상 9건의 끼 있으나 지속성 최하",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "Faraday Future"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "still trap-leaning",
+    "price": "$0.0980",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "미확인",
+    "risk": "$0.10 이하 종가 3일째로 상장폐지 트리거 카운트 시작, 병합 투표 앞둠",
+    "upside": "신규 뉴스는 AI 벤치마크·학교 관련 주간 업데이트뿐",
+    "report": "research_notes/ffai-update-20261203/report.md",
+    "slug": "",
+    "company": "Faraday Future"
+   }
+  ],
+  "FFR": [
+   {
+    "date": "2026-12-03",
+    "verdict": "조건부 바운스 가능",
+    "price": "$0.609",
+    "confirm": "$0.67",
+    "invalidate": "$0.515",
+    "catalyst": "선반영·재탕",
+    "risk": "1차 반등 고점권이며 Series C 전환 승인 시 대규모 매물 부담",
+    "upside": "9개 중 유일하게 급등이 반납되지 않았고 플로트 타이트",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "FF EAI Robotics Ecosystem"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽 (Trap-leaning)",
+    "price": "$0.609",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "현금이 약 한 분기치이고 계속기업 의심에 완전희석 주식수가 현재의 3.8배로 정해져 있다.",
+    "upside": "로봇이 실제로 팔리고 마진이 나며 ELOC 해지로 40% 희석 가능성이 제거됐다.",
+    "report": "research_notes/ffr-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "FF EAI Robotics Ecosystem Inc."
+   }
+  ],
+  "FLD": [
+   {
+    "date": "2026-12-22",
+    "verdict": "1순위 관망/회피 우세 / 2순위 단기 모멘텀 관망",
+    "price": "$0.1983",
+    "confirm": "$0.2268",
+    "invalidate": "$0.1733",
+    "catalyst": "선반영·재탕",
+    "risk": "역분할 확정은 선반영·재탕이며 $25M 주식매수시설과 나스닥 결핍이 상방을 누른다.",
+    "upside": "분할 후 약 2.29M주 초소형 구조라 수급이 붙으면 100% 이상 변동도 가능하다.",
+    "report": "research_notes/fld-20261222-2320/report.md",
+    "slug": "fld-juga-bunseog",
+    "company": "Fold Holdings, Inc."
+   }
+  ],
+  "FOFO": [
+   {
+    "date": "2026-12-06",
+    "verdict": "혼합 — 트랩에 가까움",
+    "price": "$2.95",
+    "confirm": "$4.00",
+    "invalidate": "$2.28",
+    "catalyst": "신규",
+    "risk": "본업 매출 -73%에 비구속 MOU·현금 없는 계약과 $200M 셸프 등 희석 파이프라인",
+    "upside": "연 6회 이상 +30% 급등의 끼, 재료 발표 전 저점 매수 패턴",
+    "report": "research_notes/FOFO_20261206/report.md",
+    "slug": "",
+    "company": "Hang Feng Technology Innovation Co., Ltd."
+   }
+  ],
+  "FRTT": [
+   {
+    "date": "2026-12-18",
+    "verdict": "회피/관망",
+    "price": "$0.389",
+    "confirm": "$0.48",
+    "invalidate": "$0.35",
+    "catalyst": "선반영·재탕",
+    "risk": "신규 촉매 없이 재탕, $1 결핍과 할인 전환사채 오버행",
+    "upside": "매출 성장 실재·시총 작아 $0.48·$0.71 회복 시 $1 자석 스퀴즈 가능",
+    "report": "research_notes/frtt-20261218/report.md",
+    "slug": "",
+    "company": "Fort Technology"
+   }
+  ],
+  "FUSE": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 (관망)",
+    "price": "$0.2744",
+    "confirm": "$0.31",
+    "invalidate": "$0.22",
+    "catalyst": "무촉매",
+    "risk": "무촉매 프리마켓 갭에 계속기업 의심·자본잠식, 2027년 1~3월 나스닥·전환사채 만기 압박이 겹쳤다.",
+    "upside": "52주 고점 대비 -93% 낙폭과 과거 70~115% 급등 이력으로 바운스 '끼'는 확실하다.",
+    "report": "research_notes/FUSE_20261209/report.md",
+    "slug": "",
+    "company": "Fusemachines Inc."
+   }
+  ],
+  "GDHG": [
+   {
+    "date": "2026-12-09",
+    "verdict": "",
+    "price": "$2.55",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "미확인",
+    "risk": "급등이 장 마감 후 시간외 움직임이라 스캔 구조상 잡을 수 없었고 평균거래량 하한에도 걸린다.",
+    "upside": "시간외 +49% 급등의 직접 원인은 미확인이다.",
+    "report": "research_notes/missed-surge-topp-gdhg-20261209/report.md",
+    "slug": "",
+    "company": "Golden Heaven Group Holdings Ltd."
+   }
+  ],
+  "GMEX": [
+   {
+    "date": "2026-12-03",
+    "verdict": "미준비 — 관망",
+    "price": "$1.96",
+    "confirm": "$2.66",
+    "invalidate": "$1.93",
+    "catalyst": "무촉매",
+    "risk": "베이스 아래 -46%·신저 경신 중이며 트리거 없음",
+    "upside": "급등 9회·플로트 67만 주·차입료 328%로 구조 가장 타이트",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "GMEX Robotics"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "트랩 쪽 강함 (TRAP-LEANING)",
+    "price": "$1.96",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "누적 역분할 1,378,944:1, 전환사채 $38.1M 잔존과 $75M ATM, 다음 $1 결핍 시 유예기간이 없다.",
+    "upside": "최근 30~60일 신규 상업 촉매가 없어 반등 동력이 확인되지 않는다.",
+    "report": "research_notes/gmex-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "GMEX Robotics Corporation"
+   }
+  ],
+  "GRSD": [
+   {
+    "date": "2026-12-24",
+    "verdict": "관망",
+    "price": "$0.8278",
+    "confirm": "$1.00",
+    "invalidate": "$0.51",
+    "catalyst": "선반영·재탕",
+    "risk": "신규 호재 없이 저점 대비 +255% 오른 뒤라 추격 리스크가 크고 부채 오버행이 시총을 웃돈다.",
+    "upside": "전략검토·재융자 확정 공시와 $1 종가 안착이 겹치면 재평가 여지가 있다.",
+    "report": "research_notes/grsd-20261224/report.md",
+    "slug": "",
+    "company": "Grandstand Limited"
+   }
+  ],
+  "GSUN": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 (추격 금지)",
+    "price": "$0.28",
+    "confirm": "$0.30",
+    "invalidate": "$0.15",
+    "catalyst": "무촉매",
+    "risk": "무재료 바스켓 급등에 $0.06 저가 배치 물량이 대기해 급등이 매도 창구가 된다.",
+    "upside": "장중 +100%급 급등이 반복되나 한 번도 유지된 적이 없다.",
+    "report": "research_notes/GSUN-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Golden Sun Technology Group"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 — 추격 금지",
+    "price": "$0.28",
+    "confirm": "$0.30",
+    "invalidate": "$0.15",
+    "catalyst": "무촉매",
+    "risk": "Class A 최대 500M주 @ $0.06 대기 등 9종목 중 희석 구조가 최악이다.",
+    "upside": "장중 +50~110% 급등이 8번 반복됐으나 전부 당일~2일 내 소멸했다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "골든 선 헬스 테크놀로지 그룹"
+   }
+  ],
+  "GXAI": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$0.3346",
+    "confirm": "$0.39",
+    "invalidate": "$0.32",
+    "catalyst": "무촉매",
+    "risk": "현금은 시총보다 많으나 $1 회복에 +199%가 필요하고 역분할 치유 후 재결핍 리스크가 있다.",
+    "upside": "시총 $4.6M·과매도 구간이나 최근 급등 끼는 식었고 숏스퀴즈 연료도 없다.",
+    "report": "research_notes/gxai-value-or-trap-20261209/report.md",
+    "slug": "gxai-juga-bunseog",
+    "company": "Gaxos.ai Inc."
+   }
+  ],
+  "HCWB": [
+   {
+    "date": "2026-12-16",
+    "verdict": "1순위 관망 (진입 회피에 가까움) / 2순위 단기 모멘텀 관찰",
+    "price": "$1.25",
+    "confirm": "$1.31",
+    "invalidate": "$1.07",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 갭에 반복 희석·현금 부족·나스닥 패널 모니터가 겹쳐 추격 근거가 약하다.",
+    "upside": "플로트 약 295만 주에서 +81~262% 급등이 반복돼 거래량이 붙으면 100%+ 움직임이 가능하다.",
+    "report": "research_notes/HCWB_20261216/report.md",
+    "slug": "hcwb-juga-bunseog",
+    "company": "HCW Biologics Inc."
+   }
+  ],
+  "HDRN": [
+   {
+    "date": "2026-12-18",
+    "verdict": "관망(회피에 가까움)",
+    "price": "$0.2060",
+    "confirm": "$0.2226",
+    "invalidate": "$0.1792",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 2일차 급등에 재판매 57.4M주 오버행·락업 만료·$1 결핍 확정",
+    "upside": "12-01 +80%·12-10 +56.7% 등 반복 급등 이력 존재",
+    "report": "research_notes/HDRN_20261218/report.md",
+    "slug": "",
+    "company": "Hadron Energy, Inc."
+   }
+  ],
+  "HIHO": [
+   {
+    "date": "2026-12-23",
+    "verdict": "회피 우세",
+    "price": "$0.6233",
+    "confirm": "$1.00",
+    "invalidate": "$0.6233",
+    "catalyst": "신규",
+    "risk": "특별총회 표결로 기존 보통주가 완전희석 기준 약 5%로 축소되는 구조가 확정 수순이다.",
+    "upside": "신규 독일 인수 촉매는 실체가 있으나 스핀오프 권리 확정 공시가 필요하다.",
+    "report": "research_notes/hiho-20261223/report.md",
+    "slug": "hiho-juga-bunseog",
+    "company": "Highway Holdings Ltd."
+   }
+  ],
+  "HIT": [
+   {
+    "date": "2026-12-06",
+    "verdict": "혼합 — 트랩 쪽에 가까움",
+    "price": "$0.27",
+    "confirm": "$0.28",
+    "invalidate": "$0.2231",
+    "catalyst": "신규",
+    "risk": "Yorkville 전환·재판매 희석 구조, 나스닥 $1 결핍 마감 2027-04-12, 실적 악화가 판정을 지배한다.",
+    "upside": "실매출·현금이 있는 사업체이고 저점 반등 거래량이 붙어 단기 바운스 여지는 있다.",
+    "report": "research_notes/HIT_20261206/report.md",
+    "slug": "",
+    "company": "Health In Tech, Inc."
+   }
+  ],
+  "HYLN": [
+   {
+    "date": "2026-12-03",
+    "verdict": "바운스 진행 중",
+    "price": "$2.55",
+    "confirm": "$2.58~2.60",
+    "invalidate": "$2.20",
+    "catalyst": "미확인",
+    "risk": "플로트 1.2억 주로 +100~200%는 진짜 촉매 필요, 급등 후 -35~-48% 반납 패턴",
+    "upside": "-70% 낙폭 후 +41% 반등 5거래일 차",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "Hyliion Holdings"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "NOT a micro-cap trap — pre-commercial, execution-contingent speculation",
+    "price": "$2.55",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "상업 매출이 없고 비구속 LOI·집단소송·$500M 셸프와 $100M ATM이 신뢰 리스크다.",
+    "upside": "현금 $121.4M·무차입·해군 계약 $41.7M 등 실체가 있어 KARNO 상용화 시 재평가 여지는 있다.",
+    "report": "research_notes/hyln-value-or-trap-20261203/report.md",
+    "slug": "hyln-juga-bunseog",
+    "company": "Hyliion Holdings Corp."
+   }
+  ],
+  "ICU": [
+   {
+    "date": "2026-12-14",
+    "verdict": "트랩(함정) 우세",
+    "price": "$0.8499",
+    "confirm": "$0.95–$1.00",
+    "invalidate": "$0.75",
+    "catalyst": "선반영·재탕",
+    "risk": "8번째 혁신기기 지정은 승인 아님, 시총 165% ATM·고잉컨선·나스닥 자본결핍",
+    "upside": "$1.00 종가 안착+현금성 촉매 동반 시에만 모멘텀 연장 가능",
+    "report": "research_notes/icu-20261214/report.md",
+    "slug": "",
+    "company": "SeaStar Medical Holding Corporation"
+   }
+  ],
+  "IMCC": [
+   {
+    "date": "2026-12-21",
+    "verdict": "관망/회피 우세",
+    "price": "$0.3999",
+    "confirm": "$0.52",
+    "invalidate": "$0.37",
+    "catalyst": "선반영·재탕",
+    "risk": "선반영·재탕 촉매에 인수 대가 주식·라이선스 신주 등 임박한 희석과 상장폐지 시계가 겹쳤다.",
+    "upside": "극소 플로트·거래량 폭발 이력으로 $0.52 돌파 시 $0.64까지 스퀴즈 가능성은 있다.",
+    "report": "research_notes/imcc-20261221-2335/report.md",
+    "slug": "",
+    "company": "IM Cannabis Corp."
+   },
+   {
+    "date": "2026-12-28",
+    "verdict": "회피/관망 우세",
+    "price": "$0.3178",
+    "confirm": "$0.4577",
+    "invalidate": "$0.281",
+    "catalyst": "선반영·재탕",
+    "risk": "신규 촉매가 비구속 LOI로 현금 유입이 없고 희석 오버행과 상장폐지 시계가 지배적이다.",
+    "upside": "극소 플로트라 헤드라인 하나로 100%급 스퀴즈가 반복됐으나 매번 반납했다.",
+    "report": "research_notes/imcc-20261228-2335/report.md",
+    "slug": "",
+    "company": "IM Cannabis Corp."
+   }
+  ],
+  "IQMX": [
+   {
+    "date": "2026-12-03",
+    "verdict": "Mixed, value-leaning (가치 쪽에 무게, 단 고평가 상태)",
+    "price": "$9.13",
+    "confirm": "$9.15",
+    "invalidate": "$8.00",
+    "catalyst": "선반영·재탕",
+    "risk": "실제 제품·수주·현금은 있으나 시총이 매출의 수십 배로 기대가 선반영된 고평가 상태다.",
+    "upside": "QAI 수주 등 실제 촉매로 반등이 이어졌고 수주잔고 €102.5M이 상승 스토리를 뒷받침한다.",
+    "report": "research_notes/iqm-value-or-trap-20261203/report.md",
+    "slug": "iqmx-juga-bunseog",
+    "company": "IQM Quantum Computers Oyj"
+   }
+  ],
+  "IZM": [
+   {
+    "date": "2026-12-14",
+    "verdict": "관망 (트랩 우세)",
+    "price": "$1.3016",
+    "confirm": "$1.33",
+    "invalidate": "$1.09",
+    "catalyst": "무촉매",
+    "risk": "나스닥 상장폐지 결정 후 거래정지 유예 연장이 며칠 내 갈리는 바이너리 이벤트가 앞에 있다.",
+    "upside": "초저플로트라 패널 연장 승인과 지연 공시 제출이 겹치면 +100%도 가능하다.",
+    "report": "research_notes/IZM_20261214/report.md",
+    "slug": "",
+    "company": "ICZOOM Group Inc."
+   }
+  ],
+  "JEM": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 / 회피",
+    "price": "$1.15",
+    "confirm": "$2.02",
+    "invalidate": "$0.95",
+    "catalyst": "선반영·재탕",
+    "risk": "비구속 재료로 +658% 오른 뒤 저가 사모 발표로 이틀 만에 -96.4% 붕괴했다.",
+    "upside": "끼는 역대급이나 소멸도 2~8거래일로 매우 빠르다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "707 Cayman Holdings"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 / 회피 — 단기 관망",
+    "price": "$1.15",
+    "confirm": "$2.02",
+    "invalidate": "$0.95",
+    "catalyst": "선반영·재탕",
+    "risk": "재료 3건 전부 비구속 MOU·현금 0, 정점 사모가 폭락 방아쇠, 역분할 투표 임박",
+    "upside": "끼 역대급, +658%·+128% 랠리 이력으로 수급 이벤트 시 재폭등 가능",
+    "report": "research_notes/jem-bounce-20261208/report.md",
+    "slug": "",
+    "company": "707 Cayman Holdings Limited"
+   }
+  ],
+  "JLHL": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩-관망, 추격 금지",
+    "price": "$9.42",
+    "confirm": "$10.26",
+    "invalidate": "$5.51",
+    "catalyst": "무촉매",
+    "risk": "무재료 +122.85% 폭등 뒤 $0.30 PIPE 물량이 원가 대비 31.4배 차익 구간에서 매도 가능하다.",
+    "upside": "바운스는 이미 소진돼 눌림목은 지나갔다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Julong Holding"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩-관망",
+    "price": "$9.42",
+    "confirm": "$10.26",
+    "invalidate": "$5.51",
+    "catalyst": "무촉매",
+    "risk": "재료 없는 +123% 급등 당일, $0.30 PIPE 3M주 재판매 등록 효력으로 매도 물량이 풀린 직후다.",
+    "upside": "흑자·매출 성장 사업 실체는 있으나 이미 튄 뒤라 반등 타이밍은 지났다.",
+    "report": "research_notes/jlhl-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Julong Holding"
+   }
+  ],
+  "JUNS": [
+   {
+    "date": "2026-12-23",
+    "verdict": "1순위 회피 (우세) / 2순위 관망",
+    "price": "$3.3816",
+    "confirm": "$3.82",
+    "invalidate": "$2.84",
+    "catalyst": "선반영·재탕",
+    "risk": "PIPE 환산가 약 $0.37 대비 9배 가격이며 $80M 입금·주주승인·역분할이 모두 미결이다.",
+    "upside": "플로트 약 966K주로 극단적으로 얇고 +219.7% 등 2~3배 움직이는 끼가 있다.",
+    "report": "research_notes/juns-20261223/report.md",
+    "slug": "juns-juga-bunseog",
+    "company": "Jupiter Neurosciences, Inc."
+   },
+   {
+    "date": "2026-12-28",
+    "verdict": "회피 우세",
+    "price": "$4.0499",
+    "confirm": "$4.49",
+    "invalidate": "$3.66",
+    "catalyst": "선반영·재탕",
+    "risk": "전환우선주 실효 매입단가가 스캔가의 약 1/11이라 전환 물량이 상단을 누른다.",
+    "upside": "주주총회·나스닥 회복 판정 등 절차성 트리거만 남아 있다.",
+    "report": "research_notes/juns-2026-12-28/report.md",
+    "slug": "",
+    "company": "Jupiter Neurosciences"
+   }
+  ],
+  "JZ": [
+   {
+    "date": "2026-12-21",
+    "verdict": "",
+    "price": "$1.50",
+    "confirm": "$1.64",
+    "invalidate": "$1.33",
+    "catalyst": "미확인",
+    "risk": "2026년 반복 대규모 발행·무제한급 수권자본, $0.45 물량 오버행",
+    "upside": "과거 +95%·+77% 등 급등 패턴 일관되나 페이드 빠름",
+    "report": "research_notes/jz-20261221-2320/report.md",
+    "slug": "",
+    "company": "Jianzhi Education Technology Group"
+   }
+  ],
+  "LGHL": [
+   {
+    "date": "2026-12-09",
+    "verdict": "",
+    "price": "$0.778",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "확인된 당일 뉴스 없이 장중 +41.5% 후 종가 +9.0%로 식은 전형적 페이드다.",
+    "upside": "스캔에는 잡혔으나 최종 1픽이 아니었고 잡았어도 종가 기준 손실 구간이었다.",
+    "report": "research_notes/missed-surge-20261208/report.md",
+    "slug": "",
+    "company": "Lion Group"
+   },
+   {
+    "date": "2026-12-23",
+    "verdict": "회피",
+    "price": "$0.6220",
+    "confirm": "$1.10",
+    "invalidate": "$0.622",
+    "catalyst": "무촉매",
+    "risk": "변동전환사채 죽음의 나선, 역분할 6회 반복, 본업 매출 소멸과 계속기업 의문이 겹쳤다.",
+    "upside": "오버나이트 +77% 수급 급등처럼 변동성은 크나 촉매 미확인 추격은 손익비가 없다.",
+    "report": "research_notes/lghl-20261223/report.md",
+    "slug": "lghl-juga-bunseog",
+    "company": "Lion Group Holding Ltd."
+   },
+   {
+    "date": "2026-12-24",
+    "verdict": "회피 유지",
+    "price": "$0.7332",
+    "confirm": "$0.85",
+    "invalidate": "$0.622",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매가 재탕이고 극단적 희석 구조에 조기폐장·연휴 갭 리스크까지 겹쳤다.",
+    "upside": "플로트 2만 주대라 야간 +37~77% 스파이크가 반복되나 당일~익일 반납됐다.",
+    "report": "research_notes/lghl-20261224/report.md",
+    "slug": "lghl-juga-bunseog",
+    "company": "Lion Group Holding Ltd."
+   }
+  ],
+  "MEDS": [
+   {
+    "date": "2026-11-30",
+    "verdict": "the spike looks like a trap",
+    "price": "$1.60",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "신규",
+    "risk": "34.5M주 재판매 등록과 전환 오버행, 현금 부족·계속기업·2027년 만기가 핵심이다.",
+    "upside": "마이크로 플로트와 높은 차입료로 급등은 가능하나 뉴스 실질성이 약해 반전도 빠르다.",
+    "report": "research_notes/meds-spike-analysis-20261130-0817/report.md",
+    "slug": "meds-juga-bunseog",
+    "company": "DataMEDS AI, Inc."
+   }
+  ],
+  "MIRA": [
+   {
+    "date": "2026-12-02",
+    "verdict": "",
+    "price": "$0.21",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "실현금 $2.5M·고잉컨선·나스닥 기한, 관련자 희석 거래 이력",
+    "upside": "시총 $8.9M 대비 현금+TELO 지분·Phase 2a 자산 옵션",
+    "report": "research_notes/mira-value-or-trap-20261202-0104/report.md",
+    "slug": "",
+    "company": "MIRA Pharmaceuticals, Inc."
+   }
+  ],
+  "MNDR": [
+   {
+    "date": "2026-11-30",
+    "verdict": "trap-leaning",
+    "price": "$0.9216",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "고잉컨선·치유기간 없는 상장폐지 리스크, $126M 딜 현금 유입 없음",
+    "upside": "Ling 현금·PPG 완료 등 미래 이벤트에 의존하는 가치 케이스",
+    "report": "research_notes/mndr-value-or-trap-20261130-0915/report.md",
+    "slug": "",
+    "company": "Mobile-health Network Solutions"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 유지 (회피·관망)",
+    "price": "$0.87",
+    "confirm": "$1.06",
+    "invalidate": "$0.85",
+    "catalyst": "무촉매",
+    "risk": "뉴스 없는 스파이크가 5거래일 만에 -37%로 소멸했고 Yorkville 희석이 가동 중이다.",
+    "upside": "차입료 213%로 숏 관심은 높으나 거래량 없이 스퀴즈가 발생하지 않았다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Mobile-health Network Solutions"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 유지 (회피·관망)",
+    "price": "$0.87",
+    "confirm": "$1.06",
+    "invalidate": "$0.85",
+    "catalyst": "무촉매",
+    "risk": "뉴스 없는 수급 스파이크가 소멸했고 Yorkville 희석 파이프라인이 가동 중이다.",
+    "upside": "극소 float와 200%대 차입료로 무재료 +257% 등 점화 시 100~200% 도달이 증명됐다.",
+    "report": "research_notes/mndr-bounce-20261208/report.md",
+    "slug": "mndr-juga-bunseog",
+    "company": "Mobile-health Network Solutions"
+   }
+  ],
+  "MOBX": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$0.9354",
+    "confirm": "$1.27",
+    "invalidate": "$0.82",
+    "catalyst": "신규",
+    "risk": "계속기업 의심·현금 $2.14M 대 부채 $7.89M에 Leviston 디폴트 기한이 목전이다.",
+    "upside": "토마호크급 양산 수주에 +533% 간 끼가 있고 이틀 연속 6자리 수 수주가 나왔다.",
+    "report": "research_notes/mobx-value-or-trap-20261209/report.md",
+    "slug": "",
+    "company": "Mobix Labs, Inc."
+   },
+   {
+    "date": "2026-12-10",
+    "verdict": "트랩 성향 / 관망",
+    "price": "$2.09",
+    "confirm": "$2.45",
+    "invalidate": "$1.75",
+    "catalyst": "신규",
+    "risk": "금액 미공개 연구용역 촉매와 12/14 Leviston 전환사채 $4.0M 만기, 계속기업·극심한 희석이 압박한다.",
+    "upside": "플로트 159만 주·차입료 32%·반복 급등 끼로 후속 대형 계약 시 100~200% 스퀴즈가 가능하다.",
+    "report": "research_notes/MOBX_20261210/report.md",
+    "slug": "mobx-juga-bunseog",
+    "company": "Mobix Labs, Inc."
+   },
+   {
+    "date": "2026-12-21",
+    "verdict": "회피 우세 / 관망",
+    "price": "$1.748",
+    "confirm": "$1.75~$1.76",
+    "invalidate": "$1.51",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매 실체는 비구속·초안 LOI로 기존주주 20% 구조, 만기 전환사채 $4.0M 처리도 미확인이다.",
+    "upside": "과거 +87% 급등 '끼'는 있으나 페이드가 빠르고 깊어 추격 근거가 약하다.",
+    "report": "research_notes/mobx-20261221-2320/report.md",
+    "slug": "",
+    "company": "Mobix Labs"
+   }
+  ],
+  "MP": [
+   {
+    "date": "2026-12-11",
+    "verdict": "트랩 아님 — 관망",
+    "price": "$36.29",
+    "confirm": "$40.00",
+    "invalidate": "$35.58",
+    "catalyst": "신규",
+    "risk": "GAAP 적자·FCF -$537M·높은 밸류에이션과 정책 의존 프리미엄이 추격을 막는다.",
+    "upside": "정부·GM·Apple 계약과 희토류 정책 트리거로 월가 중간 목표가 $61까지 상승 여지가 거론된다.",
+    "report": "research_notes/mp-value-or-trap-20261211/report.md",
+    "slug": "mp-juga-bunseog",
+    "company": "MP Materials"
+   },
+   {
+    "date": "2026-12-23",
+    "verdict": "팔자 4명·중립 1명 (목표 비중 0%)",
+    "price": "$40.83",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "ROE -2%·FCF 적자·PSR 18.2배로 변곡점을 이미 지불한 가격",
+    "upside": "매출·마진 변곡점은 뚜렷하나 이익 궤적 미확인",
+    "report": "research_notes/wall-street-five-mp-20261223/report.md",
+    "slug": "",
+    "company": "MP Materials"
+   }
+  ],
+  "MRNO": [
+   {
+    "date": "2026-12-04",
+    "verdict": "트랩 (Trap) — 강한 회피",
+    "price": "$0.19",
+    "confirm": "$0.22",
+    "invalidate": "$0.16",
+    "catalyst": "무촉매",
+    "risk": "채무불이행 이력·고잉컨선·나스닥 퇴출 시한·Yorkville SEPA 겹침",
+    "upside": "플로트 4.1M주로 작아 재료 붙으면 단기 폭등 가능한 끼",
+    "report": "research_notes/mrno-value-or-trap-20261204/report.md",
+    "slug": "",
+    "company": "Murano Global Investments PLC"
+   }
+  ],
+  "MSAI": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽에 기움",
+    "price": "$2.31",
+    "confirm": "$3.05~$3.08",
+    "invalidate": "$2.08",
+    "catalyst": "무촉매",
+    "risk": "워런트 발행주식 203%·미사용 $60M ATM 오버행, 사업 성장 정체와 나스닥 유예 소진이 겹쳤다.",
+    "upside": "현금 $20.4M·무차입으로 순현금 대비 저평가이나 촉매·거래량 복귀가 없다.",
+    "report": "research_notes/msai-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "MultiSensor AI Holdings, Inc."
+   }
+  ],
+  "MTC": [
+   {
+    "date": "2026-12-29",
+    "verdict": "1순위 회피 우세 / 2순위 관망",
+    "price": "$2.74",
+    "confirm": "$3.91",
+    "invalidate": "$2.54",
+    "catalyst": "무촉매",
+    "risk": "매출 $0인 회사에 시총 약 $273M이 붙어 있고 $300M 선반등록이 남아 있다.",
+    "upside": "무뉴스로 며칠 +50%대 누적 급등한 전례가 반복돼 끼는 있다.",
+    "report": "research_notes/mtc-20261229/report.md",
+    "slug": "",
+    "company": "MMTec, Inc."
+   }
+  ],
+  "MWYN": [
+   {
+    "date": "2026-12-17",
+    "verdict": "관망 (추격 매수 부적합)",
+    "price": "$1.81",
+    "confirm": "$1.81",
+    "invalidate": "$1.42",
+    "catalyst": "신규",
+    "risk": "신규 PPA는 현금 유입 없는 조건부 계약이고 ATM 희석 오버행이 급등 구간 매물로 나올 수 있다.",
+    "upside": "신규 헤드라인과 거래량 폭발로 2차 파동 가능성은 있으나 100~200%는 자금조달 확정이 필요하다.",
+    "report": "research_notes/mwyn-20261217/report.md",
+    "slug": "mwyn-juga-bunseog",
+    "company": "Marwynn Holdings, Inc."
+   },
+   {
+    "date": "2026-12-18",
+    "verdict": "",
+    "price": "$0.6535",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "현금 $17,063·고잉컨선, $16.3M ATM이 발행주식수 이상 발행 가능",
+    "upside": "플로트 가볍고 회전 극단적, $1.28 회복 시 +97% 구간",
+    "report": "research_notes/mwyn-20261218-2335/report.md",
+    "slug": "",
+    "company": "Marwynn Holdings, Inc."
+   }
+  ],
+  "NAMI": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망",
+    "price": "$1.10",
+    "confirm": "$1.25",
+    "invalidate": "$1.02",
+    "catalyst": "무촉매",
+    "risk": "12월 신규 뉴스·공시 없는 무재료 프리마켓 블립으로, 바스켓 파급 가능성이 높다.",
+    "upside": "낙폭과 '끼'는 검증됐으나 재료·거래량 폭발이라는 바운스 필요조건이 없다.",
+    "report": "research_notes/nami-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Jinxin Technology Holding"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망",
+    "price": "$1.10",
+    "confirm": "$1.25",
+    "invalidate": "$1.02",
+    "catalyst": "무촉매",
+    "risk": "나스닥 $1 라인 재위협에 매출 -16%·마진 급락이 겹쳤다.",
+    "upside": "플로트가 아주 얇아 비구속 MOU에도 +40.9% 오른 끼가 가장 강하다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "진신 테크놀로지 홀딩"
+   }
+  ],
+  "NCI": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함, 관망",
+    "price": "$4.05",
+    "confirm": "$5.91",
+    "invalidate": "$3.10",
+    "catalyst": "무촉매",
+    "risk": "PIPE 재판매 오버행 52.7%가 +68.8% 수익 구간이라 모든 반등이 매도 기회가 된다.",
+    "upside": "저점 대비 이미 +102.5% 반등한 중·후반 자리다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Neo-Concept International Group Holdings"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$4.05",
+    "confirm": "$5.91",
+    "invalidate": "$3.10",
+    "catalyst": "무촉매",
+    "risk": "PIPE 매입단가 $2.40 대비 현 주가가 +68.8% 수익 구간이라 차익 매물 유인이 크다.",
+    "upside": "재료 없이 하루 +87% 장중 급등한 끼가 있으나 시간외에 절반 이상 반납했다.",
+    "report": "research_notes/nci-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Neo-Concept International Group Holdings Ltd"
+   }
+  ],
+  "NCPL": [
+   {
+    "date": "2026-12-07",
+    "verdict": "트랩 (Trap)",
+    "price": "$0.8547",
+    "confirm": "$1.00",
+    "invalidate": "$0.717",
+    "catalyst": "무촉매",
+    "risk": "SEC 사기 혐의·감사인 이탈·미제출 보고서에 할인발행 희석, 재료 없는 반등",
+    "upside": "종가 $1.00 회복+거래량 동반 시 관망 조건 재검토",
+    "report": "research_notes/NCPL_20261207/report.md",
+    "slug": "",
+    "company": "Netcapital Inc."
+   }
+  ],
+  "NSPR": [
+   {
+    "date": "2026-12-28",
+    "verdict": "1순위 관망 / 2순위 회피 우세",
+    "price": "$0.4200",
+    "confirm": "$0.65",
+    "invalidate": "$0.42",
+    "catalyst": "신규",
+    "risk": "FDA 승인은 신규 확정이나 완전희석 약 3.4배 오버행과 나스닥 $1 결핍 기한이 상방을 누른다.",
+    "upside": "신저가 직후 신규 촉매로 $0.65 회복 시 Series L 행사 현금 유입까지 연결될 수 있다.",
+    "report": "research_notes/nspr-20261228/report.md",
+    "slug": "nspr-juga-bunseog",
+    "company": "InspireMD Inc."
+   }
+  ],
+  "NTHI": [
+   {
+    "date": "2026-12-08",
+    "verdict": "Trap-leaning",
+    "price": "$2.33",
+    "confirm": "$3.49",
+    "invalidate": "$1.92",
+    "catalyst": "선반영·재탕",
+    "risk": "매출 사실상 0·자본결손·고잉컨선, $300M 셸프·ATM·에쿼티라인 희석",
+    "upside": "극소 플로트·임상 뉴스 민감으로 50%+ 급등 반복의 끼",
+    "report": "research_notes/nthi-value-or-trap-20261208/report.md",
+    "slug": "",
+    "company": "NeOnc Technologies Holdings, Inc."
+   }
+  ],
+  "NUR": [
+   {
+    "date": "2026-12-18",
+    "verdict": "관망/회피에 가까움",
+    "price": "$0.218",
+    "confirm": "$0.28",
+    "invalidate": "$0.185",
+    "catalyst": "신규",
+    "risk": "신규 촉매 실질 금액이 극히 작고 현금 C$23만·디폴트 전환사채·$5,000만 ATM 한도가 겹쳤다.",
+    "upside": "시총 약 $376만 극소형이라 후속 헤드라인 시 단기 100% 스퀴즈 구조는 있다.",
+    "report": "research_notes/nur-20261218-0130/report.md",
+    "slug": "",
+    "company": "NuRAN Wireless Inc."
+   }
+  ],
+  "NXAT": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$0.3144",
+    "confirm": "$0.439",
+    "invalidate": "$0.289",
+    "catalyst": "무촉매",
+    "risk": "상장폐지 결정과 계속기업 의문·자본잠식, 시총 수백 배 희석 파이프라인이 핵심이다.",
+    "upside": "플로트 135만 주 극소형이라 +144.6% 급등 재현은 가능하나 페이드가 기본값이다.",
+    "report": "research_notes/nxat-value-or-trap-20261208/report.md",
+    "slug": "nxat-juga-bunseog",
+    "company": "Nexus Advanced Technologies Inc."
+   },
+   {
+    "date": "2026-12-11",
+    "verdict": "함정 경향 강함 / 관망",
+    "price": "$0.3164",
+    "confirm": "$0.44",
+    "invalidate": "$0.27",
+    "catalyst": "무촉매",
+    "risk": "상장폐지 결정 진행 중이고 오늘 갭에 신규 재료가 없으며 고점 대비 -57% 꺾였다.",
+    "upside": "숏 비중 약 70%라 역합병 확정계약 같은 트리거가 나오면 100~200% 급등이 가능하다.",
+    "report": "research_notes/nxat-20261211/report.md",
+    "slug": "",
+    "company": "Nexus Advanced Technologies Inc."
+   }
+  ],
+  "NXL": [
+   {
+    "date": "2026-12-16",
+    "verdict": "관망/회피 우세",
+    "price": "$1.9299",
+    "confirm": "$2.48",
+    "invalidate": "$1.57",
+    "catalyst": "선반영·재탕",
+    "risk": "발행주식 약 291% 규모 공모 진행 중, 자기자본 $2.5M 입증 기한 2027-01-04가 임박했다.",
+    "upside": "플로트 약 107만주·과거 +76% 급등 이력으로 거래량 동반 시 100%대 움직임 구조는 있다.",
+    "report": "research_notes/NXL_20261216/report.md",
+    "slug": "",
+    "company": "Nexalin Technology, Inc."
+   },
+   {
+    "date": "2026-12-19",
+    "verdict": "관망/회피 우세",
+    "price": "$0.965",
+    "confirm": "$1.15",
+    "invalidate": "$0.888",
+    "catalyst": "선반영·재탕",
+    "risk": "공모 물량이 시장 위에 있고 선펀딩 워런트 전환·매도 상시 가능",
+    "upside": "플로트 약 107만 주·과거 +76% 급등 이력의 끼",
+    "report": "research_notes/nxl-20261219/report.md",
+    "slug": "",
+    "company": "Nexalin Technology, Inc."
+   }
+  ],
+  "OLOX": [
+   {
+    "date": "2026-12-11",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$0.29",
+    "confirm": "$0.31",
+    "invalidate": "$0.2304",
+    "catalyst": "선반영·재탕",
+    "risk": "급등 동인은 비구속 $150M 인수 LOI로 확정계약·자금조달이 없고 잠재 희석이 발행주식 약 3배다.",
+    "upside": "$0.31 돌파·거래량 유지 시 단기 모멘텀 연장과 LOI 확정 시 재평가 여지는 있다.",
+    "report": "research_notes/olox-20261211/report.md",
+    "slug": "",
+    "company": "Olenox Industries Inc."
+   },
+   {
+    "date": "2026-12-16",
+    "verdict": "회피 우세 / 관망",
+    "price": "$0.2404",
+    "confirm": "$0.283",
+    "invalidate": "$0.218",
+    "catalyst": "선반영·재탕",
+    "risk": "상장폐지 결정 통보에 유예가 없고 최근 신주 발행·Series F 전환 오버행이 크다.",
+    "upside": "차입비용 238~321%·극소 시총이라 헤드라인 하나로 100%급 스퀴즈가 반복됐다.",
+    "report": "research_notes/OLOX_20261216/report.md",
+    "slug": "",
+    "company": "Olenox Industries Inc."
+   }
+  ],
+  "OMH": [
+   {
+    "date": "2026-12-03",
+    "verdict": "미준비",
+    "price": "$4.02",
+    "confirm": "$5.00",
+    "invalidate": "$3.65",
+    "catalyst": "무촉매",
+    "risk": "주식 수 7배 폭발로 스퀴즈 조건 소멸, SEPA·워런트 오버행 유지",
+    "upside": "4.5개월 대형 급등 5회로 끼 최다, 2차 급등 전례",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "Ohmyswift"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽이 강하다",
+    "price": "$4.02",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "핵심 사업을 $1에 넘겼고 남은 마케팅 사업은 고객 2곳·매출총이익률 8.7%뿐이다.",
+    "upside": "+432%·+162% 폭등 이력이 있으나 다음 날 -64%로 되돌아갔다.",
+    "report": "research_notes/omh-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "Ohmyswift Ltd"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$2.35",
+    "confirm": "$2.89",
+    "invalidate": "$2.35",
+    "catalyst": "무촉매",
+    "risk": "티커 변경뿐 사업 뉴스가 없고 잔여 할인 발행과 9배 교환 워런트, 계속기업 의심이 겹쳤다.",
+    "upside": "1년에 +100% 이상 급등 4번의 역대급 끼가 있으나 예외 없이 수일 내 반납됐다.",
+    "report": "research_notes/omh-value-or-trap-20261208/report.md",
+    "slug": "omh-juga-bunseog",
+    "company": "Ohmyswift Ltd"
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 강함 · 관망",
+    "price": "$2.08",
+    "confirm": "$2.32",
+    "invalidate": "$1.54",
+    "catalyst": "무촉매",
+    "risk": "스캔 가격은 구 데이터이며 신규 촉매 없이 희석 오버행과 급등 후 페이드가 반복된다.",
+    "upside": "극소 플로트와 숏 구조에서 +432% 등 급등이 반복돼 새 서사 시 재점화 여지는 있다.",
+    "report": "research_notes/OMH_20261209/report.md",
+    "slug": "omh-juga-bunseog",
+    "company": "Ohmyswift Limited"
+   }
+  ],
+  "OMSW": [
+   {
+    "date": "2026-12-21",
+    "verdict": "1순위 관망",
+    "price": "$0.7297",
+    "confirm": "$0.869",
+    "invalidate": "$0.578",
+    "catalyst": "무촉매",
+    "risk": "잔여 $36.544M 에쿼티라인이 시총을 넘고 발행주식이 약 18배 폭증한 희석 오버행이 핵심이다.",
+    "upside": "+432%·+162% 등 반복 급등 이력과 락업·차입비용 구조로 $1 회복 시 숏커버 급등 여지는 있다.",
+    "report": "research_notes/20261221-2020-OMSW/report.md",
+    "slug": "omsw-juga-bunseog",
+    "company": "Ohmyswift Limited"
+   }
+  ],
+  "OXBR": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 경계 · 관망",
+    "price": "$0.72",
+    "confirm": "$1.07",
+    "invalidate": "$0.69",
+    "catalyst": "선반영·재탕",
+    "risk": "재료는 비구속 목표치로 현금 유입이 없고 -32.7% 페이드가 진행 중이다.",
+    "upside": "무차입·현금 $4.14M에 CEO·CFO 클러스터 매수와 12/14 업데이트 트리거가 있다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Oxbridge Re Holdings"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 경계 · 관망",
+    "price": "$0.72",
+    "confirm": "$1.07",
+    "invalidate": "$0.69",
+    "catalyst": "선반영·재탕",
+    "risk": "AI 데이터센터 재료는 비구속 목표치로 현금 유입 없음, 페이드 중간 지점",
+    "upside": "12/14 구체적 진전+확인선 돌파 시 2차 랠리 가능",
+    "report": "research_notes/oxbr-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Oxbridge Re Holdings Limited"
+   }
+  ],
+  "PAAI": [
+   {
+    "date": "2026-12-07",
+    "verdict": "트랩에 가까움",
+    "price": "$0.4894",
+    "confirm": "$0.62~$0.65",
+    "invalidate": "$0.4643",
+    "catalyst": "무촉매",
+    "risk": "자본잠식·부채 $97.7M·매출 감소에 Roundtable 딜 자금조달이 미확인 상태다.",
+    "upside": "실체 있는 미디어 사업이나 딜 관련 8-K가 나오기 전에는 관망이 합리적이다.",
+    "report": "research_notes/paai-value-or-trap-20261207/report.md",
+    "slug": "",
+    "company": "Paradium.AI, Inc."
+   }
+  ],
+  "PDC": [
+   {
+    "date": "2026-12-04",
+    "verdict": "트랩 (Trap-leaning)",
+    "price": "$0.6451",
+    "confirm": "$0.74",
+    "invalidate": "$0.50",
+    "catalyst": "신규",
+    "risk": "GPU 선물 EU 상장은 실제 뉴스이나 수익 0원이고 현금 $0.7M에 워런트 오버행이 발행주식의 ~78%다.",
+    "upside": "플로트 5.3M주 초소형주라 모멘텀만으로 50~100% 급등이 반복됐다.",
+    "report": "research_notes/pdc-value-or-trap-20261204/report.md",
+    "slug": "",
+    "company": "Perpetuals.com Ltd"
+   }
+  ],
+  "PLAG": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함, 관망",
+    "price": "$0.352",
+    "confirm": "$0.40",
+    "invalidate": "$0.35",
+    "catalyst": "무촉매",
+    "risk": "자본잠식 -$3.07M에 ATM 한도가 시총의 4.5배라 급등이 곧 희석 매물이 된다.",
+    "upside": "12/10 컨퍼런스 발표가 임박한 트리거이고 +927% 급등 이력의 끼가 있다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Planet Green Holdings"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$0.352",
+    "confirm": "$0.40",
+    "invalidate": "$0.35",
+    "catalyst": "선반영·재탕",
+    "risk": "계속기업 의문·자본잠식·NYSE 시정 기한과 시총 4배 넘는 ATM 한도가 구조적 악재다.",
+    "upside": "장중 +100% 이상 폭등 3차례의 끼는 확실하나 모두 수일 내 반납됐다.",
+    "report": "research_notes/plag-bounce-20261208/report.md",
+    "slug": "plag-juga-bunseog",
+    "company": "Planet Green Holdings Corp."
+   }
+  ],
+  "POLA": [
+   {
+    "date": "2026-12-05",
+    "verdict": "함정 (Trap-leaning)",
+    "price": "$0.3707",
+    "confirm": "$0.43",
+    "invalidate": "$0.30",
+    "catalyst": "신규",
+    "risk": "비구속 MOU뿐인데 현금 $16K·고잉컨선·주식 +114%·ELOC 매물 구조",
+    "upside": "12개월 5번 급등 이력, MOU 후속 확정 시 재평가",
+    "report": "research_notes/pola-value-or-trap-20261205/report.md",
+    "slug": "",
+    "company": "Polar Power, Inc."
+   },
+   {
+    "date": "2026-12-06",
+    "verdict": "함정 (Trap-leaning)",
+    "price": "$0.3707",
+    "confirm": "$0.43",
+    "invalidate": "$0.30",
+    "catalyst": "선반영·재탕",
+    "risk": "비구속 MOU뿐인데 현금 $16K·고잉컨선·발행주식 +114%와 ELOC·전환사채 매물 구조",
+    "upside": "MOU 후속 확정계약·$1 회복 시 나스닥 이슈 완화 가능",
+    "report": "research_notes/POLA_20261206/report.md",
+    "slug": "",
+    "company": "Polar Power, Inc."
+   }
+  ],
+  "PPCB": [
+   {
+    "date": "2026-12-18",
+    "verdict": "회피/관망 최우선",
+    "price": "$4.79",
+    "confirm": "$5.52",
+    "invalidate": "$4.38",
+    "catalyst": "선반영·재탕",
+    "risk": "전환사채·워런트가 발행주식 242% 규모, 현금 $258K·매출 없음·계속기업 의문이 겹쳤다.",
+    "upside": "플로트 70만주 극소형이라 $5.52 위 유지 시 스퀴즈 가능성은 열려 있다.",
+    "report": "research_notes/ppcb-20261218/report.md",
+    "slug": "",
+    "company": "Propanc Biopharma"
+   }
+  ],
+  "PRFX": [
+   {
+    "date": "2026-12-08",
+    "verdict": "혼합 — 관망, 트랩 성향 우세",
+    "price": "$1.58",
+    "confirm": "$1.70",
+    "invalidate": "$1.35",
+    "catalyst": "미확인",
+    "risk": "매출 사실상 0·계속기업 의문·상장폐지 결정과 Yorkville SEPA $15M이 핵심이다.",
+    "upside": "현금이 시총의 약 2배이고 플로트 258만 주라 관심만 붙으면 수십 % 급등이 가능하다.",
+    "report": "research_notes/prfx-value-or-trap-20261208/report.md",
+    "slug": "prfx-juga-bunseog",
+    "company": "PRF Technologies Ltd."
+   }
+  ],
+  "PSIG": [
+   {
+    "date": "2026-12-14",
+    "verdict": "관망",
+    "price": "$0.4366",
+    "confirm": "$0.466",
+    "invalidate": "$0.392",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 2일차 갭, 올해 두 번 하루 -88~90% 폭락 이력",
+    "upside": "플로트·시총 작아 $0.466 안착 시 모멘텀 지속 근거",
+    "report": "research_notes/psig-20261214/report.md",
+    "slug": "",
+    "company": "PS International Group Ltd."
+   }
+  ],
+  "QNME": [
+   {
+    "date": "2026-11-30",
+    "verdict": "트랩 쪽에 기움",
+    "price": "$0.27",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "신규",
+    "risk": "현금 $670K 대 GPU 서버 약정 $33.9M, CEO 대출 만기와 나스닥 $1 기한 2027-01-04가 겹쳤다.",
+    "upside": "AI 컴퓨트 고객 주문 약 $100.9M과 선수금 $13.5M 수령이 이진 촉매로 남아 있다.",
+    "report": "research_notes/qnme-value-or-trap-20261130-0853/report.md",
+    "slug": "",
+    "company": "Quanome Technologies, Inc."
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽이 강하다",
+    "price": "$0.1256",
+    "confirm": "$0.15",
+    "invalidate": "$0.11",
+    "catalyst": "선반영·재탕",
+    "risk": "현금 $67만·계속기업 경고에 나스닥 마감과 GPU 구매 잔금 $33.9M이 겹쳤다.",
+    "upside": "끼는 최상급이나 모든 급등이 1~6거래일 안에 반납됐다.",
+    "report": "research_notes/qnom-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "Quanome Technologies, Inc."
+   }
+  ],
+  "QTEX": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽에 기움",
+    "price": "$0.8213",
+    "confirm": "$1.00",
+    "invalidate": "$0.76",
+    "catalyst": "무촉매",
+    "risk": "계속기업 리스크·희석·호가 결함 카운트와 핵심 계약 거부가 사업 실체 앞에 서 있다.",
+    "upside": "2026년 대형 급등 3번의 최상급 끼가 있으나 모두 1~2주 안에 30~60% 반납했다.",
+    "report": "research_notes/qtex-value-or-trap-20261203/report.md",
+    "slug": "qtex-juga-bunseog",
+    "company": "QTREX Quantum Ltd."
+   }
+  ],
+  "QXL": [
+   {
+    "date": "2026-12-05",
+    "verdict": "혼합 — 함정 쪽에 가까움",
+    "price": "$4.79",
+    "confirm": "$6.80",
+    "invalidate": "$4.17",
+    "catalyst": "선반영·재탕",
+    "risk": "재료는 매출 없는 프레임워크와 미검증 주장뿐이고 고잉컨선·희석 오버행이 압도적이다.",
+    "upside": "양자 테마·작은 플로트로 급등 끼는 실재하나 이미 저점 대비 +144% 오른 뒤다.",
+    "report": "research_notes/qxl-value-or-trap-20261205/report.md",
+    "slug": "",
+    "company": "Quantum X Labs Inc."
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "Trap-leaning",
+    "price": "$4.98",
+    "confirm": "$5.40",
+    "invalidate": "$4.17",
+    "catalyst": "신규",
+    "risk": "특허 출원은 매출·계약 없는 헤드라인, 고잉컨선·셸프·언아웃 희석",
+    "upside": "6개월 50%+ 급등 2회, 양자 테마 반응의 끼",
+    "report": "research_notes/qxl-20261207/report.md",
+    "slug": "",
+    "company": "Quantum X Labs Inc."
+   },
+   {
+    "date": "2026-12-24",
+    "verdict": "관망/회피 우세",
+    "price": "$3.9716",
+    "confirm": "$4.12",
+    "invalidate": "$3.43",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매 현금 규모가 시총 대비 미미하고 계속기업 경고·언아웃·워런트 희석 오버행이 크다.",
+    "upside": "과거 급등 이력과 높은 차입료로 단기 변동성·스퀴즈 요인은 있다.",
+    "report": "research_notes/qxl-20261224/report.md",
+    "slug": "",
+    "company": "Quantum X Labs Inc."
+   }
+  ],
+  "RETO": [
+   {
+    "date": "2026-12-17",
+    "verdict": "관망 — 회피에 가까운 관망",
+    "price": "$0.1577",
+    "confirm": "$0.1798",
+    "invalidate": "$0.122",
+    "catalyst": "무촉매",
+    "risk": "신규 촉매 없는 갭이며 제로가격 워런트 최대 4,500만 주 등 행사 대기 물량이 플로트 위에 있다.",
+    "upside": "무촉매 22배 스퀴즈의 극단적 끼가 있었으나 할인 공모 이후 수급 조건이 달라졌다.",
+    "report": "research_notes/reto-20261217/report.md",
+    "slug": "reto-juga-bunseog",
+    "company": "ReTo Eco-Solutions"
+   }
+  ],
+  "RKDA": [
+   {
+    "date": "2026-12-15",
+    "verdict": "관망 (회피에 가까움)",
+    "price": "$0.17",
+    "confirm": "$0.19~$0.215",
+    "invalidate": "$0.156",
+    "catalyst": "미확인",
+    "risk": "촉매 미확인에 나스닥 결핍 2건·고잉컨선·대규모 워런트 오버행",
+    "upside": "거래량 급증했으나 가격 반응 약해 추격 근거 없음",
+    "report": "research_notes/rkda-20261215-2335/report.md",
+    "slug": "",
+    "company": "Arcadia Biosciences, Inc."
+   }
+  ],
+  "SAIQ": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽이 강하다",
+    "price": "$2.83",
+    "confirm": "$3.50",
+    "invalidate": "$2.83",
+    "catalyst": "무촉매",
+    "risk": "사실상 매출이 없고 위성은 한 기도 소유하지 않았으며 가격보호 희석이 발동 조건을 충족했다.",
+    "upside": "상장 2개월에 +260%·+100% 급등이 네 번 나온 끼는 확실하나 지속성은 없다.",
+    "report": "research_notes/wisesat-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "WISeSat.Space Holdings Corp."
+   }
+  ],
+  "SDA": [
+   {
+    "date": "2026-12-03",
+    "verdict": "혼합 (Mixed)",
+    "price": "$0.282",
+    "confirm": "$0.31",
+    "invalidate": "$0.25",
+    "catalyst": "무촉매",
+    "risk": "나스닥 준수 마감 2027-01-25가 촉박하고 현재가는 $1의 28% 수준이다.",
+    "upside": "시총이 현금성 자산보다 작고 12/17 실적을 앞둔 이벤트성 반등 후보로 봤다.",
+    "report": "research_notes/sda-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "SunCar Technology Group Inc."
+   },
+   {
+    "date": "2026-12-24",
+    "verdict": "1순위 관망 / 2순위 회피 우세",
+    "price": "$0.2798",
+    "confirm": "$0.34",
+    "invalidate": "$0.25",
+    "catalyst": "선반영·재탕",
+    "risk": "귀속 순이익 $0.2M에 단기차입 $88M, Nasdaq 준수 마감 2027-01-25 해소 경로가 미확정이다.",
+    "upside": "매출 $426.4M 사업 실체와 자사주 매입 집행·유예 승인 공시가 재평가 트리거다.",
+    "report": "research_notes/sda-20261224/report.md",
+    "slug": "sda-juga-bunseog-2",
+    "company": "SunCar Technology Group Inc."
+   }
+  ],
+  "SERV": [
+   {
+    "date": "2026-12-03",
+    "verdict": "아직 아님 — 감시",
+    "price": "$2.59",
+    "confirm": "$2.81",
+    "invalidate": "$2.32",
+    "catalyst": "미확인",
+    "risk": "플로트 8,380만 주·촉매 3개월 공백, ATM·선반 상시 매도 압력",
+    "upside": "52주 저점 방어+공매도 39%·차입 타이트로 스퀴즈 연료 충분",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "Serve Robotics"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽에 기움",
+    "price": "$2.59",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "신규",
+    "risk": "분기 매출 $2.8M에 소각 약 $44M, 후원자 이탈과 가이던스 반토막, ATM 희석이 핵심이다.",
+    "upside": "현금 $198M과 공매도 39% 구조로 뉴스에 급등할 수 있으나 가치 근거는 아니다.",
+    "report": "research_notes/serv-value-or-trap-20261203/report.md",
+    "slug": "serv-juga-bunseog",
+    "company": "Serve Robotics Inc."
+   }
+  ],
+  "SGLY": [
+   {
+    "date": "2026-12-28",
+    "verdict": "회피 우세 / 관망",
+    "price": "$4.38",
+    "confirm": "$5.75",
+    "invalidate": "$4.24",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 2일차 갭, 상장폐지 결정 유효·수백 배 미래 발행 승인",
+    "upside": "플로트 559,987주로 +126.7% 폭발 이력의 끼",
+    "report": "research_notes/sgly-2026-12-28/report.md",
+    "slug": "",
+    "company": "Compower Ltd."
+   }
+  ],
+  "SLGL": [
+   {
+    "date": "2026-11-30",
+    "verdict": "",
+    "price": "$54.78",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "신규",
+    "risk": "단일 자산 이진 리스크, 매출 없음·계속기업 자격, 수권 증액과 워런트 희석 장치가 준비됐다.",
+    "upside": "긍정적 Phase 3 결과로 최대 임상 리스크가 해소됐고 현금 $45.7M·무부채다.",
+    "report": "research_notes/slgl-value-or-trap-20261130-20261130-1235/report.md",
+    "slug": "",
+    "company": "Sol-Gel Technologies Ltd."
+   }
+  ],
+  "SLXN": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정 쪽이 강하다",
+    "price": "$1.89",
+    "confirm": "$2.24",
+    "invalidate": "$1.60",
+    "catalyst": "무촉매",
+    "risk": "분기 매출 $18,000에 계속기업 중대 의심, 내일이 PIPE 완료 시한이다.",
+    "upside": "Phase 2/3 임상이 실제로 돌아가고 끼는 최상급이나 급등은 1~5일 내 반납됐다.",
+    "report": "research_notes/slxn-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "Silexion Therapeutics Corp."
+   }
+  ],
+  "SMR": [
+   {
+    "date": "2026-12-11",
+    "verdict": "트랩 성향 강함 — 관망 (회피에 가까움)",
+    "price": "$2.78",
+    "confirm": "$3.30",
+    "invalidate": "$2.78",
+    "catalyst": "신규",
+    "risk": "구속력 있는 수주가 없고 루마니아 프로젝트 상실·집단소송·희석 오버행이 겹쳤다.",
+    "upside": "현금이 시총보다 많고 TVA PPA 체결 시 +30~50% 급등이 가능한 구조다.",
+    "report": "research_notes/smr-value-or-trap-20261211/report.md",
+    "slug": "smr-juga-bunseog",
+    "company": "NuScale Power (뉴스케일파워)"
+   }
+  ],
+  "SMX": [
+   {
+    "date": "2026-12-03",
+    "verdict": "함정이 매우 강하다",
+    "price": "$3.49",
+    "confirm": "$3.71",
+    "invalidate": "$3.11",
+    "catalyst": "무촉매",
+    "risk": "매출 $0·계속기업 의심·역분할 11번·SEPA 희석 기계·무유예 조항",
+    "upside": "연간 +106%·+90%·+53% 급등의 끼 최상급, 낙폭 깊음",
+    "report": "research_notes/smx-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "SMX (Security Matters) Public Limited Company"
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 — 관망",
+    "price": "$3.75",
+    "confirm": "$4.66",
+    "invalidate": "$3.00",
+    "catalyst": "무촉매",
+    "risk": "확인된 촉매 없는 2일차 갭, SEPA·재판매 오버행과 공개유통 시총 요건 미달 우려가 있다.",
+    "upside": "플로트 약 0.28M주로 수급 급등 '끼'는 강하나 되돌림도 매번 가팔랐다.",
+    "report": "research_notes/SMX_20261209/report.md",
+    "slug": "",
+    "company": "Security Matters Public Ltd"
+   }
+  ],
+  "SPPL": [
+   {
+    "date": "2026-12-28",
+    "verdict": "1순위 관망 / 2순위 회피 우세",
+    "price": "$2.13",
+    "confirm": "$3.31",
+    "invalidate": "$2.13",
+    "catalyst": "선반영·재탕",
+    "risk": "실체 없는 AI 피벗 선언이 프리마켓 +38.5%로 이미 선반영됐다.",
+    "upside": "구체적 계약·자금조달 공시와 $3.31 종가 안착이 확인되면 재평가할 수 있다.",
+    "report": "research_notes/sppl-20261228/report.md",
+    "slug": "sppl-juga-bunseog",
+    "company": "SIMPPLE Ltd."
+   }
+  ],
+  "SPRC": [
+   {
+    "date": "2026-12-28",
+    "verdict": "회피 (1순위)",
+    "price": "$0.2635",
+    "confirm": "$0.53",
+    "invalidate": "$0.256",
+    "catalyst": "선반영·재탕",
+    "risk": "희석 구조가 극단적이고 나스닥 상장폐지 결정 리스크가 임박 구간이다.",
+    "upside": "숏 스퀴즈성 급등이 나와도 최근 패턴은 당일~익일 전량 반납이다.",
+    "report": "research_notes/sprc-20261228/report.md",
+    "slug": "sprc-juga-bunseog",
+    "company": "SciSparc Ltd."
+   }
+  ],
+  "SPWR": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 — 관망",
+    "price": "$5.90",
+    "confirm": "$5.79",
+    "invalidate": "$5.28",
+    "catalyst": "무촉매",
+    "risk": "계속기업 의심·자본잠식·Q3 10-Q 미제출에 재판매 등록 물량이 발행주식의 33%다.",
+    "upside": "재료 없이 하루 +50%가 반복된 끼가 있으나 9월 급등도 7주 만에 -43% 되돌렸다.",
+    "report": "research_notes/SPWR_20261209/report.md",
+    "slug": "",
+    "company": "SunPower Inc."
+   }
+  ],
+  "SRTM": [
+   {
+    "date": "2026-11-30",
+    "verdict": "",
+    "price": "$0.29",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "미확인",
+    "risk": "SZOP 에쿼티라인과 VWAP 전환 구조가 하락할수록 발행주식을 늘리는 데스스파이럴이다.",
+    "upside": "마이크로 플로트 변동성은 크나 숏 잔고가 작아 스퀴즈 연료는 부족하다.",
+    "report": "research_notes/srtm-collapse-analysis-20261130-0832/report.md",
+    "slug": "srtm-juga-bunseog",
+    "company": "Stratum Holdings Corp."
+   },
+   {
+    "date": "2026-12-05",
+    "verdict": "함정 (TRAP)",
+    "price": "$0.1649",
+    "confirm": "$0.205",
+    "invalidate": "$0.136",
+    "catalyst": "선반영·재탕",
+    "risk": "5일 만에 발행주식 12.9배 폭증, 최대 1:5,000 추가 역분할 승인, 고잉컨선과 현금 부족이 겹쳤다.",
+    "upside": "낙폭·과매도는 충분하나 희석 진행형이라 확인 레벨 없이는 반등 근거가 약하다.",
+    "report": "research_notes/srtm-value-or-trap-20261205/report.md",
+    "slug": "",
+    "company": "Stratum Holdings Corp."
+   },
+   {
+    "date": "2026-12-06",
+    "verdict": "함정 (TRAP)",
+    "price": "$0.1649",
+    "confirm": "$0.2054",
+    "invalidate": "$0.1363",
+    "catalyst": "무촉매",
+    "risk": "발행주식 12.9배 폭증과 유예기간 없는 나스닥 상장폐지 구조, 무재료 반등의 시간외 반납이 핵심이다.",
+    "upside": "재료 시 당일 +30%대 급등 끼는 있으나 희석 물량 파이프라인이 지속 상승을 누른다.",
+    "report": "research_notes/SRTM_20261206/report.md",
+    "slug": "srtm-juga-bunseog",
+    "company": "Stratum Holdings Corp."
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 매우 강함 — 회피",
+    "price": "$0.1275",
+    "confirm": "$0.2054",
+    "invalidate": "$0.1212",
+    "catalyst": "무촉매",
+    "risk": "2026년에만 역분할 4번을 했고 남은 GPU 리스 사업은 수익 인식이 0이다.",
+    "upside": "장중 변동성은 크나 종가 유지력이 전무해 급등이 전부 소멸했다.",
+    "report": "research_notes/srtm-value-or-trap-20261208/report.md",
+    "slug": "srtm-juga-bunseog",
+    "company": "Stratum Holdings Corp."
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 매우 강함 — 회피 (유지)",
+    "price": "$0.1404",
+    "confirm": "$0.2054",
+    "invalidate": "$0.1212",
+    "catalyst": "무촉매",
+    "risk": "S-1 재매각 103.5M주 등록으로 희석 파이프라인이 실제 매각 가능 물량화",
+    "upside": "확인선 $0.2054 돌파+GPU 매출 확인 전에는 손대지 않음",
+    "report": "research_notes/srtm-s1-20261208/report.md",
+    "slug": "",
+    "company": ""
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "유지 — 트랩 성향 매우 강함, 회피",
+    "price": "$0.1404",
+    "confirm": "$0.2054",
+    "invalidate": "$0.1212",
+    "catalyst": "무촉매",
+    "risk": "역분할 4회 상폐 함정·전환사채·SZOP 희석 파이프라인·매출 실체 공백",
+    "upside": "$0.2054 종가 돌파+GPU 매출 확인 중 하나라도 나와야 재평가",
+    "report": "research_notes/srtm-tracking-20261209.md",
+    "slug": "",
+    "company": ""
+   }
+  ],
+  "STAK": [
+   {
+    "date": "2026-12-02",
+    "verdict": "The trap factors dominate the evidence",
+    "price": "$2.85",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "비구속·소액 LOI에 주가가 수배 올랐고 워런트 오버행과 1조 주 수권이 핵심이다.",
+    "upside": "실제 매출·흑자전환과 AI 데이터센터 전력 사업 옵션이 있으나 계약 전환은 미증명이다.",
+    "report": "research_notes/stak-value-or-trap-20261202-0901/report.md",
+    "slug": "stak-juga-bunseog",
+    "company": "STAK Inc."
+   }
+  ],
+  "SVRE": [
+   {
+    "date": "2026-12-01",
+    "verdict": "trap, not value",
+    "price": "$1.04",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "선반영·재탕",
+    "risk": "매출 축소·고잉컨선·역분할 6번, 비구속 LOI는 기존주주 지분 6~8% 희석",
+    "upside": "무뉴스 +111% 스파이크 이력의 저플로트 모멘텀",
+    "report": "research_notes/svre-value-or-trap-20261201-0837/report.md",
+    "slug": "",
+    "company": "SaverOne 2014 Ltd."
+   }
+  ],
+  "SXTC": [
+   {
+    "date": "2026-12-07",
+    "verdict": "트랩 (Trap) — 관망",
+    "price": "$4.57",
+    "confirm": "$5.49",
+    "invalidate": "$3.50",
+    "catalyst": "무촉매",
+    "risk": "뉴스 없는 3일차 급등이 꺾이는 중, 급등 익일 증자→-88% 전례와 판박이",
+    "upside": "무뉴스 +536% 등 반복 급등의 끼 있으나 끝은 증자·폭락",
+    "report": "research_notes/SXTC_20261207/report.md",
+    "slug": "",
+    "company": "China SXT Pharmaceuticals, Inc."
+   }
+  ],
+  "TAOP": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 — 추격 금지",
+    "price": "$0.62",
+    "confirm": "$0.72",
+    "invalidate": "$0.30",
+    "catalyst": "무촉매",
+    "risk": "확인된 재료 없는 무재료 프리마켓 급등에 나스닥 $1 부적합·고잉컨선이 겹쳤다.",
+    "upside": "저점에서 +19% 위 횡보 중 이미 +219% 튀어오른 뒤라 선점 자리가 아니다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "타오핑"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 — 추격 금지",
+    "price": "$0.197",
+    "confirm": "$0.72",
+    "invalidate": "$0.30",
+    "catalyst": "무촉매",
+    "risk": "재료 없는 프리마켓 +219% 후 개장 유지 근거가 없고 ATM 매물·나스닥 부적합 구조다.",
+    "upside": "얇은 플로트로 변동성은 크나 과거 패턴은 1~3일 내 소멸이었다.",
+    "report": "research_notes/taop-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Taoping Inc."
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "관망, 추격 금지",
+    "price": "$0.188",
+    "confirm": "$0.21",
+    "invalidate": "$0.1806",
+    "catalyst": "무촉매",
+    "risk": "장전 +218.9%가 종가 -4.57%로 완전 소멸했고 과거 급등 5회 중 유지 사례가 0회다.",
+    "upside": "$0.21 위 종가 안착이 단기 바닥 반전의 첫 증거가 될 수 있다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Taoping"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "관망 — 추격 금지",
+    "price": "$0.188",
+    "confirm": "$0.21",
+    "invalidate": "$0.1806",
+    "catalyst": "무촉매",
+    "risk": "장전 급등이 당일 안에 완전히 소멸했고 급등 원인도 여전히 미확인이다.",
+    "upside": "$0.21 위 종가가 단기 바닥 반전의 첫 증거가 될 수 있다.",
+    "report": "research_notes/taop-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Taoping Inc."
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$0.188",
+    "confirm": "$0.21",
+    "invalidate": "$0.1806",
+    "catalyst": "무촉매",
+    "risk": "매출 감소·현금 $0.96M·계속기업 의심과 나스닥 $1 결핍이 겹친 무재료 변동이다.",
+    "upside": "플로트 3.2~5.5M주·시총 $1.81M이라 모멘텀 시 장전 +200%도 가능한 구조다.",
+    "report": "research_notes/taop-value-or-trap-20261208/report.md",
+    "slug": "taop-juga-bunseog",
+    "company": "Taoping Inc."
+   }
+  ],
+  "TCRT": [
+   {
+    "date": "2026-12-04",
+    "verdict": "트랩 쪽에 기움",
+    "price": "$2.47",
+    "confirm": "",
+    "invalidate": "$1.76",
+    "catalyst": "선반영·재탕",
+    "risk": "완전희석 기준 약 385.5M주·S-3 재판매 382M주 오버행, 상승은 애널리스트 코멘트와 얇은 거래량으로 만들어졌다.",
+    "upside": "약 $350M PIPE 현금이 실입금됐고 기관 참여·Buy 의견이 있어 재평가 재료는 존재한다.",
+    "report": "research_notes/TCRT_20261204/report.md",
+    "slug": "",
+    "company": "Alaunos Therapeutics, Inc."
+   }
+  ],
+  "TDIC": [
+   {
+    "date": "2026-12-02",
+    "verdict": "heavily trap-leaning",
+    "price": "$2.06",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "촉매 없는 급등, 8주 역분할 2번·주식수 폭증으로 가치 파괴 속도 빠름",
+    "upside": "플로트 약 66만 주로 거래량 40배 회전의 극단 변동성",
+    "report": "research_notes/tdic-value-or-trap-20261202-20261202-1446/report.md",
+    "slug": "",
+    "company": "Dreamland Limited"
+   }
+  ],
+  "TOPP": [
+   {
+    "date": "2026-12-09",
+    "verdict": "",
+    "price": "$0.305",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "급등일은 12/7이었고 12/8은 -15.7% 하락일이라 잡을 급등이 아니었다.",
+    "upside": "12/7 스캔에 53.8점으로 잡혔고 스캔→종가 +4.0%에 그쳤다.",
+    "report": "research_notes/missed-surge-topp-gdhg-20261209/report.md",
+    "slug": "",
+    "company": "Toppoint Holdings Inc."
+   },
+   {
+    "date": "2026-12-11",
+    "verdict": "회피",
+    "price": "$0.6535",
+    "confirm": "$0.6757",
+    "invalidate": "$0.4288",
+    "catalyst": "신규",
+    "risk": "인수 대금이 시총 약 12배인데 잔금 $37M 조달 계획이 없고 대상 실체도 미공개다.",
+    "upside": "서명된 계약 자체는 실재하나 $3M 지급·조달 계획 확인이 선행돼야 한다.",
+    "report": "research_notes/topp-value-or-trap-20261211/report.md",
+    "slug": "",
+    "company": "Toppoint Holdings Inc."
+   }
+  ],
+  "TSGB": [
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$3.71",
+    "confirm": "$4.48",
+    "invalidate": "$3.60",
+    "catalyst": "선반영·재탕",
+    "risk": "최근 24개월 공모 공시 7건에 급등 4건이 전부 익일 -21~-33%로 식었다.",
+    "upside": "순현금이 시총을 웃도는 EV 마이너스 구조에 흑자 전환을 회사 스스로 밝혔다.",
+    "report": "research_notes/tsgb-value-or-trap-20261209/report.md",
+    "slug": "",
+    "company": "Treasure Global Inc."
+   }
+  ],
+  "TWG": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$2.23",
+    "confirm": "$3.38",
+    "invalidate": "$1.70",
+    "catalyst": "무촉매",
+    "risk": "본업 캐비아 매출 급감과 이익·현금흐름 괴리, 현금 $295K까지 감소가 핵심이다.",
+    "upside": "Float 약 44만~52만 주 극소형이라 100~200% 변동폭이 실현된 적 있으나 종가 유지는 못했다.",
+    "report": "research_notes/twg-value-or-trap-20261208/report.md",
+    "slug": "twg-juga-bunseog",
+    "company": "Top Wealth Group Holding Ltd"
+   }
+  ],
+  "UFG": [
+   {
+    "date": "2026-12-08",
+    "verdict": "관망, 트랩 성향 강함",
+    "price": "$1.04",
+    "confirm": "$1.19",
+    "invalidate": "$1.00",
+    "catalyst": "선반영·재탕",
+    "risk": "실적 급등 당일 회사가 ATM으로 +50.5% 희석 매도를 한 전력이라 상단 매도자가 회사다.",
+    "upside": "실물 사업·흑자 전환·가이던스 상향은 진짜이고 52주 저점 바로 위다.",
+    "report": "research_notes/holdings-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Uni-Fuels Holdings"
+   },
+   {
+    "date": "2026-12-08",
+    "verdict": "관망 — 트랩 성향 강함",
+    "price": "$1.04",
+    "confirm": "$1.36",
+    "invalidate": "$1.00",
+    "catalyst": "선반영·재탕",
+    "risk": "역분할 한 달 만에 $1선 복귀, 급등 당일 ATM으로 유통주식 50% 발행 전력",
+    "upside": "실적·가이던스 상향은 진짜 재료, 확인선 돌파 시 추세 전환 근거",
+    "report": "research_notes/ufg-bounce-20261208/report.md",
+    "slug": "",
+    "company": "Uni-Fuels Holdings"
+   }
+  ],
+  "USNA": [
+   {
+    "date": "2026-12-09",
+    "verdict": "관망",
+    "price": "$18.99",
+    "confirm": "$20.18",
+    "invalidate": "$17.23",
+    "catalyst": "선반영·재탕",
+    "risk": "촉매는 구속력 있으나 현금은 2027년 1분기 클로징 전엔 들어오지 않고 사용처도 미발표다.",
+    "upside": "무차입·현금 $179M에 세후 $159M 유입 예정이나 프로포마 현금이 이미 가격에 반영됐다.",
+    "report": "research_notes/USNA_20261209/report.md",
+    "slug": "",
+    "company": "USANA Health Sciences, Inc."
+   }
+  ],
+  "VMAR": [
+   {
+    "date": "2026-12-03",
+    "verdict": "미준비 — 이미 튐",
+    "price": "$4.91",
+    "confirm": "$5.30",
+    "invalidate": "$4.14",
+    "catalyst": "미확인",
+    "risk": "바운스 이미 +73%, 12/11 BMO·12/31 LOI는 하방·이진성 데드라인",
+    "upside": "플로트 극소이나 숏잔고 작아 스퀴즈 연료 없음",
+    "report": "research_notes/bounce-lens-20261203/report.md",
+    "slug": "",
+    "company": "Vision Marine"
+   },
+   {
+    "date": "2026-12-03",
+    "verdict": "트랩 쪽에 기움 (TRAP-LEANING)",
+    "price": "$4.91",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "반복 역분할·신주 발행으로 연명, 계속기업 의문과 대출 포베어런스, RTO 시 기존주주 약 2.9%로 축소된다.",
+    "upside": "매출 $58.8M 실체는 있으나 재고 청산 기반이라 반복 가능성이 낮다고 명시됐다.",
+    "report": "research_notes/vmar-value-or-trap-20261203/report.md",
+    "slug": "",
+    "company": "Vision Marine Technologies Inc."
+   }
+  ],
+  "VRA": [
+   {
+    "date": "2026-12-10",
+    "verdict": "관망",
+    "price": "$6.16",
+    "confirm": "$6.44",
+    "invalidate": "$5.29",
+    "catalyst": "신규",
+    "risk": "실적 호재에도 이틀 +29% 선반영돼 갭-앤-페이드 위험이 크고 여전히 GAAP 적자다.",
+    "upside": "실적 촉매 급등이 2개월 랠리로 이어진 전력이 있어 $6.44 안착 시 $7 방향 재평가가 가능하다.",
+    "report": "research_notes/VRA_20261210/report.md",
+    "slug": "vra-juga-bunseog",
+    "company": "Vera Bradley, Inc."
+   },
+   {
+    "date": "2026-12-11",
+    "verdict": "관망",
+    "price": "$6.20",
+    "confirm": "$6.95",
+    "invalidate": "$5.29",
+    "catalyst": "선반영·재탕",
+    "risk": "여전히 적자 기업이고 전일 +15.5%에 이은 2일차 갭이라 추격 매수가 위험하다.",
+    "upside": "실적 턴어라운드 재료는 진짜이고 9월 실적 급등은 2개월간 이어진 전례가 있다.",
+    "report": "research_notes/vra-20261211/report.md",
+    "slug": "",
+    "company": "Vera Bradley, Inc."
+   }
+  ],
+  "VRAX": [
+   {
+    "date": "2026-12-24",
+    "verdict": "회피 우세 / 관망",
+    "price": "$0.4426",
+    "confirm": "$0.70",
+    "invalidate": "$0.413",
+    "catalyst": "선반영·재탕",
+    "risk": "신규 촉매 없이 역분할 공시로 왕복한 뒤이며 ATM 희석 속도와 상장폐지 결정 리스크가 있다.",
+    "upside": "100~200% 급등 끼는 분명하나 신규 계약 뉴스 당일 폭발 후 1~2일 내 반납 패턴이다.",
+    "report": "research_notes/vrax-20261224/report.md",
+    "slug": "vrax-juga-bunseog",
+    "company": "Virax Biolabs Group Limited"
+   }
+  ],
+  "WBUY": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망 (추격 금지)",
+    "price": "$0.4211",
+    "confirm": "$0.53",
+    "invalidate": "$0.41",
+    "catalyst": "무촉매",
+    "risk": "적자·계속기업 의문·나스닥 결핍, ELOC 최대 $20M 오버행",
+    "upside": "매출 H1 +94.4% 성장, 장중 급등 반복 패턴",
+    "report": "research_notes/wbuy-value-or-trap-20261208/report.md",
+    "slug": "",
+    "company": "WeBuy Global Ltd"
+   },
+   {
+    "date": "2026-12-11",
+    "verdict": "관망 — 부정적 기울기",
+    "price": "$0.53",
+    "confirm": "$0.58",
+    "invalidate": "$0.46",
+    "catalyst": "무촉매",
+    "risk": "나스닥 결핍 94일, 1-for-120 역분할 전력, 재판매 등록과 재료 없는 2일차 연장 갭이다.",
+    "upside": "$0.58 돌파·거래량 동반 시에만 재평가할 수 있는 자리다.",
+    "report": "research_notes/wbuy-20261211/report.md",
+    "slug": "",
+    "company": "Webuy Global Ltd"
+   },
+   {
+    "date": "2026-12-16",
+    "verdict": "1순위 관망/회피",
+    "price": "$0.6902",
+    "confirm": "$0.726",
+    "invalidate": "$0.62",
+    "catalyst": "신규",
+    "risk": "촉매는 수주가 아니라 주식으로 대가를 치르는 지분 인수로 신규 주식 160만 주가 발행된다.",
+    "upside": "플로트 2.498M주에 하루 +106% 전력이 있어 셋업 자체는 존재한다.",
+    "report": "research_notes/wbuy-20261216/report.md",
+    "slug": "",
+    "company": "Webuy Global Ltd"
+   },
+   {
+    "date": "2026-12-21",
+    "verdict": "관망/회피 우세",
+    "price": "$0.5513",
+    "confirm": "$0.66",
+    "invalidate": "$0.502",
+    "catalyst": "신규",
+    "risk": "매출·현금 보장 없는 2028년 제휴에 ELOC·재판매·신주 희석과 나스닥 $1 기한이 겹침",
+    "upside": "시총·플로트가 작아 $0.66·$0.726 연속 돌파 시 숏커버 스퀴즈 가능",
+    "report": "research_notes/20261221-2020-WBUY/report.md",
+    "slug": "",
+    "company": "WEBUY GLOBAL LTD."
+   },
+   {
+    "date": "2026-12-22",
+    "verdict": "1순위 관망/회피 우세",
+    "price": "$0.5509",
+    "confirm": "$0.62",
+    "invalidate": "$0.502",
+    "catalyst": "신규",
+    "risk": "신규 제휴 발표이나 매출 보장 없고 비행은 2028년 이후이며 희석·재판매 오버행이 겹쳤다.",
+    "upside": "거래량 폭발형 급등 이력이 있어 $0.62 돌파·유지 시 $0.726 재도전 여지는 있다.",
+    "report": "research_notes/wbuy-20261222-0130/report.md",
+    "slug": "wbuy-juga-bunseog",
+    "company": "WEBUY GLOBAL LTD."
+   }
+  ],
+  "WFF": [
+   {
+    "date": "2026-12-07",
+    "verdict": "회피",
+    "price": "$1.18",
+    "confirm": "$1.21",
+    "invalidate": "$0.70",
+    "catalyst": "무촉매",
+    "risk": "워런트 무상 행사 조항으로 발행 가능 물량이 발행주식의 50배 넘는 오버행이다.",
+    "upside": "무재료 되돌림일 뿐 12/3 종가 대비로는 +12%에 불과하다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "WF 홀딩"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망·회피",
+    "price": "$0.7151",
+    "confirm": "$1.21",
+    "invalidate": "$0.70",
+    "catalyst": "무촉매",
+    "risk": "무재료 저유동 휩소로 +65%는 전일 -31.9%의 되돌림에 불과하고 $1 아래 재진입했다.",
+    "upside": "제조 사업 실체는 있으나 재료 없이는 과거 패턴상 1~5일 내 전량 반납이 반복됐다.",
+    "report": "research_notes/wff-bounce-20261207/report.md",
+    "slug": "",
+    "company": "WF Holding Ltd"
+   }
+  ],
+  "WKSP": [
+   {
+    "date": "2026-12-04",
+    "verdict": "혼합 (트랩 쪽에 가까움)",
+    "price": "$0.34",
+    "confirm": "$0.416",
+    "invalidate": "$0.31",
+    "catalyst": "선반영·재탕",
+    "risk": "나스닥 마감 임박·현금 부족·주식수 2배와 확정 주문 없는 공급업체 선정 재료가 핵심이다.",
+    "upside": "매출 +44% 성장과 실물 채널이 있어 실제 주문·매출 공시 시 재평가 여지는 있다.",
+    "report": "research_notes/wksp-value-or-trap-20261204/report.md",
+    "slug": "wksp-juga-bunseog",
+    "company": "Worksport, Ltd."
+   }
+  ],
+  "WYY": [
+   {
+    "date": "2026-12-22",
+    "verdict": "조건부 관심",
+    "price": "$11.71",
+    "confirm": "$12.26",
+    "invalidate": "$11.19",
+    "catalyst": "신규",
+    "risk": "정부 계약 재선정은 실체 있으나 $3.1B는 IDIQ 상한·재이의 가능성",
+    "upside": "실제 정부 계약 촉매로 $12.26 돌파·VWAP 유지 시 재검토",
+    "report": "research_notes/wyy-20261222-2335/report.md",
+    "slug": "",
+    "company": "WidePoint Corporation"
+   }
+  ],
+  "XLAB": [
+   {
+    "date": "2026-12-14",
+    "verdict": "",
+    "price": "$2.5087",
+    "confirm": "$2.65",
+    "invalidate": "$2.29",
+    "catalyst": "신규",
+    "risk": "헤드라인 $59M은 36개월 총액으로 현금이 아니고 이행 자금 부족·스폰서 재판매 오버행이 크다.",
+    "upside": "연환산 계약 규모가 기존 매출을 웃돌고 차입료 168%·SSR로 스퀴즈 셋업은 갖춰졌다.",
+    "report": "research_notes/xlab-20261214/report.md",
+    "slug": "",
+    "company": "Exascale Labs Holdings Inc."
+   }
+  ],
+  "XRPI": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망",
+    "price": "$6.17",
+    "confirm": "$4.54",
+    "invalidate": "$4.02",
+    "catalyst": "무촉매",
+    "risk": "프리마켓 +50.1%는 NAV 대비 ~39% 프리미엄의 실체 없는 호가",
+    "upside": "과매도·항복 거래량으로 바닥 재료는 갖춰짐",
+    "report": "research_notes/XRPI-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Volatility Shares Trust XRP ETF"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 — ETF라 별개",
+    "price": "$6.17",
+    "confirm": "$4.54",
+    "invalidate": "$4.02",
+    "catalyst": "신규",
+    "risk": "프리마켓 +50.1%는 공정가 약 $4.44 대비 NAV 프리미엄 약 39%의 실체 없는 호가다.",
+    "upside": "XRP 반등 자체는 진짜이나 출발선은 $6.17이 아니라 $4.44다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Volatility Shares XRP ETF"
+   }
+  ],
+  "XXII": [
+   {
+    "date": "2026-12-07",
+    "verdict": "강하게 트랩 쪽",
+    "price": "$0.2386",
+    "confirm": "$0.30",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "역분할 후 6거래일 만에 다시 $1 아래로 떨어져 이번에는 유예기간이 아예 없다.",
+    "upside": "유일하게 실질적인 향후 촉매는 2027-01-21 TPSAC 이후 MRTP 갱신 결정이다.",
+    "report": "research_notes/xxii-value-or-trap-20261207/report.md",
+    "slug": "",
+    "company": "22nd Century Group, Inc."
+   }
+  ],
+  "YMAT": [
+   {
+    "date": "2026-12-08",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$4.16",
+    "confirm": "$4.99",
+    "invalidate": "$3.90",
+    "catalyst": "무촉매",
+    "risk": "계속기업 의문·패널 모니터와 시총 수십 배 희석 파이프라인이 급등마다 물량을 쏟아낸다.",
+    "upside": "역분할 후 극소형 구조로 +30% 이상 급등 13일의 끼가 매우 강하나 페이드가 기본값이다.",
+    "report": "research_notes/ymat-value-or-trap-20261208/report.md",
+    "slug": "ymat-juga-bunseog",
+    "company": "J-Star Holding Co., Ltd."
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩 성향 강함 — 관망",
+    "price": "$4.16",
+    "confirm": "$4.99",
+    "invalidate": "$3.90",
+    "catalyst": "무촉매",
+    "risk": "새 촉매 없이 시간외 급등이 정규장에서 반납된 전형적인 페이드 패턴이다.",
+    "upside": "확인선 $4.99 돌파 전까지는 반등 근거가 확인되지 않았다.",
+    "report": "research_notes/ymat-tracking-20261209.md",
+    "slug": "",
+    "company": ""
+   }
+  ],
+  "ZBAO": [
+   {
+    "date": "2026-12-07",
+    "verdict": "관망 — 추격 금지",
+    "price": "$0.16",
+    "confirm": "$0.17",
+    "invalidate": "$0.1202",
+    "catalyst": "무촉매",
+    "risk": "계속기업 의심에 EGM 안건 자체가 수권주식 222배 확대 등 희석 확대다.",
+    "upside": "BTC 반등 프록시로 움직이나 급등은 대부분 익일 되돌려졌다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "즈바오 테크놀로지"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "관망",
+    "price": "$0.16",
+    "confirm": "$0.17",
+    "invalidate": "$0.1202",
+    "catalyst": "무촉매",
+    "risk": "BTC 반등+EGM 당일 투기 급등, 표결 안건 자체가 추가 희석 승인",
+    "upside": "BTC 보유 가치 대비 시총 괴리 크나 시장이 주주 환원 불신",
+    "report": "research_notes/zbao-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Zhibao Technology Inc."
+   },
+   {
+    "date": "2026-12-09",
+    "verdict": "트랩",
+    "price": "$0.1494",
+    "confirm": "",
+    "invalidate": "$0.1133",
+    "catalyst": "무촉매",
+    "risk": "1-for-30 추가 역분할 대기, 나스닥 기한 2027-01-06, 현금 $0 BTC PIPE로 약 89% 희석됐다.",
+    "upside": "초소형 플로트로 장중 +98% 같은 수급 급등 전례가 다수 있다.",
+    "report": "research_notes/ZBAO_20261209/report.md",
+    "slug": "",
+    "company": "Zhibao Technology Inc."
+   },
+   {
+    "date": "2026-12-21",
+    "verdict": "관망",
+    "price": "$0.1552",
+    "confirm": "$0.164",
+    "invalidate": "$0.127",
+    "catalyst": "선반영·재탕",
+    "risk": "1-for-30 역분할 전날 수급 갭, 나스닥 기한 2027-01-06, 수권 2B주·전환사채 상한 제거로 희석 무제한에 가깝다.",
+    "upside": "역분할 후 약 33.7만주 초저유동성이라 스퀴즈 시 % 급등 가능하나 페이드 전례가 빠르다.",
+    "report": "research_notes/20261221-2020-ZBAO/report.md",
+    "slug": "",
+    "company": "Zhibao Technology Inc."
+   }
+  ],
+  "ZCMD": [
+   {
+    "date": "2026-12-07",
+    "verdict": "회피",
+    "price": "$0.47",
+    "confirm": "$0.52",
+    "invalidate": "$0.15",
+    "catalyst": "무촉매",
+    "risk": "$3M 유닛 공모 워런트로 약 18배 오버행이 있고 급등→할인 공모→폭락 패턴이 고정돼 있다.",
+    "upside": "+411%는 -82.3% 폭락 뒤 되돌림으로 절대 움직임은 +$0.38에 불과하다.",
+    "report": "research_notes/premarket-bounce-20261207/report.md",
+    "slug": "",
+    "company": "중차오"
+   },
+   {
+    "date": "2026-12-07",
+    "verdict": "회피",
+    "price": "$0.092",
+    "confirm": "$0.52",
+    "invalidate": "$0.15",
+    "catalyst": "무촉매",
+    "risk": "2026년 역분할 4번·유상증자 3번의 희석 기계로, 공모 마감일에 신주·워런트 물량이 풀린다.",
+    "upside": "+411%는 극단적 저점의 착시로 공모가 $0.50 회복과 거래량 확인이 필요하다.",
+    "report": "research_notes/zcmd-bounce-20261207/report.md",
+    "slug": "",
+    "company": "Zhongchao Inc."
+   }
+  ],
+  "ZNB": [
+   {
+    "date": "2026-12-02",
+    "verdict": "트랩 요인 우세",
+    "price": "$0.2806",
+    "confirm": "",
+    "invalidate": "",
+    "catalyst": "무촉매",
+    "risk": "장부 가치는 비유동 토큰 채권이 거의 전부이고 현금은 약 $44k, 채굴은 적자다.",
+    "upside": "BTC 가격이 급등하면 채굴·토큰 보유분이 재평가될 수 있으나 희석이 먼저다.",
+    "report": "research_notes/znb-value-or-trap-20261202-20261202-1449/report.md",
+    "slug": "",
+    "company": "Zeta Network Group"
+   }
+  ]
+ }
+}

@@ -2286,6 +2286,49 @@ def _catalyst_cache_lookup(ticker: str, cache: dict):
     return out
 
 
+# ── 과거 분석 이력 DB: research_notes 딥리서치 축적본 (2026-12-29 추가) ──
+# analysis_history.json(앱 파일과 같은 폴더)을 읽어 입력 티커의 과거 판정·확인/파기 레벨을 보여준다.
+# 파일이 없거나 파손돼도 조용히 건너뛴다(기존 동작 유지).
+def _analysis_history_load() -> dict:
+    try:
+        base = os.path.dirname(os.path.realpath(__file__))
+    except Exception:
+        base = os.getcwd()
+    try:
+        with open(os.path.join(base, "analysis_history.json"), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def render_analysis_history(ticker: str):
+    """과거 딥리서치 이력이 있는 티커면 최신 판정과 이력을 접이식으로 표시한다."""
+    t = str(ticker or "").strip().upper()
+    if not t:
+        return
+    hist = (_analysis_history_load().get("tickers") or {}).get(t)
+    if not hist:
+        return
+    last = hist[-1]
+    with st.expander(f"과거 분석 이력 {len(hist)}건 · 최신 {last.get('date', '')} — {last.get('verdict', '')}", expanded=False):
+        for h in reversed(hist):
+            bits = [f"**{h.get('date', '')}**", h.get("verdict", "")]
+            if h.get("price"):
+                bits.append(f"분석가 {h['price']}")
+            if h.get("confirm"):
+                bits.append(f"확인 {h['confirm']}")
+            if h.get("invalidate"):
+                bits.append(f"파기 {h['invalidate']}")
+            if h.get("catalyst"):
+                bits.append(f"촉매 {h['catalyst']}")
+            st.markdown(" · ".join(b for b in bits if b))
+            if h.get("risk"):
+                st.caption(f"리스크: {h['risk']}")
+            if h.get("upside"):
+                st.caption(f"상승 렌즈: {h['upside']}")
+
+
 def detect_catalysts(ticker: str, days: int = 7) -> list:
     """최근 days일 야후 뉴스 + StockTitan 헤드라인에서 재료를 분류해 최신순으로 반환(같은 제목은 1건으로).
     각 항목: {key, label, good, hours(몇 시간 전), age(문자열), title, link, src}"""
@@ -10992,6 +11035,7 @@ elif _cur_screen == _SCREEN_HEAT:
 # ════════════════════════════════════════════════════════════════
 # 메인 대시보드 로직
 # ════════════════════════════════════════════════════════════════
+render_analysis_history(st.session_state.get("active_ticker") or ticker_input)
 if search_button:
     # 버튼 클릭 순간에만 True이므로 session_state에 검색 상태를 저장해
     # 차트 기간 라디오 등 다른 위젯 상호작용 후에도 결과가 유지되게 한다.
