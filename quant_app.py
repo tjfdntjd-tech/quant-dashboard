@@ -1161,6 +1161,10 @@ def fetch_display_quote(ticker: str) -> dict:
                 price, base, label = reg, prev, "전일 종가"
         if price <= 0:
             return {}
+        # 데이장 미반영 고지 자동화(2026-12-30 보완): 정규장 외 시간에 표시 가격이
+        # 전일 종가와 같으면 야간 ATS(데이장) 체결이 반영 안 된 가격일 수 있음을 알린다.
+        if label != "정규장" and prev > 0 and abs(price - prev) < 1e-9 and "데이장" not in note:
+            note = (note + " · " if note else "") + "데이장 미반영 가능"
         pct = (price / base - 1) * 100 if base > 0 else None
         asof = ""
         if bar_ts is not None and label != "정규장":
@@ -2388,7 +2392,16 @@ def _set_catalyst_fields(r: dict, cats: list, off_days) -> None:
         if c["key"] not in seen:
             seen.add(c["key"])
             pick.append(c)
-    r["catalyst"] = " · ".join(f"{c['label']} {c['age']}" for c in pick[:2]) or "—"
+    # 2026-12-30 보완: 키워드 자동 분류는 오분류가 잦아(예: 매출 가이던스를
+    # '계약·수주', 라이선스 갱신을 'FDA·임상'으로 표시) 표시용 문자열에서는
+    # 종류를 단정하지 않는다. 자동 분류 라벨은 catalyst_label_auto에 남겨
+    # 딥리서치·디버깅에서만 참고하고, 화면·요약에는 '확인 중'으로 낸다.
+    r["catalyst_label_auto"] = " · ".join(f"{c['label']} {c['age']}" for c in pick[:2]) or "—"
+    if pick:
+        _head = "촉매 있음·확인 중" if any(c["good"] for c in cats) else "뉴스 있음·확인 중"
+        r["catalyst"] = f"{_head} ({pick[0]['age']})"
+    else:
+        r["catalyst"] = "—"
     r["catalyst_ok"] = any(c["good"] and c["hours"] <= 48 for c in cats)
     r["catalyst_hours"] = min((c["hours"] for c in cats if c["good"]), default=None)  # 가장 최근 호재가 몇 시간 전인지
     r["offering_days"] = off_days
@@ -2405,7 +2418,8 @@ def _set_catalyst_fields(r: dict, cats: list, off_days) -> None:
 
 def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 10) -> None:
     """검색 결과 상위 limit개에 재료 정보를 병렬로 붙인다.
-    - r["catalyst"]       : "FDA·임상 3시간 전 · 계약·수주 1일 전" 형태 요약 (없으면 "—")
+    - r["catalyst"]       : "촉매 있음·확인 중 (3시간 전)" 형태 요약 (없으면 "—").
+                            종류 자동 분류는 r["catalyst_label_auto"]에만 남긴다(2026-12-30)
     - r["catalyst_ok"]    : 최근 48시간 안에 '호재성' 재료가 있으면 True (재료 필터용)
     - r["offering_days"]  : 가장 최근 오퍼링 관련 SEC 공시가 며칠 전인지 (없으면 None)
     - r["catalyst_cached"]: 조회 실패로 직전 스캔 캐시를 쓴 경우 True, 라벨에 "(이전 결과)" 표시 (2026-12-06 개정)
@@ -2457,14 +2471,14 @@ def attach_catalysts(rows: list, limit: int = 30, max_workers: int = 10) -> None
 
 
 def catalyst_summary_text(ticker: str, top: int = 2) -> str:
-    """종목 하나의 재료 요약 문자열 (예: 'FDA·임상 3시간 전 · 계약·수주 1일 전'). 없으면 '—'.
+    """종목 하나의 재료 요약 문자열 (예: '촉매 있음·확인 중 (3시간 전)'). 없으면 '—'.
+    종류는 자동 분류 오분류 때문에 단정하지 않는다(2026-12-30 보완).
     스캔(엑셀·즐겨찾기)처럼 종목별로 한 줄 요약만 필요할 때 사용합니다."""
-    seen, pick = set(), []
-    for c in detect_catalysts(ticker):
-        if c["key"] not in seen:
-            seen.add(c["key"])
-            pick.append(c)
-    return " · ".join(f"{c['label']} {c['age']}" for c in pick[:top]) or "—"
+    cats = detect_catalysts(ticker)
+    if not cats:
+        return "—"
+    head = "촉매 있음·확인 중" if any(c["good"] for c in cats) else "뉴스 있음·확인 중"
+    return f"{head} ({cats[0]['age']})"
 
 
 def calc_float_turnover(ticker: str, volume: float):
@@ -9207,6 +9221,17 @@ def run_gapgo_scan(min_gap: float, max_gap: float, price_lo: float, price_hi: fl
     if not base:
         return result
 
+    # ①-0 프리마켓 봉 날짜 가드 (2026-12-30 보완, 통합 스캔과 동일 기준)
+    base, _stale_pm, _pm_ref, _pm_expected = _filter_pm_stale(base)
+    for r in _stale_pm:
+        result["excluded"].append({"티커": r["ticker"], "종목명": (r.get("name") or "")[:24],
+                                    "사유": f"프리마켓 봉 stale — 최종 프리마켓 {r.get('pm_date')}(기준 {_pm_ref})"})
+    if not base:
+        if _pm_expected:
+            result["data_stale"] = True
+            st.error(f"프리마켓 데이터 stale — 당일({_pm_expected} ET) 봉이 없어 스캔 중단")
+        return result
+
     # ① 평균거래량·플로트 (yfinance info, 1시간 캐시) → 소형/대형 모드 결정 + 싼 제외 필터
     def _info(r):
         info = fetch_ticker_info(r["ticker"]) or {}
@@ -9701,6 +9726,10 @@ def render_gapgo_log_panel():
 # 가중치·곡선·임계값은 모두 초안입니다. 하단 '예측 검증'(세션·시간대·등급별 적중률)로 보정하세요.
 # ════════════════════════════════════════════════════════════════
 UNI_SESSION_LABEL = {"pre": "프리마켓", "regular": "정규장", "after": "마감 후(내일 준비)"}
+# 스코어링 버전(2026-12-30 보완): 가중치·필터 개정이 있을 때마다 개정일(YYYYMMDD)로 올린다.
+# scan_outcomes.csv의 scoring_version 컬럼과 러너 출력에 실려 개정 전후 성과 분리 집계에 쓴다.
+# 현재값은 2026-12-24 승인 개정(정규장·소형 가중치 + 고점 꺾임 감점 등). 개정 전 행은 빈칸으로 둔다.
+SCORING_VERSION = "20261224"
 # 섹터 모멘텀 5점: move 비중을 10→5로 줄이고(프리마켓·정규장), 마감 후 세션은 move가 이미 5라 accum 30→25로 조정해 총합 100 유지.
 # 2026-12-24 승인 개정(정규장·소형): 촉매 25→30, 활동 20→15, 수급 15→10, 섹터 5→10 (합계 100 유지).
 #   → 촉매는 로그상 유일한 일관 +신호(평균 +11.7%·83% 상승), 활동은 1~3배가 최적(5배↑ 과열), 섹터는 0~2% 선형 보간으로 전환.
@@ -9732,6 +9761,10 @@ UNI_OPEN_PULLBACK_LAST_MIN = 600 # 개장 후 30분(09:30~10:00 ET)까지만 적
 # 로는 같은 구간 효과가 사라져(+0.04%, n=51) 개장 초반에만 적용한다.
 # 2026-12-17 사용자 승인 파일럿: 아침 검토에서 감점 적용 행의 반사실 성과를 추적하고,
 # 2주간 감점 행이 감점 없는 최종픽보다 우세하면 원복을 제안한다.
+# 존폐 기준(2026-12-30 고정, 판정은 2026-12-31 아침 검토): 누적 16행 평균 +3.84%이나
+# DOGZ·BNKK 제외 시 -5.76%이고 최종픽을 바꾼 날이 아직 없다. 판정에서 근거가 약하면
+# "최종픽 변경 사례가 나올 때까지 유지"로 존폐 기준을 명시하고, 그 기준 충족 전에는
+# 임의로 제거·변경하지 않는다. 판정 결과는 아침 검토 기록(review_*.md)에 남긴다.
 # 고점 대비 꺾임 등급 상한 B + 점수 감점 (2026-12-24 승인 개정: 등급·점수 괴리 해소)
 # 기존 규칙(프리마켓·정규장에서 세션 고점 대비 -10% 이하 → 등급 상한 B)은 그대로 두고,
 # 같은 조건이 걸리면 점수에서도 -10%에 -5점, 깊어질수록 선형으로 -25% 이하에서 -8점 cap을 뺀다.
@@ -10118,6 +10151,42 @@ def _uni_day_stats_fetch(sym: str):
         return None
 
 
+def _pm_expected_date(now_et=None):
+    """프리마켓 시간대(평일 04:00~09:30 ET)면 오늘 ET 날짜(ISO), 아니면 None.
+    2026-12-24 Yahoo가 전일 프리마켓 봉을 그대로 반환해 후보군 전체가 stale인
+    날이 있었다. 최빈일 기준 가드만으로는 전체 stale을 못 잡으므로, 프리마켓
+    시간대에는 당일 날짜를 절대 기준으로 함께 쓴다. 프리마켓 시간대가 아닐 때
+    (주말·장 마감 후 수동 조회)는 가장 최근 프리마켓을 보는 용도라 None을
+    돌려 기존 최빈일 가드만 적용한다."""
+    t = now_et if now_et is not None else _et_now()
+    mins = t.hour * 60 + t.minute
+    if t.weekday() < 5 and 240 <= mins < 570:
+        return t.strftime("%Y-%m-%d")
+    return None
+
+
+def _filter_pm_stale(base: list, now_et=None) -> tuple:
+    """프리마켓 봉 날짜(pm_date) stale 가드. 반환: (live, stale, ref, expected).
+    기준일 ref = max(후보군 최빈 pm_date, 프리마켓 시간대면 오늘 ET 날짜).
+    pm_date가 ref보다 오래된 행은 stale로 제외한다. pm_date 없는 행은
+    빼지 않는다(fail-open). expected가 있는데 live가 비면 전체 stale이다."""
+    from collections import Counter
+    dates = [r.get("pm_date") for r in base if r.get("pm_date")]
+    expected = _pm_expected_date(now_et)
+    if not dates and not expected:
+        return base, [], None, None
+    ref = Counter(dates).most_common(1)[0][0] if dates else expected
+    if expected and expected > ref:
+        ref = expected
+    live, stale = [], []
+    for r in base:
+        if r.get("pm_date") and r["pm_date"] < ref:
+            stale.append(r)
+        else:
+            live.append(r)
+    return live, stale, ref, expected
+
+
 def _filter_stale_quotes(kept: list, enriched: dict) -> tuple:
     """당일 거래 없음(stale 호가) 가드 — 2026-12-10 OMH→OMSW 티커 변경 건.
     OMH는 2026-12-08부로 Ohmyswift·OMSW로 바뀌어 12/9 거래 자체가 없는데도
@@ -10224,7 +10293,8 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
         notices.append(_dsn)
     funnel.append(("후보 풀(중복 제거 후)" if session != "pre" else "프리마켓 갭 후보(갭·거래량 통과)", len(base)))
     result = {"rows": [], "excluded": [], "delist_excluded": [], "regime": regime, "idx": idx,
-              "n_base": len(base), "session": session, "data_min": None, "errors": errors, "funnel": funnel, "notices": notices}
+              "n_base": len(base), "session": session, "data_min": None, "errors": errors, "funnel": funnel, "notices": notices,
+              "scoring_version": SCORING_VERSION}
     if not base:
         return result
 
@@ -10236,24 +10306,21 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
     # 또는 직전 거래일(휴장일)이라 별도 휴일 처리가 필요 없다.
     # pm_date가 없는 행은 빼지 않는다(fail-open).
     if session == "pre":
-        from collections import Counter
-        _pm_dates = [r.get("pm_date") for r in base if r.get("pm_date")]
-        if _pm_dates:
-            _pm_ref = Counter(_pm_dates).most_common(1)[0][0]
-            _live_base, _stale_pm = [], []
-            for r in base:
-                if r.get("pm_date") and r["pm_date"] < _pm_ref:
-                    _stale_pm.append(r)
-                else:
-                    _live_base.append(r)
-            for r in _stale_pm:
-                result["excluded"].append({"티커": r["ticker"], "종목명": (r.get("name") or "")[:24],
-                                            "사유": f"프리마켓 봉 stale — 최종 프리마켓 {r.get('pm_date')}(기준 {_pm_ref})"})
-            if _stale_pm:
-                funnel.append(("프리마켓 봉 stale 제외", len(_stale_pm)))
-            base = _live_base
-            if not base:
-                return result
+        # 2026-12-30 보완: 최빈일 가드에 더해, 프리마켓 시간대에는 오늘 ET
+        # 날짜를 절대 기준으로 쓴다. 후보군 전체가 전일 봉이면(2026-12-24
+        # Yahoo 전일 데이터 반환 건) 전부 stale로 제외하고 스캔을 중단한다.
+        base, _stale_pm, _pm_ref, _pm_expected = _filter_pm_stale(base)
+        for r in _stale_pm:
+            result["excluded"].append({"티커": r["ticker"], "종목명": (r.get("name") or "")[:24],
+                                        "사유": f"프리마켓 봉 stale — 최종 프리마켓 {r.get('pm_date')}(기준 {_pm_ref})"})
+        if _stale_pm:
+            funnel.append(("프리마켓 봉 stale 제외", len(_stale_pm)))
+        if not base:
+            if _pm_expected:
+                result["data_stale"] = True
+                errors.append(f"프리마켓 데이터 stale — 당일({_pm_expected} ET) 봉이 없어 스캔 중단 "
+                              f"(최신 봉 {_pm_ref} 기준, 후보 {len(_stale_pm)}건 전부 제외)")
+            return result
 
     # ── ② 세션 1분봉 통계 (정규장·마감 후) ──────────────────
     if session != "pre":
@@ -10393,6 +10460,13 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
                     res["warn"] = (res["warn"] + " · " if res["warn"] else "") + txt
             except Exception as _e:
                 _log_err("run_unified_scan:compliance:" + r["ticker"], _e)
+        # 서브500K 플로트 경고 표시(2026-12-30 보완): 제외가 아니라 판단 재료로만 표시한다
+        # (플로트 50만 미만 제외 규칙은 2026-12-17 사용자 지시로 폐지, 픽 선정 로직 불변).
+        _fl = r.get("float_shares")
+        if _fl and 0 < float(_fl) < 500_000:
+            _fw = f"플로트 {float(_fl):,.0f}주(50만 미만) — 과거 이 구간 평균 -5.5%"
+            if _fw not in res["warn"]:
+                res["warn"] = (res["warn"] + " · " if res["warn"] else "") + _fw
         tags = uni_tags(session, r.get("u_move"), vsr, d.get("score"), r.get("catalyst_score"),
                         en.get("last_pct") if session == "pre" else None)
         rows.append({**r, "u_score": res["score"], "u_grade": res["grade"], "u_parts": res["parts"], "u_why": res["why"],
@@ -10432,6 +10506,10 @@ def run_unified_scan(session: str, move_lo: float, move_hi: float, price_lo: flo
 # ── StockTwits SNS 언급 파일럿(2026-12-17 사용자 승인) ──
 # X 공식 API는 유료라 무료 공개 API인 StockTwits로 대체. 점수에는 넣지 않고 표시+성과 로그 기록만 해
 # 2주간 검증한다(소형주 SNS 언급 급증은 펌프 신호일 수 있어 바로 점수화하면 역효과 가능).
+# 존폐 기준(2026-12-30 고정, 판정은 2026-12-31 아침 검토): 언급 15건 이상 구간 평균
+# -2.50%(n=259), 언급 수와 성과 상관 -0.065로 점수 반영 근거가 약하다. 판정에서 근거가
+# 약하면 표시만 유지하거나 제거해 화면·러너 부담을 줄이고, 점수에는 넣지 않는다.
+# 판정 전(오늘) 임의로 기능을 제거하지 않으며, 판정 결과는 아침 검토 기록에 남긴다.
 _ST_CACHE: dict = {}
 _ST_LOCK = threading.Lock()
 _ST_TTL = 600  # 10분 캐시(API 한도 보호)
